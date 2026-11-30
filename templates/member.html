@@ -694,7 +694,7 @@
             top: 75px; right: -520px; width: 460px; height: calc(100vh - 75px);
             background: rgba(6, 9, 17, 0.98);
             border-left: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: -20px 0 45px rgba(0, 0, 0, 0.92);
+            box-shadow: none;
             z-index: 1050;
             transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             padding: 26px 28px;
@@ -702,7 +702,7 @@
             flex-direction: column;
             backdrop-filter: blur(14px);
         }
-        .side-flyout.active { right: 0; }
+        .side-flyout.active { right: 0; box-shadow: -20px 0 45px rgba(0, 0, 0, 0.92); }
 
         .drawer-header {
             display: flex;
@@ -1047,11 +1047,11 @@
                 height: 38px;
                 background: rgba(5, 8, 16, 0.96);
                 border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-                padding: 0 8px;
-                overflow-x: auto;
-                justify-content: space-around;
+                padding: 0 6px;
+                gap: 2px;
+                overflow-x: visible;
+                justify-content: space-between;
                 z-index: 999;
-                -webkit-overflow-scrolling: touch;
             }
             .nav-center-menu::-webkit-scrollbar { display: none; }
             .nav-center-menu .nav-btn:first-child,
@@ -1059,9 +1059,14 @@
                 display: none;
             }
             .nav-btn {
-                font-size: 0.7rem;
-                padding: 5px 4px;
-                gap: 3px;
+                font-size: clamp(0.58rem, 2.55vw, 0.72rem);
+                letter-spacing: 0;
+                padding: 4px 2px;
+                gap: 2px;
+            }
+            .cart-count-pill {
+                padding: 1px 6px;
+                font-size: 0.66rem;
             }
             .nav-divider {
                 display: none;
@@ -1240,6 +1245,8 @@
                 height: 100vh;
                 padding: 20px 18px;
                 z-index: 2000;
+                box-shadow: none !important;
+                border-left: none;
             }
             .pay-modal-card, .receipt-ticket {
                 width: 94vw;
