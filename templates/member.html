@@ -1629,7 +1629,7 @@
         <section class="stage-screen" id="stageRifle22" data-mode="standard">
             <div class="panel-left-content">
                 <h1 class="gun-headline rifle-text-fade" id="titleRifle22">CZ 457 Training Rifle (.22 LR)</h1>
-                <div class="gun-sub-caliber rifle-text-fade" id="descRifle22">ปืนยาวลูกเลื่อน .22 LR พานท้ายไม้คลาสสิก (ศูนย์เปิด)</div>
+                <div class="gun-sub-caliber rifle-text-fade" id="descRifle22">ปืนยาวลูกเลื่อน .22 LR พานท้ายไม้คลาสสิก (ศูนย์เปิด) (ตัวใหม่)</div>
 
                 <!-- เลือกรุ่นปืน .22 LR -->
                 <div class="gun-model-selector-bar">
@@ -1639,19 +1639,19 @@
                             <span class="dot-indicator"></span> CZ 457 Training Rifle
                         </button>
                         <button type="button" class="gun-model-btn" id="btnModelSTD" onclick="select22Model('RIFLE_STD')">
-                            <span class="dot-indicator"></span> ปืนยาว .22 LR สปอร์ต
+                            <span class="dot-indicator"></span> Brano Mod 5
                         </button>
                     </div>
                 </div>
 
-                <div class="gun-sub-caliber mt-2">เลือกเกรดกระสุนที่ต้องการใช้ยิง:</div>
+                <div class="gun-sub-caliber mt-2">เลือกยี่ห้อกระสุนที่ต้องการใช้ยิง:</div>
 
                 <div class="ammo-tab-bar">
                     <button type="button" class="ammo-choice-btn active" id="tabBtnCCI" onclick="select22Grade('CCI')">
-                        <span class="dot-indicator"></span> .22 LR (CCI เกรดซ้อม)
+                        <span class="dot-indicator"></span> .22 LR (CCI)
                     </button>
                     <button type="button" class="ammo-choice-btn" id="tabBtnRWS" onclick="select22Grade('RWS')">
-                        <span class="dot-indicator"></span> .22 LR (RWS เกรดแข่ง)
+                        <span class="dot-indicator"></span> .22 LR (RWS)
                     </button>
                 </div>
 
@@ -1706,13 +1706,24 @@
                             </td>
                         </tr>
                         <tr>
-                            <td><div class="pkg-title">ซื้อเฉพาะเป้า .22 (25m) 1 แผ่น</div><div class="pkg-tagline">เฉพาะเป้ากระดาษ (ไม่รวมกระสุน)</div></td>
+                            <td><div class="pkg-title">ซื้อเฉพาะเป้า .22 (25m อ่อน) 1 แผ่น</div><div class="pkg-tagline">เฉพาะเป้ากระดาษอ่อน (ไม่รวมกระสุน)</div></td>
                             <td><span class="pkg-price">2</span> <span class="small text-secondary">฿</span></td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_cci_tgt25', -1)">-</button>
                                     <input type="text" id="qty_cci_tgt25" class="stepper-val" value="0" readonly>
                                     <button class="stepper-btn" onclick="tweakStep('qty_cci_tgt25', 1)">+</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><div class="pkg-title">ซื้อเฉพาะเป้า .22 (25m แข็ง) 1 แผ่น</div><div class="pkg-tagline">เฉพาะเป้ากระดาษแข็ง (ไม่รวมกระสุน)</div></td>
+                            <td><span class="pkg-price">2</span> <span class="small text-secondary">฿</span></td>
+                            <td style="text-align: right;">
+                                <div class="stepper-unit">
+                                    <button class="stepper-btn" onclick="tweakStep('qty_cci_tgt25_hard', -1)">-</button>
+                                    <input type="text" id="qty_cci_tgt25_hard" class="stepper-val" value="0" readonly>
+                                    <button class="stepper-btn" onclick="tweakStep('qty_cci_tgt25_hard', 1)">+</button>
                                 </div>
                             </td>
                         </tr>
@@ -1770,13 +1781,24 @@
                             </td>
                         </tr>
                         <tr>
-                            <td><div class="pkg-title">ซื้อเฉพาะเป้า .22 (25m) 1 แผ่น</div><div class="pkg-tagline">เฉพาะเป้ากระดาษ (ไม่รวมกระสุน)</div></td>
+                            <td><div class="pkg-title">ซื้อเฉพาะเป้า .22 (25m อ่อน) 1 แผ่น</div><div class="pkg-tagline">เฉพาะเป้ากระดาษอ่อน (ไม่รวมกระสุน)</div></td>
                             <td><span class="pkg-price">2</span> <span class="small text-secondary">฿</span></td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_rws_tgt25', -1)">-</button>
                                     <input type="text" id="qty_rws_tgt25" class="stepper-val" value="0" readonly>
                                     <button class="stepper-btn" onclick="tweakStep('qty_rws_tgt25', 1)">+</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><div class="pkg-title">ซื้อเฉพาะเป้า .22 (25m แข็ง) 1 แผ่น</div><div class="pkg-tagline">เฉพาะเป้ากระดาษแข็ง (ไม่รวมกระสุน)</div></td>
+                            <td><span class="pkg-price">2</span> <span class="small text-secondary">฿</span></td>
+                            <td style="text-align: right;">
+                                <div class="stepper-unit">
+                                    <button class="stepper-btn" onclick="tweakStep('qty_rws_tgt25_hard', -1)">-</button>
+                                    <input type="text" id="qty_rws_tgt25_hard" class="stepper-val" value="0" readonly>
+                                    <button class="stepper-btn" onclick="tweakStep('qty_rws_tgt25_hard', 1)">+</button>
                                 </div>
                             </td>
                         </tr>
@@ -1808,14 +1830,14 @@
                 <h1 class="gun-headline">Ruger 10/22 Takedown (.22 LR)</h1>
                 <div class="gun-sub-caliber">ปืนยาวกึ่งอัตโนมัติ .22 LR (Semi-Auto) • ถอดประกอบได้</div>
 
-                <div class="gun-sub-caliber mt-2">เลือกเกรดกระสุนที่ต้องการใช้ยิง:</div>
+                <div class="gun-sub-caliber mt-2">เลือกยี่ห้อกระสุนที่ต้องการใช้ยิง:</div>
 
                 <div class="ammo-tab-bar">
                     <button type="button" class="ammo-choice-btn active" id="tabBtnRugerCCI" onclick="selectRugerGrade('CCI')">
-                        <span class="dot-indicator"></span> .22 LR (CCI เกรดซ้อม)
+                        <span class="dot-indicator"></span> .22 LR (CCI)
                     </button>
                     <button type="button" class="ammo-choice-btn" id="tabBtnRugerRWS" onclick="selectRugerGrade('RWS')">
-                        <span class="dot-indicator"></span> .22 LR (RWS เกรดแข่ง)
+                        <span class="dot-indicator"></span> .22 LR (RWS)
                     </button>
                 </div>
 
@@ -1947,7 +1969,7 @@
         <section class="stage-screen" id="stageIpsc1911" data-mode="ipsc" style="display: none;">
             <div class="panel-left-content">
                 <h1 class="gun-headline" style="text-shadow: 0 0 28px rgba(245, 158, 11, 0.4);">WE 1911 (IPSC Action Air)</h1>
-                <div class="gun-sub-caliber" style="color: #fbbf24;">ปืนสั้นอัดลมแก๊ส Gas Blowback • BB 6mm • Single Stack (1 Person)</div>
+                <div class="gun-sub-caliber" style="color: #fbbf24;">ปืนสั้นอัดลมแก๊ส Gas Blowback • BB 0.20g • Classic Division (1 Person)</div>
 
                 <table class="package-mini-table">
                     <thead>
@@ -2007,7 +2029,7 @@
         <section class="stage-screen" id="stageIpscM9" data-mode="ipsc" style="display: none;">
             <div class="panel-left-content">
                 <h1 class="gun-headline" style="text-shadow: 0 0 28px rgba(245, 158, 11, 0.4);">WE Beretta 92 (IPSC Action Air)</h1>
-                <div class="gun-sub-caliber" style="color: #fbbf24;">ปืนสั้นอัดลมแก๊ส Gas Blowback • BB 6mm • Production (1 Person)</div>
+                <div class="gun-sub-caliber" style="color: #fbbf24;">ปืนสั้นอัดลมแก๊ส Gas Blowback • BB 0.20g • Production (1 Person)</div>
 
                 <table class="package-mini-table">
                     <thead>
@@ -2067,7 +2089,7 @@
         <section class="stage-screen" id="stageIpscHicapa" data-mode="ipsc" style="display: none;">
             <div class="panel-left-content">
                 <h1 class="gun-headline" style="text-shadow: 0 0 28px rgba(245, 158, 11, 0.4);">Tokyo Marui Hi-Capa (IPSC Action Air)</h1>
-                <div class="gun-sub-caliber" style="color: #fbbf24;">ปืนสั้นอัดลมแก๊ส Gas Blowback • BB 6mm • Standard Division (1 Person)</div>
+                <div class="gun-sub-caliber" style="color: #fbbf24;">ปืนสั้นอัดลมแก๊ส Gas Blowback • BB 0.20g • Standard Division (1 Person)</div>
 
                 <table class="package-mini-table">
                     <thead>
@@ -2127,7 +2149,7 @@
         <section class="stage-screen" id="stageIpscUsp9" data-mode="ipsc" style="display: none;">
             <div class="panel-left-content">
                 <h1 class="gun-headline" style="text-shadow: 0 0 28px rgba(245, 158, 11, 0.4);">Tokyo Marui USP9 (IPSC Action Air)</h1>
-                <div class="gun-sub-caliber" style="color: #fbbf24;">ปืนสั้นอัดลมแก๊ส Gas Blowback • BB 6mm • Production (1 Person)</div>
+                <div class="gun-sub-caliber" style="color: #fbbf24;">ปืนสั้นอัดลมแก๊ส Gas Blowback • BB 0.20g • Production (1 Person)</div>
 
                 <table class="package-mini-table">
                     <thead>
@@ -2522,8 +2544,8 @@
             incomingImg.classList.remove('slide-out', 'active');
 
             rifleSwitchTimer = setTimeout(() => {
-                titleEl.textContent = isCZ ? 'CZ 457 Training Rifle (.22 LR)' : 'ปืนยาว .22 LR มาตรฐาน (Sport)';
-                descEl.textContent = isCZ ? 'ปืนยาวลูกเลื่อน .22 LR พานท้ายไม้คลาสสิก (ศูนย์เปิด)' : 'ปืนยาวลูกกรด .22 LR ระบบสปอร์ต / ติดตั้งอุปกรณ์ช่วยเล็ง';
+                titleEl.textContent = isCZ ? 'CZ 457 Training Rifle (.22 LR)' : 'Brano Mod 5 (.22 LR)';
+                descEl.textContent = isCZ ? 'ปืนยาวลูกเลื่อน .22 LR พานท้ายไม้คลาสสิก (ศูนย์เปิด) (ตัวใหม่)' : 'ปืนยาวลูกเลื่อน .22 LR พานท้ายไม้คลาสสิก (ศูนย์เปิด)';
                 titleEl.classList.remove('switching');
                 descEl.classList.remove('switching');
 
@@ -2562,14 +2584,15 @@
         }
 
         function add22PackageToCart() {
-            const prefix = (current22Model === 'CZ_TRAINING') ? 'CZ 457 • ' : 'ปืนยาวสปอร์ต • ';
+            const prefix = (current22Model === 'CZ_TRAINING') ? 'CZ 457 • ' : 'Brano Mod 5 • ';
             if (current22Grade === 'CCI') {
                 collectGunPackages('.22 LR (CCI)', [
                     { name: prefix + '.22 CCI (5 นัด)', id: 'qty_cci5', price: 95, bullets: 5, targets: 1, targetType: 'เป้า .22' },
                     { name: prefix + '.22 CCI (10 นัด)', id: 'qty_cci10', price: 150, bullets: 10, targets: 1, targetType: 'เป้า .22' },
                     { name: prefix + '.22 CCI (20 นัด)', id: 'qty_cci20', price: 250, bullets: 20, targets: 2, targetType: 'เป้า .22' },
                     { name: prefix + '.22 CCI (50 นัด)', id: 'qty_cci50', price: 570, bullets: 50, targets: 5, targetType: 'เป้า .22' },
-                    { name: 'ซื้อเฉพาะเป้า .22 (25m)', id: 'qty_cci_tgt25', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22' }
+                    { name: 'ซื้อเฉพาะเป้า .22 (25m อ่อน)', id: 'qty_cci_tgt25', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22' },
+                    { name: 'ซื้อเฉพาะเป้า .22 (25m แข็ง)', id: 'qty_cci_tgt25_hard', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22 (แข็ง)' }
                 ]);
             } else {
                 collectGunPackages('.22 LR (RWS)', [
@@ -2577,7 +2600,8 @@
                     { name: prefix + '.22 RWS (10 นัด)', id: 'qty_rws10', price: 150, bullets: 10, targets: 1, targetType: 'เป้า .22' },
                     { name: prefix + '.22 RWS (20 นัด)', id: 'qty_rws20', price: 250, bullets: 20, targets: 2, targetType: 'เป้า .22' },
                     { name: prefix + '.22 RWS (50 นัด)', id: 'qty_rws50', price: 570, bullets: 50, targets: 5, targetType: 'เป้า .22' },
-                    { name: 'ซื้อเฉพาะเป้า .22 (25m)', id: 'qty_rws_tgt25', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22' }
+                    { name: 'ซื้อเฉพาะเป้า .22 (25m อ่อน)', id: 'qty_rws_tgt25', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22' },
+                    { name: 'ซื้อเฉพาะเป้า .22 (25m แข็ง)', id: 'qty_rws_tgt25_hard', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22 (แข็ง)' }
                 ]);
             }
         }

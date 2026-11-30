@@ -489,9 +489,18 @@
             .char-model { height: 98vh; }
             body.member-mode #charMember { left: -20vw; }
             body.member-mode #charOperator { left: -5vw; }
-            body.operator-mode #charMember { left: -28vw; }
-            body.operator-mode #charOperator { left: -9vw; }
+            body.operator-mode #charMember { left: -30vw; }
+            body.operator-mode #charOperator { left: -15vw; }
             .terminal-container { right: 4vw; width: 430px; }
+        }
+
+        @media (max-width: 1180px) and (min-width: 992px) {
+            .char-model { height: 90vh; }
+            body.member-mode #charMember { left: -24vw; }
+            body.member-mode #charOperator { left: -12vw; }
+            body.operator-mode #charMember { left: -34vw; }
+            body.operator-mode #charOperator { left: -22vw; }
+            .terminal-container { right: 3vw; width: 410px; padding: 28px 26px; }
         }
 
         @media (max-width: 991px) {
@@ -543,7 +552,7 @@
     <!-- The 2 Characters Standing Back-to-Back (Shifted Left for Perfect Clearance) -->
     <div class="models-container">
         <!-- Leon Member (Left) -->
-        <img src="{{ url_for('static', filename='leon_member.png') }}" 
+        <img src="{{ url_for('static', filename='leon_member.png') }}?v=4" 
              id="charMember" 
              class="char-model active" 
              alt="สมาชิก"
@@ -662,8 +671,11 @@
                     </div>
                 </div>
 
-                <!-- Forgot Password Link -->
-                <div class="d-flex justify-content-end mb-3 mt-1">
+                <!-- FAQ & Forgot Password Links -->
+                <div class="d-flex justify-content-between align-items-center mb-3 mt-1">
+                    <a href="{{ url_for('faq') }}" class="link-forgot-clean" style="color: #38bdf8;">
+                        <i class="bi bi-robot me-1"></i>คำถามที่พบบ่อย &amp; AI
+                    </a>
                     <a href="{{ url_for('forgot_password') }}" class="link-forgot-clean">
                         <i class="bi bi-question-circle me-1"></i>ลืมรหัสผ่าน?
                     </a>
@@ -746,7 +758,7 @@
                 submitBtnText.textContent = 'เข้าสู่ระบบกรรมการ';
                 if (footerRegister) {
                     footerRegister.style.display = 'block';
-                    footerRegister.innerHTML = `<span>กรรมการเข้าใช้งานครั้งแรก?</span> <a href="/register_operator" class="link-register-clean" style="color: #fbbf24;">ลงทะเบียนส่งคำขออนุมัติที่นี่ <i class="bi bi-arrow-right-short"></i></a>`;
+                    footerRegister.innerHTML = `<span>กรรมการเข้าใช้งานครั้งแรก?</span> <a href="/register_operator" class="link-register-clean" style="color: #fbbf24; white-space: nowrap;">ลงทะเบียนส่งคำขออนุมัติที่นี่ <i class="bi bi-arrow-right-short"></i></a>`;
                 }
             } 
             else if (role === 'god') {

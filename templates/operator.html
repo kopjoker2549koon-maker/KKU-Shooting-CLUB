@@ -766,8 +766,8 @@
           {% endif %}
         {% endwith %}
 
-        <!-- ================= 1. INVENTORY OVERVIEW (11 ITEMS) ================= -->
-        {% set ns = namespace(qty_177=0, qty_22_cci=0, qty_22_rws=0, qty_rifle_soft=0, qty_rifle_hard=0, qty_pistol_soft=0, qty_pistol_hard=0, qty_22_tgt=0, qty_bb_bag=0, qty_gas_heavy=0, qty_gas_light=0) %}
+        <!-- ================= 1. INVENTORY OVERVIEW (12 ITEMS) ================= -->
+        {% set ns = namespace(qty_177=0, qty_22_cci=0, qty_22_rws=0, qty_rifle_soft=0, qty_rifle_hard=0, qty_pistol_soft=0, qty_pistol_hard=0, qty_22_tgt=0, qty_22_tgt_hard=0, qty_bb_bag=0, qty_gas_heavy=0, qty_gas_light=0) %}
         {% for item in inventory %}
             {% if item.ammo_type == '.177' %}
                 {% set ns.qty_177 = item.quantity %}
@@ -785,6 +785,8 @@
                 {% set ns.qty_pistol_hard = item.quantity %}
             {% elif item.ammo_type == 'เป้า .22' %}
                 {% set ns.qty_22_tgt = item.quantity %}
+            {% elif item.ammo_type == 'เป้า .22 (แข็ง)' %}
+                {% set ns.qty_22_tgt_hard = item.quantity %}
             {% elif item.ammo_type == 'กระสุน BB 6mm' %}
                 {% set ns.qty_bb_bag = item.quantity %}
             {% elif item.ammo_type == 'แก๊ส BB หนัก' %}
@@ -797,7 +799,7 @@
         <div class="section-header">
             <div>
                 <h2 class="section-title">
-                    <i class="bi bi-box-seam text-info"></i> สต็อกคลังกลางของชมรม (11 รายการ)
+                    <i class="bi bi-box-seam text-info"></i> สต็อกคลังกลางของชมรม (12 รายการ)
                 </h2>
                 <span class="text-secondary small">ตรวจสอบยอดคงเหลือ และปรับปรุงจำนวนกระสุนหรือเป้าปืนเข้า-ออก</span>
             </div>
@@ -1057,6 +1059,38 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้า .22', 'เป้ากระดาษ (.22 LR)', 'แผ่น', {{ ns.qty_22_tgt }})">
+                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                </button>
+            </div>
+
+            <!-- 6.5 คลังเป้า .22 (แข็ง) -->
+            <div class="inv-card">
+                <div>
+                    <div class="inv-card-header">
+                        <div>
+                            <div class="inv-name">เป้า .22 (แข็ง)</div>
+                            <div class="inv-desc">เป้ากระดาษแข็งสำหรับ .22 LR</div>
+                        </div>
+                        {% if ns.qty_22_tgt_hard == 0 %}
+                            <span class="status-pill out"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> หมด</span>
+                        {% elif ns.qty_22_tgt_hard < 300 %}
+                            <span class="status-pill low"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> สต็อกต่ำ</span>
+                        {% else %}
+                            <span class="status-pill normal"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> พร้อมใช้</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="inv-thumb-box">
+                        <img src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=TARGET+.22+HARD';">
+                    </div>
+
+                    <div class="inv-count-row">
+                        <span class="inv-count-val">{{ "{:,}".format(ns.qty_22_tgt_hard) }}</span>
+                        <span class="inv-count-unit">แผ่น</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้า .22 (แข็ง)', 'เป้ากระดาษแข็ง (.22 LR)', 'แผ่น', {{ ns.qty_22_tgt_hard }})">
                     <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
                 </button>
             </div>
@@ -1614,33 +1648,18 @@
                         <!-- Dispense Ammo Panel -->
                         <div class="p-3 rounded border border-warning" style="background: rgba(245, 158, 11, 0.08);">
                             <div class="fw-bold text-warning mb-2">
-                                <i class="bi bi-box-arrow-up-right me-1"></i> เบิกกระสุนลงช่องยิงหน้าสนาม
+                                <i class="bi bi-box-arrow-up-right me-1"></i> เบิกกระสุนหน้าสนาม
                             </div>
                             <div class="row g-2 align-items-end">
-                                <div class="col-md-5">
+                                <div class="col-md-7">
                                     <label class="small text-secondary fw-semibold">เลือกชนิดกระสุนที่จะเบิก:</label>
                                     <select id="dispenseAmmoSelect" class="form-select bg-dark text-white border-secondary">
                                         <!-- Injected by JS -->
                                     </select>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-5">
                                     <label class="small text-secondary fw-semibold">จำนวนที่จะเบิก:</label>
                                     <input type="number" id="dispenseAmountInput" class="form-control bg-dark text-white border-secondary text-center fw-bold" min="1" placeholder="จำนวน" value="50">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="small text-secondary fw-semibold">ช่องยิง:</label>
-                                    <select id="dispenseLaneSelect" class="form-select bg-dark text-white border-secondary">
-                                        <option value="ช่องยิงที่ 1">ช่องยิง 1</option>
-                                        <option value="ช่องยิงที่ 2">ช่องยิง 2</option>
-                                        <option value="ช่องยิงที่ 3">ช่องยิง 3</option>
-                                        <option value="ช่องยิงที่ 4">ช่องยิง 4</option>
-                                        <option value="ช่องยิงที่ 5">ช่องยิง 5</option>
-                                        <option value="ช่องยิงที่ 6">ช่องยิง 6</option>
-                                        <option value="ช่องยิงที่ 7">ช่องยิง 7</option>
-                                        <option value="ช่องยิงที่ 8">ช่องยิง 8</option>
-                                        <option value="ช่องยิงที่ 9">ช่องยิง 9</option>
-                                        <option value="ช่องยิงที่ 10">ช่องยิง 10</option>
-                                    </select>
                                 </div>
                             </div>
 
@@ -2177,7 +2196,6 @@
             if (!currentScannedMember) return;
             const ammoType = document.getElementById('dispenseAmmoSelect').value;
             const amount = parseInt(document.getElementById('dispenseAmountInput').value) || 0;
-            const laneNo = document.getElementById('dispenseLaneSelect').value;
 
             if (!ammoType) {
                 alert('กรุณาเลือกพัสดุที่จะเบิก');
@@ -2188,7 +2206,7 @@
                 return;
             }
 
-            if (!confirm(`ยืนยันเบิก ${ammoType} จำนวน ${amount.toLocaleString()} ให้ ${currentScannedMember.full_name} (${laneNo})?`)) {
+            if (!confirm(`ยืนยันเบิก ${ammoType} จำนวน ${amount.toLocaleString()} ให้ ${currentScannedMember.full_name}?`)) {
                 return;
             }
 
@@ -2196,7 +2214,6 @@
             formData.append('member_id', currentScannedMember.id);
             formData.append('ammo_type', ammoType);
             formData.append('amount', amount);
-            formData.append('lane_no', laneNo);
 
             fetch('/api/range_quick_withdraw', {
                 method: 'POST',
@@ -2220,7 +2237,6 @@
             if (!currentScannedMember) return;
             const targetType = document.getElementById('dispenseTargetSelect').value;
             const amount = parseInt(document.getElementById('dispenseTargetAmountInput').value) || 0;
-            const laneNo = document.getElementById('dispenseLaneSelect').value;
 
             if (!targetType) {
                 alert('กรุณาเลือกประเภทเป้าที่จะเบิก');
@@ -2231,7 +2247,7 @@
                 return;
             }
 
-            if (!confirm(`ยืนยันเบิก ${targetType} จำนวน ${amount.toLocaleString()} แผ่น ให้ ${currentScannedMember.full_name} (${laneNo})?`)) {
+            if (!confirm(`ยืนยันเบิก ${targetType} จำนวน ${amount.toLocaleString()} แผ่น ให้ ${currentScannedMember.full_name}?`)) {
                 return;
             }
 
@@ -2239,7 +2255,6 @@
             formData.append('member_id', currentScannedMember.id);
             formData.append('ammo_type', targetType);
             formData.append('amount', amount);
-            formData.append('lane_no', laneNo);
 
             fetch('/api/range_quick_withdraw', {
                 method: 'POST',

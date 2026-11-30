@@ -217,6 +217,7 @@ def init_db():
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนสั้น (อ่อน)', 1000)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนสั้น (แข็ง)', 1000)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้า .22', 1000)")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้า .22 (แข็ง)', 1000)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('กระสุน BB 6mm', 10)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('แก๊ส BB หนัก', 10)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('แก๊ส BB เบา', 10)")
@@ -1600,6 +1601,251 @@ def server_error(e):
 def logout():
     session.clear()
     return redirect(url_for('login'))
+
+
+# ==========================================
+# FAQ & AI CHATBOT ASSISTANT
+# ==========================================
+FAQ_KNOWLEDGE_BASE = [
+    {
+        "id": "register",
+        "category": "membership",
+        "title": "การสมัครสมาชิกชมรม & อีเมล @kkumail.com",
+        "keywords": ["สมัคร", "สมาชิก", "kkumail", "อีเมล", "email", "ลงทะเบียน", "register", "เงื่อนไข", "คณะ", "รหัสนักศึกษา"],
+        "answer": (
+            "การสมัครสมาชิกชมรมกีฬายิงปืน มข. สามารถทำได้ผ่านหน้า <strong>สมัครสมาชิกใหม่</strong> โดยมีเงื่อนไขดังนี้ครับ:<br>"
+            "<ul>"
+            "<li>ต้องใช้อีเมลสถาบัน <code>@kkumail.com</code> เท่านั้น</li>"
+            "<li>กรอกข้อมูลส่วนตัว รหัสนักศึกษา คณะ ชั้นปี และเบอร์โทรศัพท์</li>"
+            "<li>อัปโหลดหรือครอปรูปโปรไฟล์ (สัดส่วน 1:1) หรือใช้รูปมาตรฐานของระบบ</li>"
+            "<li>อ่านและยอมรับ <strong>กฎความปลอดภัย 4 ประการแห่งการใช้อาวุธปืน</strong> ก่อนยืนยัน</li>"
+            "</ul>"
+        ),
+        "follow_ups": ["บัตรสมาชิกดิจิทัลใช้งานยังไง?", "กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?"],
+        "action": {"label": "ไปหน้าสมัครสมาชิก", "url": "/register"}
+    },
+    {
+        "id": "digital_card",
+        "category": "membership",
+        "title": "บัตรสมาชิกดิจิทัล & QR Code",
+        "keywords": ["บัตร", "การ์ด", "card", "qr", "คิวอาร์", "สแกน", "ยืนยันตัวตน", "หน้าสนาม"],
+        "answer": (
+            "สมาชิกทุกคนที่เข้าสู่ระบบแล้วจะได้รับ <strong>บัตรสมาชิกดิจิทัล (Digital Member Card)</strong> ที่มี Dynamic QR Code ประจำตัว:<br>"
+            "<ul>"
+            "<li>เข้าดูได้ที่เมนู <strong>บัตรสมาชิก</strong> (<code>/member/card</code>) หลังล็อกอิน</li>"
+            "<li>ใช้แสดงให้คณะกรรมการสแกน ณ สนามยิงปืนเพื่อเบิกจ่ายกระสุนและเป้าซ้อมลงช่องยิงแบบเรียลไทม์</li>"
+            "<li>หากไม่สะดวกสแกนกล้อง กรรมการสามารถค้นหาด้วยชื่อ นามสกุล หรือรหัสนักศึกษาแทนได้ครับ</li>"
+            "</ul>"
+        ),
+        "follow_ups": ["เบิกกระสุนที่สนามยังไง?", "ติดตั้งเป็นแอปบนมือถือได้ไหม?"],
+        "action": {"label": "เข้าสู่ระบบเพื่อดูบัตร", "url": "/login"}
+    },
+    {
+        "id": "safety_rules",
+        "category": "safety",
+        "title": "กฎความปลอดภัย 4 ประการแห่งการใช้อาวุธปืน",
+        "keywords": ["กฎ", "ปลอดภัย", "ความปลอดภัย", "safety", "อันตราย", "ข้อห้าม", "ปืน", "นิ้ว", "ลำกล้อง", "ไกปืน"],
+        "answer": (
+            "สมาชิกทุกคนต้องปฏิบัติตาม <strong>กฎความปลอดภัย 4 ประการ (Four Universal Gun Safety Rules)</strong> อย่างเคร่งครัด:<br>"
+            "<ol>"
+            "<li><strong>คิดเสมอว่าปืนทุกกระบอกมีกระสุนบรรจุอยู่</strong> (Treat every firearm as if it is loaded)</li>"
+            "<li><strong>ห้ามหันปากลำกล้องไปในทิศทางที่ไม่อยากทำลาย</strong> (Never point the muzzle at anything you are not willing to destroy)</li>"
+            "<li><strong>อย่านำนิ้วเข้าโกร่งไกจนกว่าจะเล็งเป้าหมายพร้อมยิง</strong> (Keep your finger off the trigger until your sights are on the target)</li>"
+            "<li><strong>ต้องมั่นใจในเป้าหมายและสิ่งที่อยู่ด้านหลังเป้าหมายเสมอ</strong> (Be sure of your target and what is beyond it)</li>"
+            "</ol>"
+            "นอกจากนี้ ควรสวมอุปกรณ์ป้องกันดวงตาและหู (แว่นตานิรภัยและที่ครอบหู) ทุกครั้งเมื่ออยู่ในแนวยิงครับ"
+        ),
+        "follow_ups": ["สมัครสมาชิกต้องทำยังไง?", "มีกระสุนชนิดไหนให้ซ้อมบ้าง?"]
+    },
+    {
+        "id": "ammo_targets",
+        "category": "ammo",
+        "title": "ชนิดกระสุนและเป้าซ้อมที่มีให้บริการ",
+        "keywords": ["กระสุน", "ลูกปืน", "เป้า", "ammo", "target", ".177", "177", ".22", "22", "cci", "rws", "อัดลม", "ลูกกรด", "ราคา", "คลัง"],
+        "answer": (
+            "คลังพัสดุของชมรมรองรับกระสุนและเป้าซ้อมมาตรฐานดังนี้ครับ:<br>"
+            "<ul>"
+            "<li><strong>กระสุนขนาด .177 นิ้ว (ลูกเบอร์ 1)</strong> — สำหรับปืนสั้นและปืนยาวอัดลม</li>"
+            "<li><strong>กระสุนขนาด .22 LR (CCI Standard Velocity)</strong> — ลูกกรดมาตรฐาน</li>"
+            "<li><strong>กระสุนขนาด .22 LR (RWS Target Rifle)</strong> — ลูกกรดสำหรับฝึกซ้อม/แข่งขัน</li>"
+            "<li><strong>เป้าปืนสั้นมาตรฐาน</strong> และ <strong>เป้าปืนยาวมาตรฐาน</strong></li>"
+            "</ul>"
+            "คุณสามารถตรวจสอบราคาและยอดคงเหลือในคลังแบบเรียลไทม์ได้ในหน้าแดชบอร์ดสมาชิกหลังเข้าสู่ระบบครับ"
+        ),
+        "follow_ups": ["สั่งซื้อกระสุนและจ่ายเงินยังไง?", "เบิกกระสุนที่สนามยังไง?"]
+    },
+    {
+        "id": "order_payment",
+        "category": "ammo",
+        "title": "การสั่งซื้อกระสุน ชำระเงิน PromptPay และแนบสลิป",
+        "keywords": ["ซื้อ", "สั่งซื้อ", "จ่าย", "โอน", "สลิป", "promptpay", "พร้อมเพย์", "ชำระเงิน", "อนุมัติ", "ครอป", "order", "slip"],
+        "answer": (
+            "ขั้นตอนการสั่งซื้อกระสุนและเป้าซ้อมผ่านระบบ:<br>"
+            "<ol>"
+            "<li>เข้าสู่ระบบสมาชิก (<code>/member</code>) แล้วเลือกชนิดและจำนวนกระสุน/เป้าที่ต้องการ</li>"
+            "<li>ระบบจะคำนวณยอดรวมสุทธิและแสดง <strong>QR Code PromptPay</strong> ของชมรม</li>"
+            "<li>โอนเงินแล้วอัปโหลดสลิป พร้อมใช้เครื่องมือครอปตัดภาพ (Cropper) ให้เห็นยอดและเวลาชัดเจน</li>"
+            "<li>รอคณะกรรมการตรวจสอบและอนุมัติสลิป เมื่ออนุมัติแล้วยอดกระสุน/เป้าจะเข้ากระเป๋าของคุณทันที</li>"
+            "</ol>"
+        ),
+        "follow_ups": ["เบิกกระสุนที่สนามยังไง?", "บัตรสมาชิกดิจิทัลใช้งานยังไง?"]
+    },
+    {
+        "id": "range_withdraw",
+        "category": "ammo",
+        "title": "การเบิกจ่ายกระสุนและคืนอุปกรณ์ ณ สนามยิงปืน",
+        "keywords": ["เบิก", "คืน", "สนาม", "ช่องยิง", "กระเป๋า", "สแกนเนอร์", "withdraw", "return"],
+        "answer": (
+            "เมื่อมียอดกระสุน/เป้าอยู่ในกระเป๋าแล้ว การเบิกใช้งานที่สนามทำได้ง่ายมากครับ:<br>"
+            "<ul>"
+            "<li>เปิด <strong>บัตรสมาชิกดิจิทัล</strong> เพื่อแสดง QR Code ให้คณะกรรมการประจำสนามสแกน</li>"
+            "<li>กรรมการจะตัดยอดเบิกจ่ายลงช่องยิงให้แบบเรียลไทม์ (ระบบมีมาตรการป้องกันการเบิกเกินยอดคงเหลือในกระเป๋าและคลัง)</li>"
+            "<li>สามารถดูประวัติการเบิกจ่ายย้อนหลังได้ในหน้าสมาชิกของคุณ</li>"
+            "</ul>"
+        ),
+        "follow_ups": ["สั่งซื้อกระสุนและจ่ายเงินยังไง?", "กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?"]
+    },
+    {
+        "id": "forgot_password",
+        "category": "membership",
+        "title": "ลืมรหัสผ่าน & การกู้คืนด้วยรหัส OTP",
+        "keywords": ["ลืม", "รหัสผ่าน", "password", "otp", "รีเซ็ต", "reset", "เปลี่ยนรหัส", "เข้าไม่ได้"],
+        "answer": (
+            "หากลืมรหัสผ่าน สามารถกู้คืนบัญชีได้ด้วยตนเองผ่านระบบ <strong>OTP</strong>:<br>"
+            "<ol>"
+            "<li>กดปุ่ม <strong>ลืมรหัสผ่าน?</strong> ที่หน้าเข้าสู่ระบบ</li>"
+            "<li>กรอกอีเมล <code>@kkumail.com</code> ที่ใช้สมัคร</li>"
+            "<li>นำรหัส OTP 6 หลักที่ส่งไปยังอีเมลมากรอกยืนยัน (รหัสมีอายุ <strong>5 นาที</strong>) แล้วตั้งรหัสผ่านใหม่ได้ทันที</li>"
+            "</ol>"
+        ),
+        "follow_ups": ["สมัครสมาชิกต้องทำยังไง?"],
+        "action": {"label": "ไปหน้าลืมรหัสผ่าน", "url": "/forgot_password"}
+    },
+    {
+        "id": "operator_role",
+        "category": "system",
+        "title": "การสมัครและหน้าที่ของคณะกรรมการชมรม (Operator)",
+        "keywords": ["กรรมการ", "operator", "เจ้าหน้าที่", "ผู้ดูแล", "อนุมัติ", "admin", "god"],
+        "answer": (
+            "ระบบแบ่งสิทธิ์การใช้งานออกเป็น 3 ระดับ ได้แก่ สมาชิก (Member), คณะกรรมการชมรม (Operator) และผู้ดูแลระบบสูงสุด (God Admin):<br>"
+            "<ul>"
+            "<li>ผู้ที่จะเข้าใช้งานในฐานะ <strong>คณะกรรมการ (Operator)</strong> สามารถลงทะเบียนส่งคำขอได้ที่หน้าเข้าสู่ระบบ (โหมดกรรมการ)</li>"
+            "<li>บัญชีกรรมการจะต้องผ่านการอนุมัติจากผู้ดูแลระบบสูงสุดก่อนจึงจะสามารถตรวจสลิป สแกนเบิกจ่าย และจัดการคลังพัสดุได้ครับ</li>"
+            "</ul>"
+        ),
+        "follow_ups": ["สมัครสมาชิกต้องทำยังไง?", "ติดตั้งเป็นแอปบนมือถือได้ไหม?"],
+        "action": {"label": "ลงทะเบียนกรรมการ", "url": "/register_operator"}
+    },
+    {
+        "id": "pwa_install",
+        "category": "system",
+        "title": "การติดตั้งเว็บเป็นแอปบนมือถือ (PWA)",
+        "keywords": ["แอป", "app", "pwa", "มือถือ", "ios", "android", "iphone", "ติดตั้ง", "หน้าจอ", "เพิ่มลง"],
+        "answer": (
+            "เว็บระบบชมรมรองรับ <strong>Progressive Web App (PWA)</strong> สามารถติดตั้งไว้บนหน้าจอมือถือเหมือนแอปทั่วไปได้ครับ:<br>"
+            "<ul>"
+            "<li><strong>iPhone / Safari:</strong> กดปุ่ม <em>แชร์ (Share)</em> ด้านล่าง แล้วเลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong></li>"
+            "<li><strong>Android / Chrome:</strong> กดเมนูจุดสามจุดมุมขวาบน แล้วเลือก <strong>ติดตั้งแอป (Install App)</strong> หรือ <em>เพิ่มลงในหน้าจอหลัก</em></li>"
+            "</ul>"
+        ),
+        "follow_ups": ["บัตรสมาชิกดิจิทัลใช้งานยังไง?", "ลืมรหัสผ่านทำไง?"]
+    },
+    {
+        "id": "security_privacy",
+        "category": "system",
+        "title": "ความปลอดภัยของข้อมูลส่วนตัวและรหัสผ่าน",
+        "keywords": ["ข้อมูล", "ความเป็นส่วนตัว", "แฮช", "scrypt", "privacy", "ปลอดภัยไหม", "session"],
+        "answer": (
+            "ระบบออกแบบโดยคำนึงถึงความปลอดภัยของข้อมูลสมาชิกเป็นหลัก:<br>"
+            "<ul>"
+            "<li>รหัสผ่านทั้งหมดถูกเข้ารหัสทางเดียวด้วยมาตรฐาน <strong>Scrypt</strong> ไม่มีการเก็บรหัสผ่านแบบข้อความปกติ</li>"
+            "<li>จำกัดการสมัครเฉพาะอีเมล <code>@kkumail.com</code> และใช้ Session แบบ <code>HttpOnly</code></li>"
+            "<li>ภาพสลิปและรูปโปรไฟล์ถูกประมวลผลและจัดเก็บอย่างเป็นระบบภายในเซิร์ฟเวอร์ของชมรม</li>"
+            "</ul>"
+        ),
+        "follow_ups": ["ลืมรหัสผ่านทำไง?", "สมัครสมาชิกต้องทำยังไง?"]
+    }
+]
+
+
+def _match_faq_bot(query: str):
+    q = (query or "").strip().lower()
+    if not q:
+        return {
+            "reply": "สวัสดีครับ! พิมพ์คำถามเกี่ยวกับชมรมกีฬายิงปืน มข. ได้เลยนะครับ เช่น การสมัครสมาชิก กฎความปลอดภัย กระสุน หรือการสั่งซื้อครับ",
+            "source": "KKU Shoot AI",
+            "follow_ups": ["สมัครสมาชิกต้องทำยังไง?", "กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?", "มีกระสุนชนิดไหนให้ซ้อมบ้าง?"]
+        }
+
+    greetings = ["สวัสดี", "หวัดดี", "ดีครับ", "ดีค่ะ", "ทักทาย", "hello", "hi", "hey"]
+    if any(g == q or q.startswith(g + " ") for g in greetings) and len(q) <= 20:
+        return {
+            "reply": "สวัสดีครับ! ยินดีต้อนรับสู่ระบบผู้ช่วย AI ของ <strong>ชมรมกีฬายิงปืน มหาวิทยาลัยขอนแก่น</strong> 🎯<br>มีข้อสงสัยเรื่องการสมัครสมาชิก กฎสนาม กระสุน หรือการใช้งานระบบ สอบถามได้เลยครับ!",
+            "source": "KKU Shoot AI",
+            "follow_ups": ["สมัครสมาชิกต้องทำยังไง?", "กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?", "สั่งซื้อกระสุนและจ่ายเงินยังไง?"]
+        }
+
+    thanks = ["ขอบคุณ", "ขอบใจ", "thank", "thanks", "โอเค", "ok", "เข้าใจแล้ว"]
+    if any(t in q for t in thanks) and len(q) <= 25:
+        return {
+            "reply": "ยินดีครับ! หากมีคำถามเพิ่มเติมเกี่ยวกับชมรมหรือการฝึกซ้อม ถามผมได้ตลอดเวลาเลยนะครับ 🎯",
+            "source": "KKU Shoot AI",
+            "follow_ups": ["กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?", "บัตรสมาชิกดิจิทัลใช้งานยังไง?"]
+        }
+
+    best_item = None
+    best_score = 0
+    for item in FAQ_KNOWLEDGE_BASE:
+        score = 0
+        for kw in item["keywords"]:
+            if kw in q:
+                # Longer/more specific keyword matches get higher weight
+                score += 2 + min(len(kw) // 3, 3)
+        title_lower = item["title"].lower()
+        for word in q.split():
+            if len(word) >= 2 and word in title_lower:
+                score += 2
+        if score > best_score:
+            best_score = score
+            best_item = item
+
+    if best_item and best_score >= 2:
+        resp = {
+            "reply": best_item["answer"],
+            "source": f"อ้างอิง: {best_item['title']}",
+            "follow_ups": best_item.get("follow_ups", []),
+        }
+        if "action" in best_item:
+            resp["action"] = best_item["action"]
+        return resp
+
+    return {
+        "reply": (
+            "ขออภัยครับ ผมยังไม่พบข้อมูลที่ตรงกับคำถามนี้โดยตรง ลองถามด้วยคำสำคัญ เช่น "
+            "<em>สมัครสมาชิก</em>, <em>กฎความปลอดภัย</em>, <em>กระสุน .22 / .177</em>, <em>โอนเงิน PromptPay</em>, "
+            "<em>บัตรสมาชิก QR</em>, หรือ <em>ลืมรหัสผ่าน OTP</em> ดูนะครับ "
+            "หรือติดต่อสอบถามคณะกรรมการชมรม ณ สนามยิงปืนได้เลยครับ"
+        ),
+        "source": "KKU Shoot AI — ไม่พบข้อมูลตรงกัน",
+        "follow_ups": ["สมัครสมาชิกต้องทำยังไง?", "กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?", "สั่งซื้อกระสุนและจ่ายเงินยังไง?"]
+    }
+
+
+@app.route('/faq')
+def faq():
+    return render_template(
+        'faq.html',
+        logged_in=bool(session.get('user_id')),
+        user_role=session.get('role')
+    )
+
+
+@app.route('/api/faq_chat', methods=['POST'])
+def api_faq_chat():
+    data = request.get_json(silent=True) or {}
+    message = data.get('message', '')
+    return jsonify(_match_faq_bot(message))
+
 
 if __name__ == '__main__':
     init_db()

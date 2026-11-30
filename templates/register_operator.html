@@ -488,9 +488,7 @@
                         <label class="form-label form-label-minimal">ตำแหน่งในชมรม *</label>
                         <select name="position" id="opPosition" class="form-select minimal-control" required>
                             <option value="" disabled {% if not form_data or not form_data.get('position') %}selected{% endif %}>-- เลือกตำแหน่งในชมรม --</option>
-                            <option value="ประธานชมรม" {% if form_data and form_data.get('position') == 'ประธานชมรม' %}selected{% endif %}>ประธานชมรม</option>
-                            <option value="รองประธานชมรม" {% if form_data and form_data.get('position') == 'รองประธานชมรม' %}selected{% endif %}>รองประธานชมรม</option>
-                            <option value="เลขานุการ" {% if form_data and form_data.get('position') == 'เลขานุการ' %}selected{% endif %}>เลขานุการ</option>
+                            <option value="ฝ่ายบริหาร" {% if form_data and form_data.get('position') == 'ฝ่ายบริหาร' %}selected{% endif %}>ฝ่ายบริหาร</option>
                             <option value="ฝ่ายสถานที่" {% if form_data and form_data.get('position') == 'ฝ่ายสถานที่' %}selected{% endif %}>ฝ่ายสถานที่</option>
                             <option value="ฝ่ายเทคโนโลยี" {% if form_data and form_data.get('position') == 'ฝ่ายเทคโนโลยี' %}selected{% endif %}>ฝ่ายเทคโนโลยี</option>
                             <option value="ฝ่ายพัสดุ" {% if form_data and form_data.get('position') == 'ฝ่ายพัสดุ' %}selected{% endif %}>ฝ่ายพัสดุ</option>

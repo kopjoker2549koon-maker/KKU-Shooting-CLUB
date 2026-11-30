@@ -417,7 +417,7 @@
                             <div class="kpi-title">คณะกรรมการชมรม (Board)</div>
                             <div class="kpi-value text-warning">{{ stats.total_operators }} <span style="font-size: 1.2rem; font-family:'Kanit'; font-weight:normal; color:#94a3b8;">คน</span></div>
                             <div class="kpi-subtext">
-                                ปฏิบัติหน้าที่ใน 7 ฝ่ายงานหลักของชมรม
+                                ปฏิบัติหน้าที่ใน 4 ฝ่ายงานหลัก + 1 ฝ่ายบริหาร
                             </div>
                         </div>
                         <div class="kpi-icon-badge bg-warning bg-opacity-15 text-warning">
@@ -457,7 +457,7 @@
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative" id="operators-tab" data-bs-toggle="tab" data-bs-target="#operators-pane" type="button" role="tab">
-                    <i class="bi bi-shield-shaded"></i> คณะกรรมการ (7 ฝ่าย)
+                    <i class="bi bi-shield-shaded"></i> คณะกรรมการ (5 ฝ่าย)
                     {% if stats.pending_operators_count > 0 %}
                     <span class="badge bg-warning text-dark ms-1 fw-bold">{{ stats.pending_operators_count }}</span>
                     {% endif %}
@@ -718,12 +718,10 @@
                                     <small class="text-secondary" style="font-size: 0.75rem;">* รหัสผ่านจะถูกเข้ารหัสอัตโนมัติด้วย Scrypt Hash</small>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label small text-secondary">ตำแหน่งในชมรม (7 ฝ่าย) *</label>
+                                    <label class="form-label small text-secondary">ตำแหน่งในชมรม (4 ฝ่ายงาน + 1 บริหาร) *</label>
                                     <select name="op_position" class="form-select form-control-dark">
                                         <option value="ฝ่ายพัสดุ" selected>ฝ่ายพัสดุ</option>
-                                        <option value="ประธานชมรม">ประธานชมรม</option>
-                                        <option value="รองประธานชมรม">รองประธานชมรม</option>
-                                        <option value="เลขานุการ">เลขานุการ</option>
+                                        <option value="ฝ่ายบริหาร">ฝ่ายบริหาร</option>
                                         <option value="ฝ่ายสถานที่">ฝ่ายสถานที่</option>
                                         <option value="ฝ่ายเทคโนโลยี">ฝ่ายเทคโนโลยี</option>
                                         <option value="ฝ่ายการเงิน">ฝ่ายการเงิน</option>
