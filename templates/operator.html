@@ -697,8 +697,8 @@
           {% endif %}
         {% endwith %}
 
-        <!-- ================= 1. INVENTORY OVERVIEW (5 ITEMS) ================= -->
-        {% set ns = namespace(qty_177=0, qty_22_cci=0, qty_22_rws=0, qty_rifle_tgt=0, qty_pistol_tgt=0) %}
+        <!-- ================= 1. INVENTORY OVERVIEW (7 ITEMS) ================= -->
+        {% set ns = namespace(qty_177=0, qty_22_cci=0, qty_22_rws=0, qty_rifle_tgt=0, qty_pistol_tgt=0, qty_22_tgt=0, qty_bb_6mm=0) %}
         {% for item in inventory %}
             {% if item.ammo_type == '.177' %}
                 {% set ns.qty_177 = item.quantity %}
@@ -710,13 +710,17 @@
                 {% set ns.qty_rifle_tgt = item.quantity %}
             {% elif item.ammo_type == 'เป้าปืนสั้น' %}
                 {% set ns.qty_pistol_tgt = item.quantity %}
+            {% elif item.ammo_type == 'เป้า .22' %}
+                {% set ns.qty_22_tgt = item.quantity %}
+            {% elif item.ammo_type == 'BB 6mm' %}
+                {% set ns.qty_bb_6mm = item.quantity %}
             {% endif %}
         {% endfor %}
 
         <div class="section-header">
             <div>
                 <h2 class="section-title">
-                    <i class="bi bi-box-seam text-info"></i> สต็อกคลังกลางของชมรม (5 รายการ)
+                    <i class="bi bi-box-seam text-info"></i> สต็อกคลังกลางของชมรม (7 รายการ)
                 </h2>
                 <span class="text-secondary small">ตรวจสอบยอดคงเหลือ และปรับปรุงจำนวนกระสุนหรือเป้าปืนเข้า-ออก</span>
             </div>
@@ -880,6 +884,70 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้าปืนสั้น', 'เป้ากระดาษ (ปืนสั้น)', 'แผ่น', {{ ns.qty_pistol_tgt }})">
+                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                </button>
+            </div>
+
+            <!-- 6. คลังเป้า .22 -->
+            <div class="inv-card">
+                <div>
+                    <div class="inv-card-header">
+                        <div>
+                            <div class="inv-name">เป้า .22</div>
+                            <div class="inv-desc">เป้ากระดาษสำหรับ .22 LR</div>
+                        </div>
+                        {% if ns.qty_22_tgt == 0 %}
+                            <span class="status-pill out"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> หมด</span>
+                        {% elif ns.qty_22_tgt < 300 %}
+                            <span class="status-pill low"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> สต็อกต่ำ</span>
+                        {% else %}
+                            <span class="status-pill normal"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> พร้อมใช้</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="inv-thumb-box">
+                        <img src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=TARGET+.22';">
+                    </div>
+
+                    <div class="inv-count-row">
+                        <span class="inv-count-val">{{ "{:,}".format(ns.qty_22_tgt) }}</span>
+                        <span class="inv-count-unit">แผ่น</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้า .22', 'เป้ากระดาษ (.22 LR)', 'แผ่น', {{ ns.qty_22_tgt }})">
+                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                </button>
+            </div>
+
+            <!-- 7. คลังลูก BB 6mm (Action Air) -->
+            <div class="inv-card">
+                <div>
+                    <div class="inv-card-header">
+                        <div>
+                            <div class="inv-name">BB 6mm</div>
+                            <div class="inv-desc">ลูก BB ปืนแก๊ส IPSC Action Air</div>
+                        </div>
+                        {% if ns.qty_bb_6mm == 0 %}
+                            <span class="status-pill out"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> หมด</span>
+                        {% elif ns.qty_bb_6mm < 500 %}
+                            <span class="status-pill low"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> สต็อกต่ำ</span>
+                        {% else %}
+                            <span class="status-pill normal"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> พร้อมใช้</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="inv-thumb-box">
+                        <img src="{{ url_for('static', filename='Hicapa_icon.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=BB+6MM';">
+                    </div>
+
+                    <div class="inv-count-row">
+                        <span class="inv-count-val">{{ "{:,}".format(ns.qty_bb_6mm) }}</span>
+                        <span class="inv-count-unit">นัด</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-manage-stock" onclick="openStockModal('BB 6mm', 'ลูก BB 6mm (IPSC Action Air)', 'นัด', {{ ns.qty_bb_6mm }})">
                     <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
                 </button>
             </div>
@@ -1385,6 +1453,32 @@
                                 <i class="bi bi-check-circle-fill me-1"></i> ยืนยันเบิกจ่ายกระสุนให้สมาชิก
                             </button>
                         </div>
+
+                        <!-- Return Action Panel (Operator-only) -->
+                        <div id="returnAmmoSection" class="p-3 rounded border border-info mt-3" style="background: rgba(56, 189, 248, 0.08); display: none;">
+                            <div class="fw-bold text-info mb-2">
+                                <i class="bi bi-box-arrow-in-down-left me-1"></i> รับคืนกระสุน / เป้าเข้ากระเป๋าสมาชิก (ใช้ไม่หมด)
+                            </div>
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-7">
+                                    <label class="small text-secondary fw-semibold">เลือกรายการที่กำลังซ้อมในช่องยิง:</label>
+                                    <select id="returnAmmoSelect" class="form-select bg-dark text-white border-secondary" onchange="syncMaxReturnHint()">
+                                        <!-- Injected by JS -->
+                                    </select>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="small text-secondary fw-semibold">จำนวนที่รับคืน:</label>
+                                    <input type="number" id="returnAmountInput" class="form-control bg-dark text-white border-secondary text-center fw-bold" min="1" placeholder="จำนวน" value="1">
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 mt-2 flex-wrap align-items-center">
+                                <span class="small text-muted">ทางลัด:</span>
+                                <button type="button" class="btn btn-sm btn-outline-info" onclick="fillMaxReturnAmount()">คืนทั้งหมดที่เบิกไป</button>
+                            </div>
+                            <button type="button" class="btn btn-info text-dark w-100 mt-3 fw-bold py-2 shadow" onclick="submitQuickRangeReturn()">
+                                <i class="bi bi-arrow-return-left me-1"></i> ยืนยันรับคืนเข้ากระเป๋าสมาชิก
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -1736,6 +1830,88 @@
             } else {
                 walletList.innerHTML = '<div class="text-muted small text-center py-2">สมาชิกยังไม่มีกระสุนหรือเป้าในกระเป๋า</div>';
             }
+
+            // แสดงรายการที่เบิกออกไปซ้อมในช่องยิงเพื่อให้กรรมการรับคืนได้
+            const returnSection = document.getElementById('returnAmmoSection');
+            const returnSelect = document.getElementById('returnAmmoSelect');
+            returnSelect.innerHTML = '';
+            let hasOnLane = false;
+            if (m.on_lane) {
+                Object.entries(m.on_lane).forEach(([ammoType, qty]) => {
+                    if (qty > 0) {
+                        hasOnLane = true;
+                        const unit = ammoType.includes('เป้า') ? 'แผ่น' : 'นัด';
+                        const opt = document.createElement('option');
+                        opt.value = ammoType;
+                        opt.dataset.maxQty = qty;
+                        opt.text = `${ammoType} (ค้างในช่อง ${qty.toLocaleString()} ${unit})`;
+                        returnSelect.appendChild(opt);
+                    }
+                });
+            }
+            returnSection.style.display = hasOnLane ? 'block' : 'none';
+            if (hasOnLane) syncMaxReturnHint();
+        }
+
+        function syncMaxReturnHint() {
+            const returnSelect = document.getElementById('returnAmmoSelect');
+            const selected = returnSelect.options[returnSelect.selectedIndex];
+            const input = document.getElementById('returnAmountInput');
+            if (selected && selected.dataset.maxQty) {
+                const maxQty = parseInt(selected.dataset.maxQty) || 1;
+                input.max = maxQty;
+                if (parseInt(input.value) > maxQty || parseInt(input.value) <= 0) {
+                    input.value = maxQty;
+                }
+            }
+        }
+
+        function fillMaxReturnAmount() {
+            const returnSelect = document.getElementById('returnAmmoSelect');
+            const selected = returnSelect.options[returnSelect.selectedIndex];
+            if (selected && selected.dataset.maxQty) {
+                document.getElementById('returnAmountInput').value = selected.dataset.maxQty;
+            }
+        }
+
+        function submitQuickRangeReturn() {
+            if (!currentScannedMember) return;
+            const ammoType = document.getElementById('returnAmmoSelect').value;
+            const amount = parseInt(document.getElementById('returnAmountInput').value) || 0;
+
+            if (!ammoType) {
+                alert('ไม่มีรายการที่สามารถรับคืนได้');
+                return;
+            }
+            if (amount <= 0) {
+                alert('กรุณาระบุจำนวนที่มากกว่า 0');
+                return;
+            }
+            if (!confirm(`ยืนยันรับคืน ${ammoType} จำนวน ${amount.toLocaleString()} เข้ากระเป๋าของ ${currentScannedMember.full_name}?`)) {
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('member_id', currentScannedMember.id);
+            formData.append('ammo_type', ammoType);
+            formData.append('amount', amount);
+
+            fetch('/api/range_quick_return', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    executeMemberLookup(String(currentScannedMember.id));
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(() => {
+                alert('เกิดข้อผิดพลาดในการบันทึกข้อมูลการคืน');
+            });
         }
 
         function submitQuickRangeWithdraw() {

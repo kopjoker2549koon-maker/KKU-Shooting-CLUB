@@ -213,6 +213,8 @@ def init_db():
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('.22 LR (RWS)', 1000)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนยาว', 1000)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนสั้น', 1000)")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้า .22', 1000)")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('BB 6mm', 5000)")
     
     # ไมเกรตเป้ากระดาษเดิม (ถ้ามี)
     c.execute("SELECT quantity FROM club_inventory WHERE ammo_type='เป้ากระดาษ'")
@@ -752,11 +754,13 @@ def member():
                     else:
                         user_wallet_type = backend_stock_key
 
-                    # กำหนดประเภทเป้า (เป้าปืนยาว หรือ เป้าปืนสั้น)
+                    # กำหนดประเภทเป้า (เป้าปืนยาว, เป้าปืนสั้น, หรือ เป้า .22)
                     target_type = item.get('targetType')
                     if not target_type:
                         if 'ปืนสั้น' in pkg_name:
                             target_type = 'เป้าปืนสั้น'
+                        elif '.22' in pkg_name or 'CZ 457' in pkg_name:
+                            target_type = 'เป้า .22'
                         else:
                             target_type = 'เป้าปืนยาว'
 
@@ -822,53 +826,8 @@ def member():
                     }
                     flash('ส่งคำสั่งซื้อและหลักฐานการโอนเงินเรียบร้อยแล้ว! กรุณารอกรรมการชมรมตรวจสอบและอนุมัติสลิป')
 
-        elif action == 'withdraw':
-            wallet_type = request.form.get('ammo_type')
-            raw_amount = request.form.get('amount')
-            if raw_amount and raw_amount.isdigit():
-                amount = int(raw_amount)
-                c.execute("SELECT quantity FROM user_ammo WHERE user_id=? AND ammo_type=?", (user_id, wallet_type))
-                res = c.fetchone()
-                if res and res['quantity'] >= amount:
-                    c.execute("UPDATE user_ammo SET quantity = quantity - ? WHERE user_id = ? AND ammo_type = ?", (amount, user_id, wallet_type))
-                    c.execute("""
-                        INSERT INTO transactions (user_id, action, ammo_type, amount, timestamp, note) 
-                        VALUES (?, 'Withdraw', ?, ?, ?, ?)
-                    """, (user_id, wallet_type, amount, now, 'เบิกซ้อมสนาม'))
-                    conn.commit()
-                    flash(f'เบิก {wallet_type} จำนวน {amount} เรียบร้อย!')
-                else:
-                    flash(f'{wallet_type} ในกระเป๋าของคุณมีไม่เพียงพอสำหรับการเบิก')
-        
-        elif action == 'return_ammo':
-            wallet_type = request.form.get('ammo_type')
-            raw_amount = request.form.get('amount')
-            if raw_amount and raw_amount.isdigit():
-                amount = int(raw_amount)
-                c.execute("""
-                    SELECT 
-                        COALESCE(SUM(CASE WHEN action = 'Withdraw' THEN amount ELSE 0 END), 0) -
-                        COALESCE(SUM(CASE WHEN action = 'Return' THEN amount ELSE 0 END), 0) AS pending_return
-                    FROM transactions 
-                    WHERE user_id = ? AND ammo_type = ?
-                """, (user_id, wallet_type))
-                
-                pending_res = c.fetchone()
-                pending_return = pending_res['pending_return'] if pending_res else 0
-
-                if amount <= pending_return and pending_return > 0:
-                    c.execute("UPDATE user_ammo SET quantity = quantity + ? WHERE user_id = ? AND ammo_type = ?", (amount, user_id, wallet_type))
-                    c.execute("""
-                        INSERT INTO transactions (user_id, action, ammo_type, amount, timestamp, note) 
-                        VALUES (?, 'Return', ?, ?, ?, ?)
-                    """, (user_id, wallet_type, amount, now, 'คืนของที่เหลือจากการซ้อม'))
-                    conn.commit()
-                    flash(f'คืน {wallet_type} จำนวน {amount} สำเร็จ! เข้ากระเป๋าเรียบร้อย')
-                else:
-                    if pending_return > 0:
-                        flash(f'คุณสามารถคืน {wallet_type} ได้สูงสุดแค่ {pending_return} (ตามจำนวนที่เบิกไป)')
-                    else:
-                        flash(f'คุณไม่ได้เบิก {wallet_type} ออกไป หรือคืนครบหมดแล้ว ไม่สามารถคืนเพิ่มได้')
+        elif action in ('withdraw', 'return_ammo'):
+            flash('การเบิกและคืนกระสุนต้องดำเนินการโดยกรรมการหน้าสนามผ่านบัตรสมาชิกเท่านั้น')
 
         elif action == 'update_profile_pic':
             profile_file = request.files.get('profile_image')
@@ -1084,6 +1043,71 @@ def api_range_quick_withdraw():
         'wallet': updated_wallet
     })
 
+
+@app.route('/api/range_quick_return', methods=['POST'])
+def api_range_quick_return():
+    if 'user_id' not in session or session.get('role') not in ['operator', 'god']:
+        return jsonify({'success': False, 'message': 'ไม่มีสิทธิ์เข้าถึง'}), 403
+
+    member_id = request.form.get('member_id')
+    ammo_type = request.form.get('ammo_type')
+    try:
+        amount = int(request.form.get('amount', 0))
+    except (ValueError, TypeError):
+        amount = 0
+
+    if not member_id or not ammo_type or amount <= 0:
+        return jsonify({'success': False, 'message': 'ข้อมูลไม่ถูกต้อง จำนวนต้องมากกว่า 0'}), 400
+
+    conn = get_db()
+    c = conn.cursor()
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    c.execute("""
+        SELECT 
+            COALESCE(SUM(CASE WHEN action = 'Withdraw' THEN amount ELSE 0 END), 0) -
+            COALESCE(SUM(CASE WHEN action = 'Return' THEN amount ELSE 0 END), 0) AS pending_return
+        FROM transactions 
+        WHERE user_id = ? AND ammo_type = ?
+    """, (member_id, ammo_type))
+    pending_res = c.fetchone()
+    pending_return = pending_res['pending_return'] if pending_res else 0
+
+    if pending_return <= 0 or amount > pending_return:
+        conn.close()
+        msg = (
+            f'สมาชิกสามารถคืน {ammo_type} ได้สูงสุด {pending_return:,} (ตามจำนวนที่เบิกไปในช่องยิง)'
+            if pending_return > 0
+            else f'สมาชิกไม่ได้เบิก {ammo_type} ออกไป หรือคืนครบหมดแล้ว'
+        )
+        return jsonify({'success': False, 'message': msg}), 400
+
+    c.execute("SELECT quantity FROM user_ammo WHERE user_id=? AND ammo_type=?", (member_id, ammo_type))
+    existing = c.fetchone()
+    if existing:
+        c.execute("UPDATE user_ammo SET quantity = quantity + ? WHERE user_id=? AND ammo_type=?", (amount, member_id, ammo_type))
+    else:
+        c.execute("INSERT INTO user_ammo (user_id, ammo_type, quantity) VALUES (?, ?, ?)", (member_id, ammo_type, amount))
+
+    op_user = session.get('username', 'operator')
+    c.execute("""
+        INSERT INTO transactions (user_id, action, ammo_type, amount, timestamp, note) 
+        VALUES (?, 'Return', ?, ?, ?, ?)
+    """, (member_id, ammo_type, amount, now, f"คืนของที่เหลือจากการซ้อม [รับคืนโดย: {op_user}]"))
+
+    conn.commit()
+
+    c.execute("SELECT ammo_type, quantity FROM user_ammo WHERE user_id=? ORDER BY ammo_type ASC", (member_id,))
+    updated_wallet = [{'ammo_type': r['ammo_type'], 'quantity': r['quantity']} for r in c.fetchall()]
+    conn.close()
+
+    unit = 'แผ่น' if 'เป้า' in ammo_type else 'นัด'
+    return jsonify({
+        'success': True,
+        'message': f'รับคืน {ammo_type} จำนวน {amount:,} {unit} เข้ากระเป๋าสมาชิกเรียบร้อยแล้ว!',
+        'wallet': updated_wallet
+    })
+
 # ================= PWA Static Endpoints =================
 @app.route('/manifest.json')
 def pwa_manifest():
@@ -1124,7 +1148,11 @@ def operator_dashboard():
                     
                     t_amount = it.get('targets', 0)
                     if t_amount > 0:
-                        t_type = it.get('targetType') or ('เป้าปืนสั้น' if 'ปืนสั้น' in it.get('pkgName', '') else 'เป้าปืนยาว')
+                        p_name = it.get('pkgName', '')
+                        t_type = it.get('targetType') or (
+                            'เป้าปืนสั้น' if 'ปืนสั้น' in p_name
+                            else ('เป้า .22' if ('.22' in p_name or 'CZ 457' in p_name) else 'เป้าปืนยาว')
+                        )
                         needed_stock[t_type] = needed_stock.get(t_type, 0) + t_amount
                 
                 insufficient = []
@@ -1143,7 +1171,11 @@ def operator_dashboard():
                         b_amount = it['bullets']
                         t_amount = it.get('targets', 0)
                         u_wallet = it['walletType']
-                        t_type = it.get('targetType') or ('เป้าปืนสั้น' if 'ปืนสั้น' in it.get('pkgName', '') else 'เป้าปืนยาว')
+                        p_name = it.get('pkgName', '')
+                        t_type = it.get('targetType') or (
+                            'เป้าปืนสั้น' if 'ปืนสั้น' in p_name
+                            else ('เป้า .22' if ('.22' in p_name or 'CZ 457' in p_name) else 'เป้าปืนยาว')
+                        )
                         price = it['price']
                         
                         # หักกระสุนคลังกลาง
