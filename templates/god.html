@@ -269,6 +269,54 @@
             color: #ffffff;
             line-height: 1;
         }
+
+        @media (max-width: 768px) {
+            html, body {
+                overflow-x: hidden;
+            }
+            .executive-navbar {
+                height: auto !important;
+                padding: 10px 0 !important;
+            }
+            .executive-navbar .container-fluid {
+                flex-wrap: wrap !important;
+                gap: 10px;
+            }
+            .executive-navbar .d-flex {
+                flex-wrap: wrap;
+                gap: 6px !important;
+            }
+            .brand-title {
+                font-size: 1.25rem !important;
+            }
+            .brand-subtitle {
+                font-size: 0.72rem !important;
+            }
+            .executive-navbar .btn, .executive-navbar a {
+                font-size: 0.76rem !important;
+                padding: 6px 10px !important;
+            }
+            .container-fluid, .main-container {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+            }
+            .nav-tabs, .nav-pills {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .nav-tabs .nav-link, .nav-pills .nav-link {
+                white-space: nowrap;
+                font-size: 0.85rem;
+            }
+            #memberSearchInput {
+                width: 100% !important;
+                margin-top: 8px;
+            }
+            .stock-val {
+                font-size: 1.5rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -449,11 +497,17 @@
                             <div class="stock-card-mini">
                                 <div class="text-secondary small mb-1">{{ item.ammo_type }}</div>
                                 <div class="d-flex justify-content-between align-items-end">
-                                    <div class="stock-val">{{ "{:,}".format(item.quantity) }}</div>
+                                    <div class="stock-val">
+                                        {{ "{:,}".format(item.quantity) }}
+                                        <span class="fs-6 text-secondary fw-normal">
+                                            {% if 'ถุง' in item.ammo_type or item.ammo_type == 'กระสุน BB 6mm' %}ถุง{% elif 'แก๊ส' in item.ammo_type %}กระป๋อง{% elif 'เป้า' in item.ammo_type %}แผ่น{% else %}นัด{% endif %}
+                                        </span>
+                                    </div>
                                     <div>
+                                        {% set low_limit = 3 if item.ammo_type in ['กระสุน BB 6mm', 'แก๊ส BB หนัก', 'แก๊ส BB เบา', 'แก๊ส BB Gun'] else 300 %}
                                         {% if item.quantity == 0 %}
                                             <span class="badge bg-danger">หมด</span>
-                                        {% elif item.quantity < 300 %}
+                                        {% elif item.quantity < low_limit %}
                                             <span class="badge bg-warning text-dark">ใกล้หมด</span>
                                         {% else %}
                                             <span class="badge bg-success bg-opacity-25 text-success">พร้อมใช้</span>

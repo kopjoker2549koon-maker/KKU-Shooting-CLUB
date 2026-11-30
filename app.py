@@ -211,10 +211,15 @@ def init_db():
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('.177', 2000)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('.22 LR (CCI)', 2000)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('.22 LR (RWS)', 1000)")
-    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนยาว', 1000)")
-    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนสั้น', 1000)")
+    c.execute("DELETE FROM club_inventory WHERE ammo_type IN ('เป้าปืนยาว', 'เป้าปืนสั้น', 'BB 6mm', 'แก๊ส BB Gun')")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนยาว (อ่อน)', 1000)")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนยาว (แข็ง)', 1000)")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนสั้น (อ่อน)', 1000)")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้าปืนสั้น (แข็ง)', 1000)")
     c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('เป้า .22', 1000)")
-    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('BB 6mm', 5000)")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('กระสุน BB 6mm', 10)")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('แก๊ส BB หนัก', 10)")
+    c.execute("INSERT OR IGNORE INTO club_inventory VALUES ('แก๊ส BB เบา', 10)")
     
     # ไมเกรตเป้ากระดาษเดิม (ถ้ามี)
     c.execute("SELECT quantity FROM club_inventory WHERE ammo_type='เป้ากระดาษ'")
@@ -754,26 +759,30 @@ def member():
                     else:
                         user_wallet_type = backend_stock_key
 
-                    # กำหนดประเภทเป้า (เป้าปืนยาว, เป้าปืนสั้น, หรือ เป้า .22)
+                    # กำหนดประเภทเป้า (เป้าปืนยาว อ่อน/แข็ง, เป้าปืนสั้น อ่อน/แข็ง, หรือ เป้า .22)
                     target_type = item.get('targetType')
                     if not target_type:
                         if 'ปืนสั้น' in pkg_name:
-                            target_type = 'เป้าปืนสั้น'
+                            target_type = 'เป้าปืนสั้น (แข็ง)' if 'แข็ง' in pkg_name else 'เป้าปืนสั้น (อ่อน)'
                         elif '.22' in pkg_name or 'CZ 457' in pkg_name:
                             target_type = 'เป้า .22'
                         else:
-                            target_type = 'เป้าปืนยาว'
+                            target_type = 'เป้าปืนยาว (แข็ง)' if 'แข็ง' in pkg_name else 'เป้าปืนยาว (อ่อน)'
 
-                    # ตรวจสอบเบื้องต้นว่ามีของในคลังไหม
-                    c.execute("SELECT quantity FROM club_inventory WHERE ammo_type=?", (backend_stock_key,))
-                    inv_bullets = c.fetchone()
+                    # ตรวจสอบเบื้องต้นว่ามีของในคลังไหม (Action Air ใช้สต็อกแบบ Manual, ซื้อเฉพาะเป้า bullet_amount=0 ไม่ตรวจคลังกระสุน)
+                    manual_stock_keys = {'Action Air (BB 6mm)', 'BB 6mm'}
+                    is_manual_stock = (backend_stock_key in manual_stock_keys) or (bullet_amount == 0)
+                    inv_bullets = None
+                    if not is_manual_stock:
+                        c.execute("SELECT quantity FROM club_inventory WHERE ammo_type=?", (backend_stock_key,))
+                        inv_bullets = c.fetchone()
                     
                     inv_targets = None
                     if target_amount > 0:
                         c.execute("SELECT quantity FROM club_inventory WHERE ammo_type=?", (target_type,))
                         inv_targets = c.fetchone()
                     
-                    if (not inv_bullets or inv_bullets['quantity'] < bullet_amount) or (target_amount > 0 and (not inv_targets or inv_targets['quantity'] < target_amount)):
+                    if (not is_manual_stock and (not inv_bullets or inv_bullets['quantity'] < bullet_amount)) or (target_amount > 0 and (not inv_targets or inv_targets['quantity'] < target_amount)):
                         insufficient_stock = True
                         flash(f'กระสุน ({backend_stock_key}) หรือ{target_type} ในคลังมีไม่เพียงพอสำหรับการสั่งซื้อ')
                         break
@@ -792,7 +801,10 @@ def member():
                         'targets': target_amount,
                         'qty': item['qty']
                     })
-                    summary_lines.append(f"{pkg_name} x{item['qty']} ({bullet_amount} นัด, {target_type} {target_amount} แผ่น)")
+                    if bullet_amount > 0:
+                        summary_lines.append(f"{pkg_name} x{item['qty']} ({bullet_amount} นัด, {target_type} {target_amount} แผ่น)")
+                    else:
+                        summary_lines.append(f"{pkg_name} x{item['qty']} ({target_type} {target_amount} แผ่น)")
 
                 if not insufficient_stock and processed_items:
                     items_summary = ", ".join(summary_lines)
@@ -1013,14 +1025,15 @@ def api_range_quick_withdraw():
     row = c.fetchone()
     current_wallet = row['quantity'] if row else 0
     
+    unit = 'แผ่น' if 'เป้า' in ammo_type else 'นัด'
     if current_wallet < amount:
         conn.close()
         return jsonify({
             'success': False, 
-            'message': f'สมาชิกมี {ammo_type} เพียง {current_wallet:,} นัด ไม่พอสำหรับการเบิก {amount:,} นัด'
+            'message': f'สมาชิกมี {ammo_type} เพียง {current_wallet:,} {unit} ไม่พอสำหรับการเบิก {amount:,} {unit}'
         }), 400
         
-    # หักกระสุนจากกระเป๋าสมาชิก
+    # หักกระสุน/เป้าจากกระเป๋าสมาชิก
     c.execute("UPDATE user_ammo SET quantity = quantity - ? WHERE user_id=? AND ammo_type=?", (amount, member_id, ammo_type))
     
     # บันทึกธุรกรรมระบุกรรมการผู้ดำเนินการ
@@ -1039,7 +1052,7 @@ def api_range_quick_withdraw():
     
     return jsonify({
         'success': True, 
-        'message': f'เบิก {ammo_type} จำนวน {amount:,} นัด ให้สมาชิกเรียบร้อยแล้ว!',
+        'message': f'เบิก {ammo_type} จำนวน {amount:,} {unit} ให้สมาชิกเรียบร้อยแล้ว!',
         'wallet': updated_wallet
     })
 
@@ -1140,18 +1153,20 @@ def operator_dashboard():
             else:
                 items = json.loads(order['items_json'])
                 
-                # รวมยอดที่ต้องการตัดสต็อกเพื่อตรวจคลังก่อน
+                # รวมยอดที่ต้องการตัดสต็อกเพื่อตรวจคลังก่อน (Action Air ไม่หักคลังกลางอัตโนมัติ)
+                manual_stock_keys = {'Action Air (BB 6mm)', 'BB 6mm'}
                 needed_stock = {}
                 for it in items:
                     s_key = it['stockKey']
-                    needed_stock[s_key] = needed_stock.get(s_key, 0) + it['bullets']
+                    if s_key not in manual_stock_keys and it.get('bullets', 0) > 0:
+                        needed_stock[s_key] = needed_stock.get(s_key, 0) + it['bullets']
                     
                     t_amount = it.get('targets', 0)
                     if t_amount > 0:
                         p_name = it.get('pkgName', '')
                         t_type = it.get('targetType') or (
-                            'เป้าปืนสั้น' if 'ปืนสั้น' in p_name
-                            else ('เป้า .22' if ('.22' in p_name or 'CZ 457' in p_name) else 'เป้าปืนยาว')
+                            ('เป้าปืนสั้น (แข็ง)' if 'แข็ง' in p_name else 'เป้าปืนสั้น (อ่อน)') if 'ปืนสั้น' in p_name
+                            else ('เป้า .22' if ('.22' in p_name or 'CZ 457' in p_name) else ('เป้าปืนยาว (แข็ง)' if 'แข็ง' in p_name else 'เป้าปืนยาว (อ่อน)'))
                         )
                         needed_stock[t_type] = needed_stock.get(t_type, 0) + t_amount
                 
@@ -1173,21 +1188,23 @@ def operator_dashboard():
                         u_wallet = it['walletType']
                         p_name = it.get('pkgName', '')
                         t_type = it.get('targetType') or (
-                            'เป้าปืนสั้น' if 'ปืนสั้น' in p_name
-                            else ('เป้า .22' if ('.22' in p_name or 'CZ 457' in p_name) else 'เป้าปืนยาว')
+                            ('เป้าปืนสั้น (แข็ง)' if 'แข็ง' in p_name else 'เป้าปืนสั้น (อ่อน)') if 'ปืนสั้น' in p_name
+                            else ('เป้า .22' if ('.22' in p_name or 'CZ 457' in p_name) else ('เป้าปืนยาว (แข็ง)' if 'แข็ง' in p_name else 'เป้าปืนยาว (อ่อน)'))
                         )
                         price = it['price']
                         
-                        # หักกระสุนคลังกลาง
-                        c.execute("UPDATE club_inventory SET quantity = quantity - ? WHERE ammo_type = ?", (b_amount, s_key))
-                        
-                        # โอนกระสุนเข้ากระเป๋าสมาชิก
-                        c.execute("""
-                            INSERT INTO user_ammo (user_id, ammo_type, quantity) 
-                            VALUES (?, ?, ?) 
-                            ON CONFLICT(user_id, ammo_type) 
-                            DO UPDATE SET quantity = quantity + ?
-                        """, (order['user_id'], u_wallet, b_amount, b_amount))
+                        # หักกระสุนคลังกลาง (ยกเว้น Action Air และรายการซื้อเฉพาะเป้า)
+                        if b_amount > 0:
+                            if s_key not in manual_stock_keys:
+                                c.execute("UPDATE club_inventory SET quantity = quantity - ? WHERE ammo_type = ?", (b_amount, s_key))
+                            
+                            # โอนกระสุนเข้ากระเป๋าสมาชิก
+                            c.execute("""
+                                INSERT INTO user_ammo (user_id, ammo_type, quantity) 
+                                VALUES (?, ?, ?) 
+                                ON CONFLICT(user_id, ammo_type) 
+                                DO UPDATE SET quantity = quantity + ?
+                            """, (order['user_id'], u_wallet, b_amount, b_amount))
                         
                         # หักเป้าและโอนให้สมาชิก (ถ้ามี)
                         if t_amount > 0:
@@ -1201,10 +1218,12 @@ def operator_dashboard():
                         
                         # บันทึกประวัติรายการ
                         note_text = f"ยอด {price} ฿ | อนุมัติโดย {session['username']} | ออเดอร์ #{order['order_no']}"
+                        log_label = f"{s_key} [{u_wallet}] + {t_type} {t_amount} แผ่น" if b_amount > 0 else f"{t_type} (ซื้อเฉพาะเป้า)"
+                        log_qty = b_amount if b_amount > 0 else t_amount
                         c.execute("""
                             INSERT INTO transactions (user_id, action, ammo_type, amount, timestamp, note) 
                             VALUES (?, 'Buy', ?, ?, ?, ?)
-                        """, (order['user_id'], f"{s_key} [{u_wallet}] + {t_type} {t_amount} แผ่น", b_amount, now, note_text))
+                        """, (order['user_id'], log_label, log_qty, now, note_text))
                     
                     # อัปเดตสถานะออเดอร์เป็น approved
                     c.execute("""
