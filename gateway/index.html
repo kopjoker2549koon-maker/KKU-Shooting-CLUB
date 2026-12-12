@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KoldP — KKU Shooting Club</title>
+  <meta name="theme-color" content="#05080d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #05080d;
+      color: #f1f5f9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #05080d;
+    }
+
+    /* Full-bleed looping background video */
+    .bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 50%;
+      filter: contrast(1.06) saturate(1.08);
+      transform: scale(1.01);
+    }
+
+    /* On portrait / mobile screens, keep Tony Stark centered (he sits ~32% from left in the widescreen frame) */
+    @media (max-aspect-ratio: 1/1), (max-width: 768px) {
+      .bg-video {
+        object-position: 32% 50%;
+      }
+    }
+
+    /* Cinematic dark vignette so text stays crisp without obscuring the subject */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(5, 8, 13, 0.08) 0%, rgba(5, 8, 13, 0.55) 70%, rgba(5, 8, 13, 0.88) 100%),
+        linear-gradient(to top, rgba(5, 8, 13, 0.92) 0%, rgba(5, 8, 13, 0.45) 28%, rgba(5, 8, 13, 0.0) 58%, rgba(5, 8, 13, 0.45) 100%);
+      pointer-events: none;
+    }
+
+    /* Subtle HUD scanline accent */
+    .hud-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(22px, env(safe-area-inset-top)) 20px max(34px, env(safe-area-inset-bottom));
+      text-align: center;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(8, 15, 26, 0.52);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(224, 242, 254, 0.9);
+    }
+
+    .arc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      box-shadow: 0 0 6px rgba(148, 163, 184, 0.5);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .arc-dot.online {
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8, 0 0 22px rgba(56, 189, 248, 0.9);
+      animation: pulseArc 2s ease-in-out infinite;
+    }
+
+    .pill-status {
+      font-weight: 700;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+
+    .pill-status.offline {
+      color: #94a3b8;
+    }
+
+    .pill-status.online {
+      color: #38bdf8;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+    }
+
+    @keyframes pulseArc {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .bottom-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-width: 92vw;
+    }
+
+    .headline {
+      font-family: 'Orbitron', 'Inter', sans-serif;
+      font-size: clamp(1.5rem, 6vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      text-shadow:
+        0 2px 18px rgba(0, 0, 0, 0.85),
+        0 0 28px rgba(56, 189, 248, 0.42);
+      line-height: 1.15;
+    }
+
+    .headline .accent {
+      color: #7dd3fc;
+    }
+
+    .verb-swap {
+      display: inline-block;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .verb-swap.fading {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .dots::after {
+      content: '';
+      display: inline-block;
+      width: 1.2em;
+      text-align: left;
+      animation: ellipsis 1.8s steps(4, end) infinite;
+    }
+
+    @keyframes ellipsis {
+      0% { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75% { content: '...'; }
+      100% { content: ''; }
+    }
+
+    .status-line {
+      font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(203, 213, 225, 0.82);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .retry-btn {
+      margin-top: 4px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(15, 23, 42, 0.55);
+      color: #e0f2fe;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .retry-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(125, 211, 252, 0.7);
+    }
+
+    .retry-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <video
+      id="bgVideo"
+      class="bg-video"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="auto"
+      poster="poster.jpg"
+    >
+      <source src="developing.mp4" type="video/mp4" />
+    </video>
+
+    <div class="vignette"></div>
+
+    <div class="hud-overlay">
+      <div class="top-pill">
+        <span id="statusDot" class="arc-dot"></span>
+        <span>KKU SHOOTING CLUB &nbsp;-&nbsp; <span id="pillStatus" class="pill-status offline">OFFLINE</span></span>
+      </div>
+
+      <div class="bottom-content">
+        <h1 class="headline">
+          <span class="accent">KoldP</span> is <span id="verbWord" class="verb-swap">building</span><span class="dots"></span>
+        </h1>
+        <p id="statusText" class="status-line">Checking server status...</p>
+        <button id="retryBtn" class="retry-btn" type="button" onclick="checkServer(true)">
+          Check Again
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const REPO_OWNER = 'kopjoker2549koon-maker';
+    const REPO_NAME = 'KKU-Shooting-CLUB';
+    const BRANCH = 'gh-pages';
+    const PING_TIMEOUT_MS = 3500;
+    const POLL_INTERVAL_MS = 15000;
+
+    const statusText = document.getElementById('statusText');
+    const statusDot = document.getElementById('statusDot');
+    const pillStatus = document.getElementById('pillStatus');
+    const bgVideo = document.getElementById('bgVideo');
+
+    // Ensure autoplay kicks in smoothly on all mobile browsers
+    if (bgVideo) {
+      bgVideo.muted = true;
+      bgVideo.play().catch(() => {});
+    }
+
+    // Randomly cycle verbs: building, cooking, crafting, developing
+    const VERBS = ['building', 'cooking', 'crafting', 'developing'];
+    const verbEl = document.getElementById('verbWord');
+    let currentVerb = VERBS[Math.floor(Math.random() * VERBS.length)];
+    if (verbEl) {
+      verbEl.textContent = currentVerb;
+      setInterval(() => {
+        if (document.hidden) return;
+        const candidates = VERBS.filter(v => v !== currentVerb);
+        const nextVerb = candidates[Math.floor(Math.random() * candidates.length)];
+        verbEl.classList.add('fading');
+        setTimeout(() => {
+          currentVerb = nextVerb;
+          verbEl.textContent = currentVerb;
+          verbEl.classList.remove('fading');
+        }, 350);
+      }, 3600);
+    }
+
+    async function fetchTunnelConfig() {
+      // Primary: GitHub Contents API (zero CDN delay right after push)
+      try {
+        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/tunnel.json?ref=${BRANCH}&t=${Date.now()}`;
+        const res = await fetch(apiUrl, { cache: 'no-store' });
+        if (res.ok) {
+          const meta = await res.json();
+          if (meta && meta.content) {
+            const decoded = atob(meta.content.replace(/\n/g, ''));
+            return JSON.parse(decoded);
+          }
+        }
+      } catch (_) {}
+
+      // Fallback: local GitHub Pages file
+      try {
+        const res = await fetch(`./tunnel.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          return await res.json();
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    async function isTunnelAlive(baseUrl) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), PING_TIMEOUT_MS);
+      try {
+        const cleanUrl = baseUrl.replace(/\/+$/, '');
+        const res = await fetch(`${cleanUrl}/api/ping?t=${Date.now()}`, {
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        return Boolean(data && data.ok === true);
+      } catch (_) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    let checking = false;
+
+    async function checkServer(manual = false) {
+      if (checking) return;
+      checking = true;
+      if (manual) {
+        statusText.textContent = 'Checking server status...';
+      }
+
+      try {
+        const cfg = await fetchTunnelConfig();
+        if (cfg && cfg.online && cfg.url && /^https:\/\/.+/.test(cfg.url)) {
+          const alive = await isTunnelAlive(cfg.url);
+          if (alive) {
+            statusDot.classList.add('online');
+            pillStatus.textContent = 'ONLINE';
+            pillStatus.className = 'pill-status online';
+            statusText.textContent = 'Server Online — Entering KKU Shooting Club...';
+            const cleanUrl = cfg.url.replace(/\/+$/, '');
+            window.location.replace(cleanUrl + window.location.search + window.location.hash);
+            return;
+          }
+        }
+        statusDot.classList.remove('online');
+        pillStatus.textContent = 'OFFLINE';
+        pillStatus.className = 'pill-status offline';
+        statusText.textContent = 'Server Standby — Auto-connecting when online';
+      } catch (_) {
+        statusDot.classList.remove('online');
+        pillStatus.textContent = 'OFFLINE';
+        pillStatus.className = 'pill-status offline';
+        statusText.textContent = 'Server Standby — Auto-connecting when online';
+      } finally {
+        checking = false;
+      }
+    }
+
+    checkServer(false);
+    setInterval(() => {
+      if (!document.hidden) checkServer(false);
+    }, POLL_INTERVAL_MS);
+  </script>
+</body>
+</html>

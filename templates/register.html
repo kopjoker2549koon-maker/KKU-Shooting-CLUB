@@ -344,7 +344,7 @@
             <!-- Flash Error Message -->
             {% with messages = get_flashed_messages() %}
             <div id="registerAlertBox" class="minimal-alert-danger" style="display: {% if messages %}flex{% else %}none{% endif %};">
-                <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
+                
                 <div id="registerAlertMsg">{% if messages %}{{ messages[0] }}{% endif %}</div>
             </div>
             {% endwith %}
@@ -369,31 +369,31 @@
                     </div>
 
                     <button type="button" class="btn-avatar-chip" onclick="document.getElementById('profile_image').click();">
-                        <i class="bi bi-camera me-1"></i> เลือกรูปโปรไฟล์
+                        เลือกรูปโปรไฟล์
                     </button>
                 </div>
 
                 <!-- 0. ประเภทผู้สมัคร (ภายใน มข. vs บุคคลภายนอก) -->
                 <div class="minimal-section-heading">
-                    <i class="bi bi-diagram-3"></i> ประเภทผู้สมัคร
+                    ประเภทผู้สมัคร
                 </div>
                 <input type="hidden" name="user_type" id="regUserType" value="{{ form_data.get('user_type', 'internal') if form_data else 'internal' }}">
                 <div class="row g-2 mb-3">
                     <div class="col-6">
                         <button type="button" id="btnTypeInternal" class="btn w-100 py-2 fw-bold border-info bg-info bg-opacity-25 text-info" onclick="setApplicantType('internal')">
-                            <i class="bi bi-mortarboard-fill me-1"></i> นักศึกษา / บุคลากร มข.
+                            นักศึกษา / บุคลากร มข.
                         </button>
                     </div>
                     <div class="col-6">
                         <button type="button" id="btnTypeExternal" class="btn w-100 py-2 fw-bold border-secondary text-secondary" onclick="setApplicantType('external')">
-                            <i class="bi bi-person-badge me-1"></i> บุคคลภายนอก
+                            บุคคลภายนอก
                         </button>
                     </div>
                 </div>
 
                 <!-- 1. ข้อมูลเข้าสู่ระบบ -->
                 <div class="minimal-section-heading">
-                    <i class="bi bi-shield-lock"></i> ข้อมูลเข้าสู่ระบบ
+                    ข้อมูลเข้าสู่ระบบ
                 </div>
 
                 <div class="row g-3 mb-3">
@@ -429,7 +429,7 @@
 
                 <!-- 2. ข้อมูลส่วนตัว -->
                 <div class="minimal-section-heading mt-3">
-                    <i class="bi bi-person"></i> ข้อมูลส่วนตัว
+                    ข้อมูลส่วนตัว
                 </div>
 
                 <div class="row g-3 mb-3">
@@ -468,7 +468,7 @@
 
                 <!-- 3. ข้อมูลนักศึกษา & ติดต่อ -->
                 <div class="minimal-section-heading mt-3">
-                    <i class="bi bi-mortarboard"></i> <span id="affiliationHeadingText">ข้อมูลนักศึกษา/บุคลากร และการติดต่อ</span>
+                    <span id="affiliationHeadingText">ข้อมูลนักศึกษา/บุคลากร และการติดต่อ</span>
                 </div>
 
                 <div class="row g-3 mb-4">
@@ -483,15 +483,19 @@
                                required>
                         <small id="studentIdHint" class="field-inline-msg text-secondary">เช่น 663050123-4</small>
                     </div>
-                    <div class="col-md-6 internal-only-field">
-                        <label class="form-label-minimal">คณะ / หน่วยงาน <span class="text-danger">*</span></label>
-                        <input type="text" 
-                               name="faculty" 
+                    <div class="col-md-6 internal-only-field" style="position: relative;">
+                        <label class="form-label-minimal">คณะ / หน่วยงาน (ตัวย่อ มข.) <span class="text-danger">*</span></label>
+                        {% set sel_fac = form_data.faculty if form_data else '' %}
+                        <input type="text"
+                               name="faculty"
                                id="regFaculty"
-                               class="form-control minimal-control" 
-                               value="{{ form_data.faculty if form_data else '' }}"
-                               placeholder="เช่น วิศวกรรมศาสตร์ หรือ กพศ." 
+                               class="form-control minimal-control"
+                               value="{{ sel_fac }}"
+                               placeholder="พิมพ์ตัวย่อ เช่น ED, MD, HUSO"
+                               autocomplete="off"
+                               style="text-transform: uppercase;"
                                required>
+                        <div id="facultySuggestBox" style="display:none; position:absolute; left:12px; right:12px; top:calc(100% + 4px); z-index:1060; max-height:220px; overflow-y:auto; background:#0f172a; border:1px solid rgba(56,189,248,0.4); border-radius:10px; box-shadow:0 14px 32px rgba(0,0,0,0.75); padding:4px;"></div>
                     </div>
                     <div class="col-md-4 internal-only-field">
                         <label class="form-label-minimal">ชั้นปี / สถานภาพ <span class="text-danger">*</span></label>
@@ -531,7 +535,7 @@
 
                 <!-- 4. เอกสารยืนยันตัวตนประกอบการสมัคร -->
                 <div class="minimal-section-heading mt-3">
-                    <i class="bi bi-file-earmark-arrow-up"></i> เอกสารประกอบการสมัคร <span class="text-danger">*</span>
+                    เอกสารประกอบการสมัคร <span class="text-danger">*</span>
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-md-6" id="docStudentBox">
@@ -551,12 +555,12 @@
                 <!-- 5. สมัครสมาชิก Premium -->
                 <div class="p-3 mb-3" style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px;">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <strong class="text-warning" style="font-size: 0.95rem;"><i class="bi bi-star-fill me-1"></i> สิทธิ์สมาชิก Premium ชมรมยิงปืน มข.</strong>
+                        <strong class="text-warning" style="font-size: 0.95rem;">สิทธิ์สมาชิก Premium ชมรมยิงปืน มข.</strong>
                         <span class="badge bg-warning text-dark" id="premiumFeeBadge">100 บาท / ตลอดสถานภาพ มข.</span>
                     </div>
                     <div id="premiumInternalDesc" class="small text-secondary mb-2">
                         • นักศึกษาและบุคลากร มข. (ไม่บังคับสมัคร)<br>
-                        • ได้รับส่วนลดค่ากระสุนตามแพ็กเกจ (10%) • ค่าสมัคร 100 บาท/คน • ใช้ได้ตลอดช่วงที่เป็นนักศึกษาและบุคลากรอยู่
+                        • ได้รับราคากระสุนพิเศษสำหรับสมาชิก Premium • ค่าสมัคร 100 บาท/คน • ใช้ได้ตลอดช่วงที่เป็นนักศึกษาและบุคลากรอยู่
                     </div>
                     <div id="premiumExternalDesc" class="small text-secondary mb-2" style="display: none;">
                         • บุคคลภายนอก (<strong class="text-warning">บังคับสมัคร</strong>)<br>
@@ -582,7 +586,7 @@
                 <!-- ข้อตกลงความปลอดภัยสนามยิงปืน (Safety Agreement) -->
                 <div class="safety-agreement-box mt-3 mb-3 p-3" style="background: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 12px;">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <i class="bi bi-shield-shaded text-warning fs-5"></i>
+                        
                         <strong style="color: #fbbf24; font-size: 0.95rem;">กฎความปลอดภัย 4 ประการแห่งการใช้อาวุธปืน (Gun Safety Rules)</strong>
                     </div>
                     <ul class="text-secondary mb-2" style="font-size: 0.82rem; padding-left: 20px; line-height: 1.5;">
@@ -601,7 +605,7 @@
 
                 <!-- Submit Button -->
                 <button type="submit" class="btn btn-submit-minimal" id="submitRegBtn">
-                    <i class="bi bi-check-circle-fill me-2"></i> <span id="submitRegBtnText">ยืนยันการสมัครสมาชิก</span>
+                    <span id="submitRegBtnText">ยืนยันการสมัครสมาชิก</span>
                 </button>
 
             </form>
@@ -656,12 +660,12 @@
                     studentIdHint.className = 'field-inline-msg text-secondary';
                     this.classList.remove('input-error', 'input-valid');
                 } else if (val.includes('-')) {
-                    studentIdHint.textContent = '✓ มีเครื่องหมายขีดถูกต้อง';
+                    studentIdHint.textContent = 'มีเครื่องหมายขีดถูกต้อง';
                     studentIdHint.className = 'field-inline-msg text-success';
                     this.classList.remove('input-error');
                     this.classList.add('input-valid');
                 } else {
-                    studentIdHint.textContent = '⚠️ ต้องมีเครื่องหมายขีด เช่น 663050123-4';
+                    studentIdHint.textContent = 'ต้องมีเครื่องหมายขีด เช่น 663050123-4';
                     studentIdHint.className = 'field-inline-msg text-warning';
                     this.classList.remove('input-valid');
                     this.classList.add('input-error');
@@ -772,7 +776,7 @@
 
                     const data = await res.json();
                     if (data.success) {
-                        submitBtn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> สมัครสมาชิกสำเร็จ!';
+                        submitBtn.innerHTML = 'สมัครสมาชิกสำเร็จ!';
                         window.location.href = data.redirect;
                     } else {
                         submitBtn.disabled = false;
@@ -808,6 +812,107 @@
                 }
             });
         }
+
+        // Autocomplete ตัวย่อคณะ มข. (พิมพ์ E -> ขึ้น ED, EN, ECON / พิมพ์ ED -> เหลือตัวเดียว)
+        (function initFacultyAutocomplete() {
+            const FACULTIES = [
+                { code: 'ED', name: 'ศึกษาศาสตร์', alias: '' },
+                { code: 'EN', name: 'วิศวกรรมศาสตร์', alias: '' },
+                { code: 'ECON', name: 'เศรษฐศาสตร์', alias: 'EC' },
+                { code: 'SC', name: 'วิทยาศาสตร์', alias: '' },
+                { code: 'CP', name: 'วิทยาลัยการคอมพิวเตอร์', alias: 'COC' },
+                { code: 'AG', name: 'เกษตรศาสตร์', alias: '' },
+                { code: 'TE', name: 'เทคโนโลยี', alias: '' },
+                { code: 'HUSO', name: 'มนุษยศาสตร์และสังคมศาสตร์', alias: 'HS' },
+                { code: 'KKBS', name: 'บริหารธุรกิจและการบัญชี', alias: 'BS FMS' },
+                { code: 'LAW', name: 'นิติศาสตร์', alias: 'LW' },
+                { code: 'COLA', name: 'วิทยาลัยการปกครองท้องถิ่น', alias: 'LA' },
+                { code: 'IC', name: 'วิทยาลัยนานาชาติ (KKUIC)', alias: 'KKUIC' },
+                { code: 'MBA', name: 'วิทยาลัยบัณฑิตศึกษาการจัดการ', alias: 'CGSM' },
+                { code: 'ARCH', name: 'สถาปัตยกรรมศาสตร์', alias: 'AR' },
+                { code: 'FA', name: 'ศิลปกรรมศาสตร์', alias: 'FAA' },
+                { code: 'MD', name: 'แพทยศาสตร์', alias: '' },
+                { code: 'DT', name: 'ทันตแพทยศาสตร์', alias: 'DENT' },
+                { code: 'PS', name: 'เภสัชศาสตร์', alias: 'PHARM' },
+                { code: 'NU', name: 'พยาบาลศาสตร์', alias: '' },
+                { code: 'AMS', name: 'เทคนิคการแพทย์', alias: 'AM' },
+                { code: 'PH', name: 'สาธารณสุขศาสตร์', alias: 'PU' },
+                { code: 'VM', name: 'สัตวแพทยศาสตร์', alias: 'VS VET' },
+                { code: 'IS', name: 'สหวิทยาการ (วิทยาเขตหนองคาย)', alias: 'NK NKC' },
+                { code: 'GS', name: 'บัณฑิตวิทยาลัย', alias: '' },
+                { code: 'SATIT', name: 'โรงเรียนสาธิต มข.', alias: 'SMD' },
+                { code: 'STAFF', name: 'บุคลากร / หน่วยงาน มข.', alias: '' }
+            ];
+            const input = document.getElementById('regFaculty');
+            const box = document.getElementById('facultySuggestBox');
+            if (!input || !box) return;
+
+            let activeIdx = -1;
+            let currentMatches = [];
+
+            function renderSuggestions() {
+                const raw = input.value.trim();
+                const q = raw.toUpperCase();
+                const starts = FACULTIES.filter(f => f.code.startsWith(q) || (f.alias && f.alias.split(' ').some(a => a.startsWith(q))));
+                const contains = FACULTIES.filter(f => !starts.includes(f) && (f.code.includes(q) || f.alias.includes(q) || f.name.includes(raw)));
+                currentMatches = q ? [...starts, ...contains] : FACULTIES;
+                activeIdx = currentMatches.length === 1 ? 0 : -1;
+
+                if (!currentMatches.length) {
+                    box.style.display = 'none';
+                    return;
+                }
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                box.style.background = isLight ? '#ffffff' : '#0f172a';
+                box.innerHTML = currentMatches.map((f, idx) => `
+                    <div data-code="${f.code}" data-idx="${idx}"
+                         style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-radius:7px; cursor:pointer; font-size:0.88rem; color:${isLight ? '#0f172a' : '#f1f5f9'}; background:${idx === activeIdx ? 'rgba(56,189,248,0.22)' : 'transparent'};">
+                        <strong style="color:#38bdf8; letter-spacing:0.5px;">${f.code}</strong>
+                        <span style="color:${isLight ? '#475569' : '#94a3b8'}; font-size:0.82rem;">${f.name}</span>
+                    </div>
+                `).join('');
+                box.style.display = 'block';
+            }
+
+            function pickCode(code) {
+                input.value = code;
+                box.style.display = 'none';
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+
+            input.addEventListener('focus', renderSuggestions);
+            input.addEventListener('input', () => {
+                renderSuggestions();
+            });
+            input.addEventListener('blur', () => {
+                input.value = input.value.trim().toUpperCase();
+                setTimeout(() => { box.style.display = 'none'; }, 160);
+            });
+            input.addEventListener('keydown', (e) => {
+                if (box.style.display !== 'block' || !currentMatches.length) return;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    activeIdx = (activeIdx + 1) % currentMatches.length;
+                    renderSuggestions();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+                    renderSuggestions();
+                } else if (e.key === 'Enter' && activeIdx >= 0) {
+                    e.preventDefault();
+                    pickCode(currentMatches[activeIdx].code);
+                } else if (e.key === 'Escape') {
+                    box.style.display = 'none';
+                }
+            });
+            box.addEventListener('mousedown', (e) => {
+                const row = e.target.closest('[data-code]');
+                if (row) {
+                    e.preventDefault();
+                    pickCode(row.getAttribute('data-code'));
+                }
+            });
+        })();
     </script>
 </body>
 </html>

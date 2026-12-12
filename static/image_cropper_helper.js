@@ -13,7 +13,7 @@ function ensureCropModalDOM() {
     if (document.getElementById('kkuCropModal')) return;
 
     const modalHTML = `
-    <div class="modal fade" id="kkuCropModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal fade" id="kkuCropModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" style="z-index: 100050;">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content" style="background: #0b1120; border: 1.5px solid rgba(245, 158, 11, 0.4); box-shadow: 0 10px 40px rgba(0,0,0,0.85); color: #e2e8f0;">
                 <div class="modal-header border-secondary py-3">

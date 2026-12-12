@@ -389,7 +389,7 @@
                 <img src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club" class="club-logo-img">
                 <div>
                     <span class="badge-role-pill">
-                        <i class="bi bi-shield-lock-fill"></i> คณะกรรมการชมรม
+                        คณะกรรมการชมรม
                     </span>
                 </div>
                 <h1 class="page-title">ลงทะเบียนกรรมการครั้งแรก</h1>
@@ -398,7 +398,6 @@
 
             <!-- God Admin Approval Notice -->
             <div class="approval-notice-box">
-                <i class="bi bi-shield-fill-exclamation approval-notice-icon"></i>
                 <div class="approval-notice-text">
                     <strong>คำขอจะถูกตรวจสอบโดยผู้ดูแลระบบ (God Admin):</strong><br>
                     เมื่อท่านส่งคำขอลงทะเบียน ระบบจะนำข้อมูลเข้าสู่คิวรอการตรวจสอบ โดยผู้ดูแลระบบจะตรวจสอบความถูกต้องของข้อมูลและทำการอนุมัติสิทธิ์ก่อนที่ท่านจะสามารถเข้าใช้งานระบบคลังได้
@@ -408,7 +407,6 @@
             <!-- Error Alert Banner (รองรับทั้ง Flash และ Real-time AJAX แก้ไข ณ ตรงนั้น) -->
             {% with messages = get_flashed_messages() %}
             <div id="opRegisterAlertBox" class="minimal-alert-danger" style="display: {% if messages %}flex{% else %}none{% endif %};">
-                <i class="bi bi-exclamation-circle-fill fs-5 flex-shrink-0"></i>
                 <div id="opRegisterAlertMsg">{% if messages %}{{ messages[0] }}{% endif %}</div>
             </div>
             {% endwith %}
@@ -422,7 +420,7 @@
                         <img id="avatarImagePreview" class="avatar-img-preview" alt="Preview">
                     </div>
                     <label for="profileImageInput" class="btn-avatar-chip">
-                        <i class="bi bi-camera me-1"></i> อัปโหลดรูปประจำตัว
+                        อัปโหลดรูปประจำตัว
                     </label>
                     <input type="file" id="profileImageInput" name="profile_image" accept="image/*" style="display: none;" onchange="handleAvatarPreview(this);">
                     <small class="text-secondary mt-1" style="font-size: 0.78rem;">รูปถ่ายหน้าตรง หรือรูปนักศึกษา (ไม่บังคับ)</small>
@@ -430,7 +428,7 @@
 
                 <!-- 2. ข้อมูลการเข้าสู่ระบบ -->
                 <div class="minimal-section-heading">
-                    <i class="bi bi-person-fill-lock"></i> ข้อมูลบัญชีผู้ใช้
+                    ข้อมูลบัญชีผู้ใช้
                 </div>
 
                 <div class="row g-3 mb-3">
@@ -485,7 +483,7 @@
 
                 <!-- 3. ข้อมูลกรรมการและตำแหน่ง -->
                 <div class="minimal-section-heading">
-                    <i class="bi bi-person-badge"></i> ข้อมูลกรรมการและหน้าที่รับผิดชอบ
+                    ข้อมูลกรรมการและหน้าที่รับผิดชอบ
                 </div>
 
                 <div class="row g-3 mb-3">
@@ -574,7 +572,7 @@
 
                 <!-- 4. ข้อมูลการติดต่อ -->
                 <div class="minimal-section-heading">
-                    <i class="bi bi-telephone"></i> ข้อมูลการติดต่อ
+                    ข้อมูลการติดต่อ
                 </div>
 
                 <div class="row g-3 mb-4">
@@ -605,7 +603,6 @@
                 <!-- ข้อตกลงความปลอดภัยสนามยิงปืน (Safety Agreement) -->
                 <div class="safety-agreement-box mt-3 mb-3 p-3" style="background: rgba(15, 23, 42, 0.7); border: 1px solid #334155; border-radius: 12px;">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <i class="bi bi-shield-shaded text-warning fs-5"></i>
                         <strong style="color: #fbbf24; font-size: 0.95rem;">ข้อตกลงและหน้าที่รับผิดชอบความปลอดภัยของกรรมการสนาม</strong>
                     </div>
                     <ul class="text-secondary mb-2" style="font-size: 0.82rem; padding-left: 20px; line-height: 1.5;">
@@ -623,7 +620,6 @@
 
                 <!-- Submit Button -->
                 <button type="submit" class="btn-submit-minimal" id="submitOpRegBtn">
-                    <i class="bi bi-send-check-fill"></i>
                     <span id="submitOpRegBtnText">ส่งคำขอลงทะเบียนกรรมการ</span>
                 </button>
             </form>
@@ -633,8 +629,7 @@
                 <div>
                     มีบัญชีกรรมการที่ได้รับการอนุมัติแล้ว?
                     <a href="{{ url_for('login', role='operator') }}" class="link-login-clean">
-                        เข้าสู่ระบบกรรมการ <i class="bi bi-arrow-right-short"></i>
-                    </a>
+                        เข้าสู่ระบบกรรมการ </a>
                 </div>
                 <div class="mt-2" style="font-size: 0.85rem;">
                     ต้องการสมัครเป็นสมาชิกทั่วไป?
@@ -690,12 +685,12 @@
                 pwdMatchHint.textContent = '';
                 p2Input.classList.remove('input-error', 'input-valid');
             } else if (p1 === p2) {
-                pwdMatchHint.textContent = '✓ รหัสผ่านตรงกัน';
+                pwdMatchHint.textContent = 'รหัสผ่านตรงกัน';
                 pwdMatchHint.className = 'field-inline-msg text-success';
                 p2Input.classList.remove('input-error');
                 p2Input.classList.add('input-valid');
             } else {
-                pwdMatchHint.textContent = '⚠️ รหัสผ่านไม่ตรงกัน';
+                pwdMatchHint.textContent = 'รหัสผ่านไม่ตรงกัน';
                 pwdMatchHint.className = 'field-inline-msg text-danger';
                 p2Input.classList.remove('input-valid');
                 p2Input.classList.add('input-error');
@@ -718,12 +713,12 @@
                     opStudentIdHint.className = 'field-inline-msg text-secondary';
                     this.classList.remove('input-error', 'input-valid');
                 } else if (val.includes('-')) {
-                    opStudentIdHint.textContent = '✓ มีเครื่องหมายขีดถูกต้อง';
+                    opStudentIdHint.textContent = 'มีเครื่องหมายขีดถูกต้อง';
                     opStudentIdHint.className = 'field-inline-msg text-success';
                     this.classList.remove('input-error');
                     this.classList.add('input-valid');
                 } else {
-                    opStudentIdHint.textContent = '⚠️ ต้องมีเครื่องหมายขีด เช่น 663050123-4';
+                    opStudentIdHint.textContent = 'ต้องมีเครื่องหมายขีด เช่น 663050123-4';
                     opStudentIdHint.className = 'field-inline-msg text-warning';
                     this.classList.remove('input-valid');
                     this.classList.add('input-error');
@@ -742,12 +737,12 @@
                     opKkuMailHint.className = 'field-inline-msg text-secondary';
                     this.classList.remove('input-error', 'input-valid');
                 } else if (val.endsWith('@kkumail.com')) {
-                    opKkuMailHint.textContent = '✓ อีเมล KKU Mail ถูกต้อง';
+                    opKkuMailHint.textContent = 'อีเมล KKU Mail ถูกต้อง';
                     opKkuMailHint.className = 'field-inline-msg text-success';
                     this.classList.remove('input-error');
                     this.classList.add('input-valid');
                 } else {
-                    opKkuMailHint.textContent = '⚠️ ต้องลงท้ายด้วย @kkumail.com เท่านั้น';
+                    opKkuMailHint.textContent = 'ต้องลงท้ายด้วย @kkumail.com เท่านั้น';
                     opKkuMailHint.className = 'field-inline-msg text-danger';
                     this.classList.remove('input-valid');
                     this.classList.add('input-error');
@@ -801,7 +796,7 @@
 
                     const data = await res.json();
                     if (data.success) {
-                        submitBtn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> ส่งคำขอสำเร็จ!';
+                        submitBtn.innerHTML = 'ส่งคำขอสำเร็จ!';
                         window.location.href = data.redirect;
                     } else {
                         submitBtn.disabled = false;

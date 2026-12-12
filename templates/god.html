@@ -349,30 +349,28 @@
     <header class="executive-navbar">
         <div class="container-fluid px-lg-4 d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-3">
-                <img src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club" style="width: 48px; height: 48px; object-fit: contain;">
+                <img decoding="async" src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club" style="width: 48px; height: 48px; object-fit: contain;">
                 <div>
                     <h1 class="brand-title">KKU SHOOTING CLUB</h1>
-                    <p class="brand-subtitle"><i class="bi bi-shield-check me-1"></i>ระบบบริหารจัดการข้อมูลและสถิติภาพรวม (Back-office Dashboard)</p>
+                    <p class="brand-subtitle">ระบบบริหารจัดการข้อมูลและสถิติภาพรวม (Back-office Dashboard)</p>
                 </div>
             </div>
 
             <div class="d-flex align-items-center gap-2">
                 <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 px-3 py-2 d-none d-md-inline-flex align-items-center gap-1">
-                    <i class="bi bi-person-fill-lock"></i> SUPERADMIN: {{ session.get('username', 'KoldP') }}
+                    SUPERADMIN: {{ session.get('username', 'KoldP') }}
                 </span>
 
                 <a href="{{ url_for('export_members_csv') }}" class="btn btn-sm btn-success d-flex align-items-center gap-1 px-3 shadow-sm" title="ดาวน์โหลดรายชื่อสมาชิกสำหรับส่ง กพศ. มข.">
-                    <i class="bi bi-file-earmark-spreadsheet-fill"></i>
                     <span>ส่งออกข้อมูลสมาชิก (Excel)</span>
                 </a>
 
                 <a href="{{ url_for('god_backup_db') }}" class="btn btn-sm btn-outline-warning d-flex align-items-center gap-1 px-3 shadow-sm" title="สำรองฐานข้อมูล SQLite ทั้งหมด (.db) แบบทันที">
-                    <i class="bi bi-database-fill-down"></i>
                     <span>สำรองฐานข้อมูล (.db)</span>
                 </a>
 
                 <a href="{{ url_for('operator_dashboard') }}" class="btn btn-sm btn-outline-info d-flex align-items-center gap-1">
-                    <i class="bi bi-box-seam"></i> หน้าจัดการคลัง (HUD)
+                    หน้าจัดการคลัง (HUD)
                 </a>
 
                 <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
@@ -380,7 +378,7 @@
                 </button>
 
                 <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1">
-                    <i class="bi bi-box-arrow-right"></i> ออกจากระบบ
+                    ออกจากระบบ
                 </a>
             </div>
         </div>
@@ -392,7 +390,6 @@
         {% with messages = get_flashed_messages() %}
           {% if messages %}
             <div class="alert alert-info bg-primary bg-opacity-25 text-white border border-primary border-opacity-50 py-2 px-3 mb-4 rounded-3 d-flex align-items-center gap-2">
-                <i class="bi bi-info-circle-fill text-info fs-5"></i>
                 <div class="flex-grow-1">{{ messages[0] }}</div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
             </div>
@@ -412,9 +409,6 @@
                                 กระสุน <strong>{{ "{:,}".format(stats.total_bullets_sold) }}</strong> นัด | เป้า <strong>{{ "{:,}".format(stats.total_targets_sold) }}</strong> แผ่น
                             </div>
                         </div>
-                        <div class="kpi-icon-badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
-                            <i class="bi bi-cash-stack"></i>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -427,11 +421,8 @@
                             <div class="kpi-title">สมาชิกชมรมทั้งหมด (Members)</div>
                             <div class="kpi-value text-info">{{ stats.total_members }} <span style="font-size: 1.2rem; font-family:'Kanit'; font-weight:normal; color:#94a3b8;">คน</span></div>
                             <div class="kpi-subtext">
-                                <i class="bi bi-check-circle-fill text-info me-1"></i>ภายใน มข. และบุคคลภายนอก
+                                ภายใน มข. และบุคคลภายนอก
                             </div>
-                        </div>
-                        <div class="kpi-icon-badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
-                            <i class="bi bi-people-fill"></i>
                         </div>
                     </div>
                 </div>
@@ -447,9 +438,6 @@
                             <div class="kpi-subtext">
                                 ปฏิบัติหน้าที่ใน 4 ฝ่ายงานหลัก + 1 ฝ่ายบริหาร
                             </div>
-                        </div>
-                        <div class="kpi-icon-badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
-                            <i class="bi bi-shield-lock-fill"></i>
                         </div>
                     </div>
                 </div>
@@ -468,9 +456,6 @@
                                 กรรมการใหม่: <strong class="text-warning">{{ stats.pending_operators_count }}</strong> | สลิปรอตรวจ: <strong class="text-warning">{{ stats.pending_orders_count }}</strong>
                             </div>
                         </div>
-                        <div class="kpi-icon-badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
-                            <i class="bi bi-hourglass-split"></i>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -480,12 +465,12 @@
         <ul class="nav executive-tabs mb-4" id="executiveTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview-pane" type="button" role="tab">
-                    <i class="bi bi-grid-1x2-fill"></i> ภาพรวมสถิติและคลัง
+                    ภาพรวมสถิติและคลัง
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative" id="operators-tab" data-bs-toggle="tab" data-bs-target="#operators-pane" type="button" role="tab">
-                    <i class="bi bi-shield-shaded"></i> คณะกรรมการ (5 ฝ่าย)
+                    คณะกรรมการ (5 ฝ่าย)
                     {% if stats.pending_operators_count > 0 %}
                     <span class="badge bg-warning text-dark ms-1 fw-bold">{{ stats.pending_operators_count }}</span>
                     {% endif %}
@@ -493,12 +478,12 @@
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="members-tab" data-bs-toggle="tab" data-bs-target="#members-pane" type="button" role="tab">
-                    <i class="bi bi-people-fill"></i> ทะเบียนสมาชิกและกระเป๋า ({{ members|length }})
+                    ทะเบียนสมาชิกและกระเป๋า ({{ members|length }})
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders-pane" type="button" role="tab">
-                    <i class="bi bi-receipt"></i> ประวัติคำสั่งซื้อและสลิป
+                    ประวัติคำสั่งซื้อและสลิป
                 </button>
             </li>
         </ul>
@@ -512,10 +497,10 @@
                 <div class="content-card">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div class="section-heading-clean m-0">
-                            <i class="bi bi-box-seam-fill text-info"></i> ยอดคงเหลือพัสดุและกระสุนในคลังกลาง ({{ inventory|length }} รายการ)
+                            ยอดคงเหลือพัสดุและกระสุนในคลังกลาง ({{ inventory|length }} รายการ)
                         </div>
                         <a href="{{ url_for('operator_dashboard') }}" class="btn btn-sm btn-outline-info">
-                            <i class="bi bi-sliders me-1"></i> เข้าหน้าจัดการสต็อกคลัง
+                            เข้าหน้าจัดการสต็อกคลัง
                         </a>
                     </div>
 
@@ -553,7 +538,7 @@
                     <div class="col-lg-6">
                         <div class="content-card h-100">
                             <div class="section-heading-clean">
-                                <i class="bi bi-clock-history text-warning"></i> บันทึกการปรับปรุงสต็อกล่าสุด (Recent Stock Actions)
+                                บันทึกการปรับปรุงสต็อกล่าสุด (Recent Stock Actions)
                             </div>
                             <div class="table-responsive">
                                 <table class="table-custom">
@@ -597,7 +582,7 @@
                     <div class="col-lg-6">
                         <div class="content-card h-100">
                             <div class="section-heading-clean">
-                                <i class="bi bi-cart-check-fill text-success"></i> คำสั่งซื้อสลิปล่าสุด (Recent Orders)
+                                คำสั่งซื้อสลิปล่าสุด (Recent Orders)
                             </div>
                             <div class="table-responsive">
                                 <table class="table-custom">
@@ -649,7 +634,6 @@
                 <div class="content-card" style="border-color: rgba(245, 158, 11, 0.4); box-shadow: 0 0 25px rgba(245, 158, 11, 0.15);">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-shield-fill-exclamation fs-4 text-warning"></i>
                             <div>
                                 <h4 class="m-0 text-warning" style="font-size: 1.2rem; font-weight: 600;">
                                     คำขอลงทะเบียนกรรมการใหม่ที่รอการอนุมัติ ({{ pending_operators|length }} คำขอ)
@@ -680,7 +664,7 @@
                                 {% for req in pending_operators %}
                                 <tr>
                                     <td>
-                                        <img src="{{ url_for('static', filename='profiles/' + (req.profile_pic if req.profile_pic else 'default_avatar.png')) }}" 
+                                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='profiles/' + (req.profile_pic if req.profile_pic else 'default_avatar.png')) }}" 
                                              alt="Avatar" class="rounded-circle border border-warning" style="width: 44px; height: 44px; object-fit: cover;"
                                              onerror="this.onerror=null; this.src='/static/profiles/default_avatar.png';">
                                     </td>
@@ -697,8 +681,8 @@
                                         <small class="text-secondary">{{ req.faculty or '-' }} ({{ req.academic_year or '-' }})</small>
                                     </td>
                                     <td>
-                                        <div class="small text-secondary"><i class="bi bi-envelope me-1"></i>{{ req.kku_mail or '-' }}</div>
-                                        <div class="small text-secondary"><i class="bi bi-telephone me-1"></i>{{ req.phone or '-' }}</div>
+                                        <div class="small text-secondary">{{ req.kku_mail or '-' }}</div>
+                                        <div class="small text-secondary">{{ req.phone or '-' }}</div>
                                     </td>
                                     <td class="small text-secondary">{{ req.created_at or '-' }}</td>
                                     <td class="text-end">
@@ -707,14 +691,14 @@
                                                 <input type="hidden" name="action" value="approve_operator">
                                                 <input type="hidden" name="user_id" value="{{ req.id }}">
                                                 <button type="submit" class="btn btn-sm btn-success fw-bold d-flex align-items-center gap-1">
-                                                    <i class="bi bi-check-circle-fill"></i> อนุมัติ (APPROVE)
+                                                    อนุมัติ (APPROVE)
                                                 </button>
                                             </form>
                                             <form method="POST" class="d-inline" onsubmit="return confirm('ยืนยันปฏิเสธและลบคำขอลงทะเบียนของ {{ req.username }} หรือไม่?');">
                                                 <input type="hidden" name="action" value="reject_operator">
                                                 <input type="hidden" name="user_id" value="{{ req.id }}">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1">
-                                                    <i class="bi bi-x-circle"></i> ปฏิเสธ
+                                                    ปฏิเสธ
                                                 </button>
                                             </form>
                                         </div>
@@ -732,7 +716,7 @@
                     <div class="col-xl-4">
                         <div class="content-card">
                             <div class="section-heading-clean">
-                                <i class="bi bi-person-plus-fill text-warning"></i> + แต่งตั้งกรรมการใหม่ (Direct Add)
+                                + แต่งตั้งกรรมการใหม่ (Direct Add)
                             </div>
                             <form method="POST">
                                 <input type="hidden" name="action" value="add_operator">
@@ -756,7 +740,7 @@
                                     </select>
                                 </div>
                                 <button type="submit" class="btn btn-warning w-100 fw-bold">
-                                    <i class="bi bi-shield-check me-1"></i> บันทึกและแต่งตั้งกรรมการ
+                                    บันทึกและแต่งตั้งกรรมการ
                                 </button>
                             </form>
                         </div>
@@ -766,7 +750,7 @@
                     <div class="col-xl-8">
                         <div class="content-card">
                             <div class="section-heading-clean">
-                                <i class="bi bi-shield-lock-fill text-info"></i> ทำเนียบคณะกรรมการชมรม ({{ operators|length }} คน)
+                                ทำเนียบคณะกรรมการชมรม ({{ operators|length }} คน)
                             </div>
                             <div class="table-responsive">
                                 <table class="table-custom">
@@ -785,7 +769,7 @@
                                             <td>#{{ op.id }}</td>
                                             <td>
                                                 <div class="d-flex align-items-center gap-3">
-                                                    <img src="{{ url_for('static', filename='profiles/' + (op.profile_pic if op.profile_pic else 'default_avatar.png')) }}"
+                                                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='profiles/' + (op.profile_pic if op.profile_pic else 'default_avatar.png')) }}"
                                                          onerror="this.src='{{ url_for('static', filename='profiles/default_avatar.png') }}'"
                                                          alt="{{ op.username }}"
                                                          style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(56, 189, 248, 0.5); flex-shrink: 0;">
@@ -827,7 +811,7 @@
                                                             data-pic="{{ url_for('static', filename='profiles/' + (op.profile_pic if op.profile_pic else 'default_avatar.png')) }}"
                                                             data-created="{{ op.created_at or '-' }}"
                                                             onclick="openOperatorProfileModal(this)">
-                                                        <i class="bi bi-person-badge"></i> โปรไฟล์
+                                                        โปรไฟล์
                                                     </button>
                                                     <form method="POST" class="d-inline" onsubmit="return confirm('ยืนยันเพิกถอนสิทธิ์กรรมการ {{ op.username }} หรือไม่?');">
                                                         <input type="hidden" name="action" value="delete_operator">
@@ -857,7 +841,7 @@
                 {% if pending_premium and pending_premium|length > 0 %}
                 <div class="content-card mb-4" style="border-color: rgba(245, 158, 11, 0.5);">
                     <div class="section-heading-clean text-warning">
-                        <i class="bi bi-star-fill text-warning"></i> คำขอสมัคร / ต่ออายุสมาชิก Premium ({{ pending_premium|length }} คน)
+                        คำขอสมัคร / ต่ออายุสมาชิก Premium ({{ pending_premium|length }} คน)
                     </div>
                     <div class="table-responsive">
                         <table class="table-custom">
@@ -914,7 +898,7 @@
                     <div class="col-lg-4">
                         <div class="content-card">
                             <div class="section-heading-clean">
-                                <i class="bi bi-person-plus-fill text-info"></i> + ลงทะเบียนสมาชิกใหม่ (Direct Add)
+                                + ลงทะเบียนสมาชิกใหม่ (Direct Add)
                             </div>
                             <form method="POST">
                                 <input type="hidden" name="action" value="add_member">
@@ -928,7 +912,7 @@
                                     <small class="text-secondary" style="font-size: 0.75rem;">* รหัสผ่านจะถูกเข้ารหัสอัตโนมัติด้วย Scrypt Hash</small>
                                 </div>
                                 <button type="submit" class="btn btn-primary w-100 fw-bold">
-                                    <i class="bi bi-person-check-fill me-1"></i> บันทึกข้อมูลสมาชิก
+                                    บันทึกข้อมูลสมาชิก
                                 </button>
                             </form>
                         </div>
@@ -939,12 +923,12 @@
                         <div class="content-card">
                             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                                 <div class="section-heading-clean m-0">
-                                    <i class="bi bi-people-fill text-info"></i> ทำเนียบสมาชิกและกระเป๋ากระสุน ({{ members|length }} คน)
+                                    ทำเนียบสมาชิกและกระเป๋ากระสุน ({{ members|length }} คน)
                                 </div>
                                 <div class="d-flex gap-2">
-                                    <input type="text" id="memberSearchInput" class="form-control form-control-dark form-control-sm" placeholder="🔍 ค้นหาสมาชิก..." style="width: 200px;" onkeyup="filterMembersTable()">
+                                    <input type="text" id="memberSearchInput" class="form-control form-control-dark form-control-sm" placeholder="ค้นหาสมาชิก..." style="width: 200px;" onkeyup="filterMembersTable()">
                                     <a href="{{ url_for('export_members_csv') }}" class="btn btn-sm btn-outline-success d-flex align-items-center gap-1">
-                                        <i class="bi bi-file-earmark-excel"></i> Export CSV
+                                        Export CSV
                                     </a>
                                 </div>
                             </div>
@@ -967,7 +951,7 @@
                                             <td>#{{ mem.id }}</td>
                                             <td>
                                                 <div class="d-flex align-items-center gap-2">
-                                                    <img src="{{ url_for('static', filename='profiles/' + (mem.profile_pic if mem.profile_pic else 'default_avatar.png')) }}" 
+                                                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='profiles/' + (mem.profile_pic if mem.profile_pic else 'default_avatar.png')) }}" 
                                                          alt="Avatar" class="rounded-circle border border-secondary" style="width: 38px; height: 38px; object-fit: cover;"
                                                          onerror="this.onerror=null; this.src='/static/profiles/default_avatar.png';">
                                                     <div>
@@ -979,7 +963,7 @@
                                                         <div class="small text-info font-monospace member-search-target">{{ mem.student_id }} ({{ mem.faculty or '-' }})</div>
                                                         {% endif %}
                                                         {% if mem.kku_mail %}
-                                                        <div class="small text-secondary"><i class="bi bi-envelope me-1"></i>{{ mem.kku_mail }}</div>
+                                                        <div class="small text-secondary">{{ mem.kku_mail }}</div>
                                                         {% endif %}
                                                     </div>
                                                 </div>
@@ -990,7 +974,7 @@
                                                 </span>
                                             </td>
                                             <td>
-                                                <span class="badge-hash"><i class="bi bi-shield-lock-fill me-1"></i>SCRYPT</span>
+                                                <span class="badge-hash">SCRYPT</span>
                                             </td>
                                             <td>
                                                 <form method="POST" class="d-flex gap-1">
@@ -1026,7 +1010,7 @@
             <div class="tab-pane fade" id="orders-pane" role="tabpanel">
                 <div class="content-card">
                     <div class="section-heading-clean">
-                        <i class="bi bi-receipt-cutoff text-success"></i> ประวัติคำสั่งซื้อและหลักฐานสลิปทั้งหมด (Recent 25 Orders)
+                        ประวัติคำสั่งซื้อและหลักฐานสลิปทั้งหมด (Recent 25 Orders)
                     </div>
                     <div class="table-responsive">
                         <table class="table-custom">
@@ -1084,12 +1068,12 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="background: #0f172a; border: 1px solid #334155; color: #f8fafc; border-radius: 16px;">
                 <div class="modal-header border-secondary">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-person-badge text-info me-2"></i>โปรไฟล์คณะกรรมการ</h5>
+                    <h5 class="modal-title fw-bold">โปรไฟล์คณะกรรมการ</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-secondary">
-                        <img id="opProfPic" src="" alt="Profile" style="width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8;">
+                        <img loading="lazy" decoding="async" id="opProfPic" src="" alt="Profile" style="width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8;">
                         <div>
                             <h5 class="mb-1 fw-bold text-white" id="opProfName">-</h5>
                             <div class="small text-info font-monospace mb-1" id="opProfUser">-</div>

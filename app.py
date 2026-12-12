@@ -5,10 +5,13 @@ import json
 import random
 import csv
 import io
+import gzip
 from datetime import datetime, timedelta
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.middleware.proxy_fix import ProxyFix
+import auto_backup
+import discord_notify
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
@@ -44,12 +47,45 @@ app.config['SESSION_COOKIE_HTTPONLY'] = True          # ป้องกัน XS
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'         # ป้องกัน CSRF
 app.config['SESSION_COOKIE_SECURE'] = (os.environ.get('SESSION_COOKIE_SECURE', '0') == '1')
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=7) # คงสถานะเข้าสู่ระบบบนมือถือ/แท็บเล็ต 7 วัน
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 604800             # แคชไฟล์ static 7 วัน (ลดเวลาโหลดซ้ำ)
+
+_COMPRESSIBLE_MIMES = (
+    'text/html',
+    'text/css',
+    'text/javascript',
+    'application/javascript',
+    'application/json',
+    'image/svg+xml',
+)
 
 @app.after_request
-def add_security_headers(response):
+def add_security_and_perf_headers(response):
     response.headers.setdefault('X-Content-Type-Options', 'nosniff')
     response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
     response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+
+    # Cache-Control สำหรับไฟล์ static (ยกเว้นสลิปและเอกสารส่วนตัว)
+    if request.path.startswith('/static/') and not request.path.startswith(('/static/slips/', '/static/docs/')):
+        response.headers.setdefault('Cache-Control', 'public, max-age=604800')
+
+    # บีบอัด Gzip สำหรับ HTML/CSS/JS/JSON ขนาด >= 500 bytes
+    if (
+        response.status_code == 200
+        and not response.direct_passthrough
+        and 'gzip' in request.headers.get('Accept-Encoding', '').lower()
+        and 'Content-Encoding' not in response.headers
+        and response.mimetype in _COMPRESSIBLE_MIMES
+    ):
+        data = response.get_data()
+        if len(data) >= 500:
+            gz = gzip.compress(data, compresslevel=6)
+            if len(gz) < len(data):
+                response.set_data(gz)
+                response.headers['Content-Encoding'] = 'gzip'
+                response.headers['Content-Length'] = str(len(gz))
+                vary = response.headers.get('Vary', '')
+                if 'Accept-Encoding' not in vary:
+                    response.headers['Vary'] = f"{vary}, Accept-Encoding".strip(', ')
     return response
 
 @app.route('/health')
@@ -91,6 +127,8 @@ def get_db():
     conn.execute('PRAGMA foreign_keys = ON;')
     conn.execute('PRAGMA journal_mode = WAL;')
     conn.execute('PRAGMA synchronous = NORMAL;')
+    conn.execute('PRAGMA cache_size = -16000;')
+    conn.execute('PRAGMA temp_store = MEMORY;')
     return conn
 
 def mask_email(email):
@@ -137,7 +175,7 @@ def send_otp_email(recipient_email, otp_code, username):
                     <span style="font-size: 34px; font-weight: bold; letter-spacing: 8px; color: #fbbf24; font-family: monospace;">{otp_code}</span>
                 </div>
                 <div style="color: #ef4444; font-size: 13px; margin-top: 10px; font-weight: 500;">
-                    ⏳ รหัส OTP มีอายุการใช้งาน 5 นาทีเท่านั้น
+                    รหัส OTP มีอายุการใช้งาน 5 นาทีเท่านั้น
                 </div>
             </div>
 
@@ -201,11 +239,21 @@ def init_db():
         profile_pic TEXT
     )''')
     
-    for col in ['prefix', 'first_name', 'last_name', 'faculty', 'academic_year', 'kku_mail', 'student_id', 'phone', 'profile_pic', 'position', 'status', 'created_at', 'user_type', 'premium_status', 'premium_expires_at', 'doc_student_card', 'doc_id_card', 'doc_house_reg', 'premium_slip']:
+    for col in ['prefix', 'first_name', 'last_name', 'faculty', 'academic_year', 'kku_mail', 'student_id', 'phone', 'profile_pic', 'position', 'status', 'created_at', 'user_type', 'premium_status', 'premium_expires_at', 'doc_student_card', 'doc_id_card', 'doc_house_reg', 'premium_slip', 'discord_id']:
         try:
             c.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")
         except sqlite3.OperationalError:
             pass
+
+    try:
+        c.execute("ALTER TABLE orders ADD COLUMN discord_posted INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+
+    try:
+        c.execute("ALTER TABLE users ADD COLUMN premium_discord_posted INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
 
     try:
         c.execute("ALTER TABLE users ADD COLUMN is_premium INTEGER DEFAULT 0")
@@ -307,6 +355,17 @@ def init_db():
     c.execute("SELECT id FROM users WHERE username='KoldP'")
     if not c.fetchone():
         c.execute("INSERT INTO users (username, password, role, status) VALUES ('KoldP', ?, 'god', 'approved')", (generate_password_hash('1987'),))
+
+    # สร้าง Database Indexes เพื่อเพิ่มความเร็วในการค้นหาและแสดงผลแดชบอร์ด
+    c.execute("CREATE INDEX IF NOT EXISTS idx_users_username ON users(username)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_users_role_status ON users(role, status)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_users_student_id ON users(student_id)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_orders_user_status ON orders(user_id, status)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders(status, created_at DESC)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_transactions_user_ts ON transactions(user_id, timestamp DESC)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_transactions_ts ON transactions(timestamp DESC)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_user_ammo_user ON user_ammo(user_id)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_otp_email_used ON otp_codes(email, used)")
 
     conn.commit()
     conn.close()
@@ -774,6 +833,61 @@ def resend_otp():
 
     return redirect(url_for('verify_otp'))
 
+# ตารางราคาอย่างเป็นทางการตามประเภทผู้ใช้ (มีบัตรสมาชิก = Premium, ไม่มีบัตร = User ปกติ)
+OFFICIAL_PRICE_TABLE = {
+    'internal_premium': {
+        'r10': 45, 'r20': 65, 'r50': 125,
+        'p10': 60, 'p20': 80, 'p50': 130,
+        'b5': 95, 'b10': 150, 'b20': 250, 'b50': 570,
+        'ruger5': 105, 'ruger10': 160, 'ruger20': 260, 'ruger50': 580,
+    },
+    'internal_normal': {
+        'r10': 55, 'r20': 75, 'r50': 135,
+        'p10': 75, 'p20': 95, 'p50': 145,
+        'b5': 115, 'b10': 185, 'b20': 300, 'b50': 670,
+        'ruger5': 125, 'ruger10': 195, 'ruger20': 310, 'ruger50': 680,
+    },
+    'external_premium': {
+        'r10': 95, 'r20': 155, 'r50': 275,
+        'p10': 130, 'p20': 180, 'p50': 300,
+        'b5': None, 'b10': 215, 'b20': 365, 'b50': 820,
+        'ruger5': None, 'ruger10': 225, 'ruger20': 375, 'ruger50': 830,
+    },
+}
+
+
+def get_user_pricing(curr_user):
+    if curr_user and curr_user['user_type'] == 'external':
+        tier = 'external_premium'
+        label = 'ราคาบุคคลภายนอก (มีบัตรสมาชิก)'
+    elif curr_user and curr_user['is_premium'] == 1:
+        tier = 'internal_premium'
+        label = 'ราคาสมาชิก มข. (มีบัตรสมาชิก / Premium)'
+    else:
+        tier = 'internal_normal'
+        label = 'ราคา มข. ทั่วไป (ไม่มีบัตรสมาชิก)'
+    return tier, label, OFFICIAL_PRICE_TABLE[tier]
+
+
+def resolve_authoritative_unit_price(item, prices, is_board=False):
+    """Map standard packages to the official server-side price table and enforce Ruger board limits."""
+    pkg = item.get('pkgName', '')
+    bullets = int(item.get('bullets', 0) or 0)
+    if bullets <= 0:
+        return item['price']
+    if 'ปืนยาวอัดลม' in pkg:
+        return prices.get(f'r{bullets}', item['price'])
+    if 'ปืนสั้นอัดลม' in pkg:
+        return prices.get(f'p{bullets}', item['price'])
+    if 'Ruger' in pkg and '.22' in pkg:
+        if bullets in (20, 50) and not is_board:
+            return None
+        return prices.get(f'ruger{bullets}')
+    if '.22' in pkg:
+        return prices.get(f'b{bullets}', item['price'])
+    return item['price']
+
+
 # ================= Member Dashboard =================
 @app.route('/member', methods=['GET', 'POST'])
 def member():
@@ -783,7 +897,7 @@ def member():
     conn = get_db()
     c = conn.cursor()
     user_id = session['user_id']
-    receipt_data = None
+    receipt_data = session.pop('last_receipt_data', None)
 
     c.execute("SELECT * FROM users WHERE id=?", (user_id,))
     curr_user = c.fetchone()
@@ -795,7 +909,9 @@ def member():
             c.execute("SELECT * FROM users WHERE id=?", (user_id,))
             curr_user = c.fetchone()
     is_internal_premium = bool(curr_user and curr_user['user_type'] == 'internal' and curr_user['is_premium'] == 1)
-    can_use_range = bool(curr_user and (curr_user['user_type'] == 'internal' or curr_user['is_premium'] == 1 or curr_user['role'] in ('operator', 'god')))
+    is_board = bool(session.get('role') in ('operator', 'god'))
+    can_use_range = bool(curr_user and (curr_user['user_type'] == 'internal' or curr_user['is_premium'] == 1 or is_board))
+    price_tier, price_tier_label, prices = get_user_pricing(curr_user)
     
     if request.method == 'POST':
         action = request.form.get('action')
@@ -806,7 +922,7 @@ def member():
             if not prem_slip:
                 flash('กรุณาแนบสลิปการโอนเงินค่าสมัคร/ต่ออายุสมาชิก Premium')
             else:
-                c.execute("UPDATE users SET premium_status='pending', premium_slip=? WHERE id=?", (prem_slip, user_id))
+                c.execute("UPDATE users SET premium_status='pending', premium_slip=?, premium_discord_posted=0 WHERE id=?", (prem_slip, user_id))
                 conn.commit()
                 flash('ส่งคำขอสมัคร/ต่ออายุสมาชิก Premium เรียบร้อยแล้ว! รอกรรมการตรวจสอบอนุมัติ')
             return redirect(url_for('member'))
@@ -822,7 +938,20 @@ def member():
             if slip_file and slip_file.filename != '':
                 ext = slip_file.filename.rsplit('.', 1)[1].lower() if '.' in slip_file.filename else 'jpg'
                 slip_filename = secure_filename(f"slip_{user_id}_{datetime.now().strftime('%Y%m%d%H%M%S')}.{ext}")
-                slip_file.save(os.path.join(app.config['UPLOAD_FOLDER'], slip_filename))
+                slip_save_path = os.path.join(app.config['UPLOAD_FOLDER'], slip_filename)
+                slip_file.save(slip_save_path)
+                if not os.path.exists(slip_save_path) or os.path.getsize(slip_save_path) == 0:
+                    try:
+                        os.remove(slip_save_path)
+                    except OSError:
+                        pass
+                    flash('ไฟล์รูปสลิปไม่สมบูรณ์ กรุณาแนบรูปสลิปใหม่อีกครั้ง')
+                    conn.close()
+                    return redirect(url_for('member'))
+            else:
+                flash('กรุณาแนบรูปสลิปหลักฐานการโอนเงินก่อนยืนยัน')
+                conn.close()
+                return redirect(url_for('member'))
 
             if payload_str:
                 cart_items = json.loads(payload_str)
@@ -836,9 +965,11 @@ def member():
                 for item in cart_items:
                     backend_stock_key = item['stockKey']
                     pkg_name = item['pkgName']
-                    unit_price = item['price']
-                    if is_internal_premium and item['bullets'] > 0:
-                        unit_price = max(1, round(unit_price * 0.9))
+                    unit_price = resolve_authoritative_unit_price(item, prices, is_board=is_board)
+                    if unit_price is None:
+                        insufficient_stock = True
+                        flash(f'แพ็กเกจ "{pkg_name}" ไม่เปิดจำหน่ายสำหรับประเภทบัญชีของคุณ')
+                        break
                     price = unit_price * item['qty']
                     bullet_amount = item['bullets'] * item['qty']
                     target_amount = item.get('targets', 0) * item['qty']
@@ -909,7 +1040,26 @@ def member():
                         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
                     """, (order_no, user_id, items_summary, json.dumps(processed_items, ensure_ascii=False),
                           total_price, total_bullets, total_targets, slip_filename, now))
+                    new_order_id = c.lastrowid
                     conn.commit()
+
+                    # แจ้งเตือนสลิปใหม่เข้า Discord พร้อมภาพสลิปและลิงก์อนุมัติ 1 คลิก
+                    c.execute("SELECT first_name, last_name, username FROM users WHERE id=?", (user_id,))
+                    u_row = c.fetchone()
+                    full_display = f"{u_row['first_name'] or ''} {u_row['last_name'] or ''}".strip() if u_row else ''
+                    member_display = full_display or session.get('username', 'Member')
+                    slip_full_path = os.path.join(app.config['UPLOAD_FOLDER'], slip_filename) if slip_filename else None
+                    discord_notify.notify_new_slip(
+                        order_id=new_order_id,
+                        order_no=order_no,
+                        member_name=member_display,
+                        username=session.get('username', ''),
+                        items_summary=items_summary,
+                        total_price=total_price,
+                        slip_path=slip_full_path,
+                        base_url=request.url_root.rstrip('/'),
+                        secret_key=app.secret_key,
+                    )
 
                     receipt_data = {
                         'order_id': order_no,
@@ -927,7 +1077,10 @@ def member():
                         'slip_img': slip_filename,
                         'status': 'pending'
                     }
+                    session['last_receipt_data'] = receipt_data
                     flash('ส่งคำสั่งซื้อและหลักฐานการโอนเงินเรียบร้อยแล้ว! กรุณารอกรรมการชมรมตรวจสอบและอนุมัติสลิป')
+                    conn.close()
+                    return redirect(url_for('member'))
 
         elif action in ('withdraw', 'return_ammo'):
             flash('การเบิกและคืนกระสุนต้องดำเนินการโดยกรรมการหน้าสนามผ่านบัตรสมาชิกเท่านั้น')
@@ -956,7 +1109,7 @@ def member():
         session['profile_pic'] = user_info['profile_pic']
     conn.close()
     
-    return render_template('member.html', user_info=user_info, my_ammo=my_ammo, history=history, my_orders=my_orders, pending_orders_count=pending_orders_count, receipt_data=receipt_data, is_internal_premium=is_internal_premium, can_use_range=can_use_range)
+    return render_template('member.html', user_info=user_info, my_ammo=my_ammo, history=history, my_orders=my_orders, pending_orders_count=pending_orders_count, receipt_data=receipt_data, is_internal_premium=is_internal_premium, is_board=is_board, can_use_range=can_use_range, prices=prices, prem_prices=OFFICIAL_PRICE_TABLE['internal_premium'], price_tier=price_tier, price_tier_label=price_tier_label)
 
 # ================= Shortcut Profile Route =================
 @app.route('/profile')
@@ -1731,21 +1884,120 @@ def logout():
 # ==========================================
 FAQ_KNOWLEDGE_BASE = [
     {
-        "id": "register",
-        "category": "membership",
-        "title": "การสมัครสมาชิกชมรม & อีเมล @kkumail.com",
-        "keywords": ["สมัคร", "สมาชิก", "kkumail", "อีเมล", "email", "ลงทะเบียน", "register", "เงื่อนไข", "คณะ", "รหัสนักศึกษา"],
+        "id": "opening_hours",
+        "category": "club",
+        "title": "วันและเวลาเปิด-ปิดสนามยิงปืน",
+        "keywords": ["เปิด", "ปิด", "เวลา", "กี่โมง", "วันไหน", "ซ้อม", "ตาราง", "หยุด", "open", "hours", "time"],
         "answer": (
-            "การสมัครสมาชิกชมรมกีฬายิงปืน มข. สามารถทำได้ผ่านหน้า <strong>สมัครสมาชิกใหม่</strong> โดยมีเงื่อนไขดังนี้ครับ:<br>"
+            "สนามยิงปืนชมรมกีฬายิงปืน มข. เปิดให้บริการตามเวลาปกติดังนี้ครับ:<br>"
             "<ul>"
-            "<li>ต้องใช้อีเมลสถาบัน <code>@kkumail.com</code> เท่านั้น</li>"
-            "<li>กรอกข้อมูลส่วนตัว รหัสนักศึกษา คณะ ชั้นปี และเบอร์โทรศัพท์</li>"
-            "<li>อัปโหลดหรือครอปรูปโปรไฟล์ (สัดส่วน 1:1) หรือใช้รูปมาตรฐานของระบบ</li>"
-            "<li>อ่านและยอมรับ <strong>กฎความปลอดภัย 4 ประการแห่งการใช้อาวุธปืน</strong> ก่อนยืนยัน</li>"
+            "<li><strong>วันจันทร์ - วันศุกร์</strong> เวลา <strong>17.00 - 19.30 น.</strong></li>"
+            "<li>วันหยุดพิเศษหรือวันปิดสนามเพิ่มเติม จะประกาศแจ้งล่วงหน้าทาง <strong>Facebook Page ของชมรม</strong> ครับ</li>"
             "</ul>"
         ),
-        "follow_ups": ["บัตรสมาชิกดิจิทัลใช้งานยังไง?", "กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?"],
+        "follow_ups": ["สนามตั้งอยู่ที่ไหน?", "มือใหม่ไม่เคยยิงเลยเข้าได้ไหม?"],
+        "action": {"label": "ติดตามประกาศทาง Facebook Page", "url": "https://www.facebook.com/KKUshootingclub/"}
+    },
+    {
+        "id": "location",
+        "category": "club",
+        "title": "ที่ตั้งสนามยิงปืนและแผนที่การเดินทาง",
+        "keywords": ["ที่ไหน", "ตั้งอยู่", "สถานที่", "แผนที่", "พิกัด", "เดินทาง", "map", "location", "ตึก", "อาคาร", "ไปยังไง"],
+        "answer": (
+            "สนามตั้งอยู่ที่ <strong>ชมรมยิงปืน มหาวิทยาลัยขอนแก่น</strong> ครับ<br>"
+            "สามารถกดเปิดเส้นทางนำทางผ่าน Google Maps ได้จากปุ่มด้านล่างเลยครับ"
+        ),
+        "follow_ups": ["สนามเปิดวันไหน กี่โมง?", "แต่งกายยังไงเข้าสนาม?"],
+        "action": {"label": "เปิดแผนที่ Google Maps", "url": "https://www.google.com/maps/search/?api=1&query=%E0%B8%8A%E0%B8%A1%E0%B8%A3%E0%B8%A1%E0%B8%A2%E0%B8%B4%E0%B8%87%E0%B8%9B%E0%B8%B7%E0%B8%99+%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%97%E0%B8%A2%E0%B8%B2%E0%B8%A5%E0%B8%B1%E0%B8%A2%E0%B8%82%E0%B8%AD%E0%B8%99%E0%B9%81%E0%B8%81%E0%B9%88%E0%B8%99"}
+    },
+    {
+        "id": "beginner",
+        "category": "club",
+        "title": "มือใหม่ไม่เคยยิงปืนเลย เข้ามาซ้อมได้ไหม?",
+        "keywords": ["มือใหม่", "ไม่เคย", "พื้นฐาน", "เริ่ม", "สอน", "walk-in", "วอล์คอิน", "จอง", "คิว", "beginner", "0"],
+        "answer": (
+            "<strong>เข้าได้เลยครับ!</strong> ไม่จำเป็นต้องมีพื้นฐานมาก่อน:<br>"
+            "<ul>"
+            "<li>สามารถ <strong>เดิน Walk-in เข้ามาที่สนามได้เลย</strong> ในเวลาเปิดทำการ (จ.-ศ. 17.00-19.30 น.)</li>"
+            "<li>มี <strong>สต๊าฟและกรรมการชมรมคอยสอนดูแลอย่างใกล้ชิดตั้งแต่ 0</strong> ทั้งการจับปืน การเล็ง และกฎความปลอดภัย</li>"
+            "<li>ปืน แว่นตานิรภัย และที่ครอบหู ทางสนามมีให้บริการฟรีครับ</li>"
+            "</ul>"
+        ),
+        "follow_ups": ["แต่งกายยังไงเข้าสนาม?", "สมัครสมาชิกต้องใช้อะไรบ้าง?"]
+    },
+    {
+        "id": "dress_code",
+        "category": "safety",
+        "title": "การแต่งกายและอุปกรณ์ที่สนามมีให้บริการ",
+        "keywords": ["แต่งกาย", "ชุด", "เสื้อ", "กางเกง", "รองเท้า", "ผ้าใบ", "เอวลอย", "เปิดอก", "แว่น", "หูฟัง", "ที่ครอบหู", "ยืม", "ฟรี", "อุปกรณ์"],
+        "answer": (
+            "เพื่อความปลอดภัยในสนามยิงปืน กรุณาแต่งกายตามข้อกำหนดดังนี้ครับ:<br>"
+            "<ul>"
+            "<li><strong>แต่งกายสุภาพ เรียบร้อย ถูกระเบียบ</strong> และสวม <strong>รองเท้าผ้าใบ / รองเท้าหุ้มส้น</strong></li>"
+            "<li><strong>ไม่อนุญาตเสื้อผ้าที่มีความเสี่ยงต่อความปลอดภัย</strong> เช่น เสื้อเอวลอย หรือเสื้อเปิดอก (ป้องกันปลอกกระสุนร้อนและอุบัติเหตุ)</li>"
+            "<li><strong>แว่นตานิรภัยและที่ครอบหู</strong> ทางสนามมีให้บริการ <strong>ฟรี</strong> ครับ</li>"
+            "</ul>"
+        ),
+        "follow_ups": ["กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?", "สนามเปิดวันไหน กี่โมง?"]
+    },
+    {
+        "id": "tryout_events",
+        "category": "club",
+        "title": "การคัดตัวนักกีฬาและอีเวนต์พิเศษของชมรม",
+        "keywords": ["คัดตัว", "นักกีฬา", "แข่ง", "แข่งขัน", "อีเว้น", "อีเวนต์", "กิจกรรม", "อบรม", "event", "tryout", "ตัวแทน"],
+        "answer": (
+            "หากชมรมมีการเปิดรับสมัคร <strong>คัดตัวนักกีฬาตัวแทน</strong> หรือจัด <strong>อีเวนต์ / โครงการอบรมพิเศษ</strong> "
+            "จะประกาศเปิดรับสมัครอย่างเป็นทางการผ่าน <strong>Facebook Page</strong> และ <strong>Instagram</strong> ของชมรมครับ แนะนำให้กดติดตามไว้จะได้ไม่พลาดข่าวสารครับ"
+        ),
+        "follow_ups": ["ช่องทางติดต่อชมรมมีอะไรบ้าง?", "มือใหม่ไม่เคยยิงเลยเข้าได้ไหม?"],
+        "action": {"label": "ไปที่ Facebook Page ชมรม", "url": "https://www.facebook.com/KKUshootingclub/"}
+    },
+    {
+        "id": "contact",
+        "category": "club",
+        "title": "ช่องทางติดต่อและติดตามข่าวสารชมรม",
+        "keywords": ["ติดต่อ", "เพจ", "เฟส", "เฟซบุ๊ก", "facebook", "ไอจี", "ig", "instagram", "สอบถาม", "แอดมิน", "contact"],
+        "answer": (
+            "สามารถติดต่อสอบถามหรือติดตามข่าวสารประกาศวันเปิด-ปิดสนามและกิจกรรมต่างๆ ได้ที่ช่องทางทางการของชมรม:<br>"
+            "<ul>"
+            "<li><strong>Facebook Page:</strong> <a href=\"https://www.facebook.com/KKUshootingclub/\" target=\"_blank\" rel=\"noopener\">KKU Shooting Club</a></li>"
+            "<li><strong>Instagram:</strong> <a href=\"https://www.instagram.com/kku_shooting_club_/\" target=\"_blank\" rel=\"noopener\">@kku_shooting_club_</a></li>"
+            "</ul>"
+        ),
+        "follow_ups": ["สนามเปิดวันไหน กี่โมง?", "สนามตั้งอยู่ที่ไหน?"],
+        "action": {"label": "เปิด Facebook Page", "url": "https://www.facebook.com/KKUshootingclub/"}
+    },
+    {
+        "id": "register",
+        "category": "membership",
+        "title": "การสมัครสมาชิกชมรม (บุคคลภายใน มข. และบุคคลภายนอก)",
+        "keywords": ["สมัคร", "สมาชิก", "kkumail", "อีเมล", "email", "ลงทะเบียน", "register", "เงื่อนไข", "คณะ", "รหัสนักศึกษา", "บุคคลภายนอก", "เอกสาร", "สำเนา"],
+        "answer": (
+            "ระบบรองรับการสมัครสมาชิกทั้ง <strong>นักศึกษา/บุคลากร มข.</strong> และ <strong>บุคคลภายนอก</strong> ผ่านหน้าสมัครสมาชิก:<br>"
+            "<ul>"
+            "<li><strong>นักศึกษาและบุคลากร มข.:</strong> ใช้ <code>@kkumail.com</code> พร้อมแนบสำเนาบัตรนักศึกษา (หรือหน้าบัตรจริง) และสำเนาบัตรประชาชน</li>"
+            "<li><strong>บุคคลภายนอก:</strong> แนบสำเนาบัตรประชาชน และสำเนาทะเบียนบ้าน (ต้องสมัครสิทธิ์สมาชิก Premium เพื่อเข้าใช้สนาม)</li>"
+            "<li>อ่านและยอมรับ <strong>กฎความปลอดภัย 4 ประการ</strong> ก่อนยืนยันการสมัคร</li>"
+            "</ul>"
+        ),
+        "follow_ups": ["สมาชิก Premium คืออะไร ค่าสมัครเท่าไหร่?", "บัตรสมาชิกดิจิทัลใช้งานยังไง?"],
         "action": {"label": "ไปหน้าสมัครสมาชิก", "url": "/register"}
+    },
+    {
+        "id": "premium_membership",
+        "category": "membership",
+        "title": "สมาชิก Premium ค่าสมัครและสิทธิประโยชน์",
+        "keywords": ["premium", "พรีเมียม", "พรีเมี่ยม", "ส่วนลด", "100", "300", "ต่ออายุ", "ค่าสมัคร", "สิทธิ์", "ลด 10%"],
+        "answer": (
+            "เงื่อนไขและสิทธิประโยชน์ของ <strong>สมาชิก Premium</strong> แบ่งตามประเภทผู้ใช้งานดังนี้ครับ:<br>"
+            "<ul>"
+            "<li><strong>นักศึกษาและบุคลากร มข. (ไม่บังคับสมัคร):</strong> ค่าสมัคร <strong>100 บาท/คน</strong> ใช้ได้ตลอดสถานภาพ มข. ได้รับ <strong>ราคากระสุนพิเศษสำหรับสมาชิก Premium</strong> ตามตารางราคาของชมรม</li>"
+            "<li><strong>บุคคลภายนอก (บังคับสมัคร):</strong> ค่าสมัคร <strong>300 บาท/คน/ปี</strong> (ต่ออายุทุกปี) เพื่อสิทธิ์เข้าใช้สนามของชมรม</li>"
+            "</ul>"
+            "สามารถกดสมัครและแนบสลิปได้ทันทีในหน้าสมาชิกหลังเข้าสู่ระบบครับ"
+        ),
+        "follow_ups": ["สมัครสมาชิกต้องใช้อะไรบ้าง?", "สั่งซื้อกระสุนและจ่ายเงินยังไง?"],
+        "action": {"label": "เข้าสู่ระบบสมาชิก", "url": "/login"}
     },
     {
         "id": "digital_card",
@@ -1753,9 +2005,9 @@ FAQ_KNOWLEDGE_BASE = [
         "title": "บัตรสมาชิกดิจิทัล & QR Code",
         "keywords": ["บัตร", "การ์ด", "card", "qr", "คิวอาร์", "สแกน", "ยืนยันตัวตน", "หน้าสนาม"],
         "answer": (
-            "สมาชิกทุกคนที่เข้าสู่ระบบแล้วจะได้รับ <strong>บัตรสมาชิกดิจิทัล (Digital Member Card)</strong> ที่มี Dynamic QR Code ประจำตัว:<br>"
+            "สมาชิกทุกคนที่เข้าสู่ระบบแล้วจะได้รับ <strong>บัตรสมาชิกดิจิทัล (Digital Member Card)</strong> ที่มี QR Code ประจำตัว:<br>"
             "<ul>"
-            "<li>เข้าดูได้ที่เมนู <strong>บัตรสมาชิก</strong> (<code>/member/card</code>) หลังล็อกอิน</li>"
+            "<li>เข้าดูได้ที่เมนู <strong>บัตรสมาชิกดิจิทัล</strong> (<code>/member/card</code>) หลังล็อกอิน</li>"
             "<li>ใช้แสดงให้คณะกรรมการสแกน ณ สนามยิงปืนเพื่อเบิกจ่ายกระสุนและเป้าซ้อมลงช่องยิงแบบเรียลไทม์</li>"
             "<li>หากไม่สะดวกสแกนกล้อง กรรมการสามารถค้นหาด้วยชื่อ นามสกุล หรือรหัสนักศึกษาแทนได้ครับ</li>"
             "</ul>"
@@ -1776,24 +2028,23 @@ FAQ_KNOWLEDGE_BASE = [
             "<li><strong>อย่านำนิ้วเข้าโกร่งไกจนกว่าจะเล็งเป้าหมายพร้อมยิง</strong> (Keep your finger off the trigger until your sights are on the target)</li>"
             "<li><strong>ต้องมั่นใจในเป้าหมายและสิ่งที่อยู่ด้านหลังเป้าหมายเสมอ</strong> (Be sure of your target and what is beyond it)</li>"
             "</ol>"
-            "นอกจากนี้ ควรสวมอุปกรณ์ป้องกันดวงตาและหู (แว่นตานิรภัยและที่ครอบหู) ทุกครั้งเมื่ออยู่ในแนวยิงครับ"
+            "นอกจากนี้ ต้องสวมแว่นตานิรภัยและที่ครอบหูทุกครั้งเมื่ออยู่ในแนวยิง (ทางสนามมีให้ฟรีครับ)"
         ),
-        "follow_ups": ["สมัครสมาชิกต้องทำยังไง?", "มีกระสุนชนิดไหนให้ซ้อมบ้าง?"]
+        "follow_ups": ["แต่งกายยังไงเข้าสนาม?", "มีกระสุนชนิดไหนให้ซ้อมบ้าง?"]
     },
     {
         "id": "ammo_targets",
         "category": "ammo",
-        "title": "ชนิดกระสุนและเป้าซ้อมที่มีให้บริการ",
-        "keywords": ["กระสุน", "ลูกปืน", "เป้า", "ammo", "target", ".177", "177", ".22", "22", "cci", "rws", "อัดลม", "ลูกกรด", "ราคา", "คลัง"],
+        "title": "ชนิดปืน กระสุน และเป้าซ้อมที่มีให้บริการ",
+        "keywords": ["กระสุน", "ลูกปืน", "เป้า", "ammo", "target", ".177", "177", ".22", "22", "cci", "rws", "อัดลม", "ลูกกรด", "ราคา", "คลัง", "ipsc", "bb", "action air", "เป้าอ่อน", "เป้าแข็ง", "cz", "ruger", "brano"],
         "answer": (
-            "คลังพัสดุของชมรมรองรับกระสุนและเป้าซ้อมมาตรฐานดังนี้ครับ:<br>"
+            "ชมรมมีบริการทั้งสาย <strong>ปืนมาตรฐาน</strong> และ <strong>IPSC Action Air</strong> ดังนี้ครับ:<br>"
             "<ul>"
-            "<li><strong>กระสุนขนาด .177 นิ้ว (ลูกเบอร์ 1)</strong> — สำหรับปืนสั้นและปืนยาวอัดลม</li>"
-            "<li><strong>กระสุนขนาด .22 LR (CCI Standard Velocity)</strong> — ลูกกรดมาตรฐาน</li>"
-            "<li><strong>กระสุนขนาด .22 LR (RWS Target Rifle)</strong> — ลูกกรดสำหรับฝึกซ้อม/แข่งขัน</li>"
-            "<li><strong>เป้าปืนสั้นมาตรฐาน</strong> และ <strong>เป้าปืนยาวมาตรฐาน</strong></li>"
+            "<li><strong>ปืนอัดลมมาตรฐาน .177:</strong> ปืนสั้นอัดลมและปืนยาวอัดลม (ลูกเบอร์ 1)</li>"
+            "<li><strong>ปืนยาวลูกกรด .22 LR:</strong> Brano Mod 5, CZ 457 และ Ruger 10/22 Takedown (กระสุน CCI และ RWS)</li>"
+            "<li><strong>IPSC Action Air (BB 6mm 0.20g):</strong> 1911 Classic Division, Hi-Capa, Beretta M9 และ USP9</li>"
+            "<li><strong>เป้าซ้อม:</strong> แพ็คกระสุนมาตรฐานจะแถม <strong>เป้าอ่อน</strong> และสามารถซื้อ <strong>เป้าแข็ง</strong> แยกเพิ่มเติมได้ในหน้าเลือกซื้อครับ</li>"
             "</ul>"
-            "คุณสามารถตรวจสอบราคาและยอดคงเหลือในคลังแบบเรียลไทม์ได้ในหน้าแดชบอร์ดสมาชิกหลังเข้าสู่ระบบครับ"
         ),
         "follow_ups": ["สั่งซื้อกระสุนและจ่ายเงินยังไง?", "เบิกกระสุนที่สนามยังไง?"]
     },
@@ -1805,28 +2056,28 @@ FAQ_KNOWLEDGE_BASE = [
         "answer": (
             "ขั้นตอนการสั่งซื้อกระสุนและเป้าซ้อมผ่านระบบ:<br>"
             "<ol>"
-            "<li>เข้าสู่ระบบสมาชิก (<code>/member</code>) แล้วเลือกชนิดและจำนวนกระสุน/เป้าที่ต้องการ</li>"
-            "<li>ระบบจะคำนวณยอดรวมสุทธิและแสดง <strong>QR Code PromptPay</strong> ของชมรม</li>"
-            "<li>โอนเงินแล้วอัปโหลดสลิป พร้อมใช้เครื่องมือครอปตัดภาพ (Cropper) ให้เห็นยอดและเวลาชัดเจน</li>"
+            "<li>เข้าสู่ระบบสมาชิก (<code>/member</code>) แล้วเลือกปืน แพ็คเกจกระสุน หรือเป้าที่ต้องการใส่ตะกร้า</li>"
+            "<li>ระบบจะคำนวณยอดรวมสุทธิตามประเภทบัญชีของคุณ (ราคาสมาชิก Premium / ราคาทั่วไป) และแสดง <strong>QR Code PromptPay</strong></li>"
+            "<li>โอนเงินแล้วอัปโหลดสลิปหลักฐานให้เห็นยอดและเวลาโอนชัดเจน</li>"
             "<li>รอคณะกรรมการตรวจสอบและอนุมัติสลิป เมื่ออนุมัติแล้วยอดกระสุน/เป้าจะเข้ากระเป๋าของคุณทันที</li>"
             "</ol>"
         ),
-        "follow_ups": ["เบิกกระสุนที่สนามยังไง?", "บัตรสมาชิกดิจิทัลใช้งานยังไง?"]
+        "follow_ups": ["เบิกกระสุนที่สนามยังไง?", "สมาชิก Premium คืออะไร ค่าสมัครเท่าไหร่?"]
     },
     {
         "id": "range_withdraw",
         "category": "ammo",
-        "title": "การเบิกจ่ายกระสุนและคืนอุปกรณ์ ณ สนามยิงปืน",
-        "keywords": ["เบิก", "คืน", "สนาม", "ช่องยิง", "กระเป๋า", "สแกนเนอร์", "withdraw", "return"],
+        "title": "การเบิกจ่ายและคืนกระสุน/เป้า ณ สนามยิงปืน",
+        "keywords": ["เบิก", "คืน", "สนาม", "ช่องยิง", "กระเป๋า", "สแกนเนอร์", "withdraw", "return", "เหลือ"],
         "answer": (
-            "เมื่อมียอดกระสุน/เป้าอยู่ในกระเป๋าแล้ว การเบิกใช้งานที่สนามทำได้ง่ายมากครับ:<br>"
+            "เมื่อมียอดกระสุน/เป้าอยู่ในกระเป๋าแล้ว สามารถใช้งานที่สนามได้ดังนี้ครับ:<br>"
             "<ul>"
-            "<li>เปิด <strong>บัตรสมาชิกดิจิทัล</strong> เพื่อแสดง QR Code ให้คณะกรรมการประจำสนามสแกน</li>"
-            "<li>กรรมการจะตัดยอดเบิกจ่ายลงช่องยิงให้แบบเรียลไทม์ (ระบบมีมาตรการป้องกันการเบิกเกินยอดคงเหลือในกระเป๋าและคลัง)</li>"
-            "<li>สามารถดูประวัติการเบิกจ่ายย้อนหลังได้ในหน้าสมาชิกของคุณ</li>"
+            "<li>เปิด <strong>บัตรสมาชิกดิจิทัล</strong> เพื่อแสดง QR Code ให้คณะกรรมการประจำสนามสแกนเบิกกระสุนและเป้า</li>"
+            "<li>หากซ้อมเสร็จแล้วยังเหลือกระสุนหรือเป้า สามารถแจ้งกรรมการ <strong>รับคืนเข้ากระเป๋าสมาชิก</strong> เพื่อเก็บไว้ซ้อมครั้งต่อไปได้ครับ</li>"
+            "<li>ตรวจสอบประวัติการซื้อ เบิก และคืนย้อนหลังได้ตลอดเวลาในเมนู <strong>โปรไฟล์ & กระเป๋า</strong></li>"
             "</ul>"
         ),
-        "follow_ups": ["สั่งซื้อกระสุนและจ่ายเงินยังไง?", "กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?"]
+        "follow_ups": ["สั่งซื้อกระสุนและจ่ายเงินยังไง?", "บัตรสมาชิกดิจิทัลใช้งานยังไง?"]
     },
     {
         "id": "forgot_password",
@@ -1837,26 +2088,26 @@ FAQ_KNOWLEDGE_BASE = [
             "หากลืมรหัสผ่าน สามารถกู้คืนบัญชีได้ด้วยตนเองผ่านระบบ <strong>OTP</strong>:<br>"
             "<ol>"
             "<li>กดปุ่ม <strong>ลืมรหัสผ่าน?</strong> ที่หน้าเข้าสู่ระบบ</li>"
-            "<li>กรอกอีเมล <code>@kkumail.com</code> ที่ใช้สมัคร</li>"
-            "<li>นำรหัส OTP 6 หลักที่ส่งไปยังอีเมลมากรอกยืนยัน (รหัสมีอายุ <strong>5 นาที</strong>) แล้วตั้งรหัสผ่านใหม่ได้ทันที</li>"
+            "<li>กรอกอีเมลที่ใช้สมัครเพื่อรับรหัส OTP 6 หลัก (รหัสมีอายุ <strong>5 นาที</strong>)</li>"
+            "<li>นำรหัสมากรอกยืนยันแล้วตั้งรหัสผ่านใหม่ได้ทันที</li>"
             "</ol>"
         ),
-        "follow_ups": ["สมัครสมาชิกต้องทำยังไง?"],
+        "follow_ups": ["สมัครสมาชิกต้องใช้อะไรบ้าง?"],
         "action": {"label": "ไปหน้าลืมรหัสผ่าน", "url": "/forgot_password"}
     },
     {
         "id": "operator_role",
         "category": "system",
         "title": "การสมัครและหน้าที่ของคณะกรรมการชมรม (Operator)",
-        "keywords": ["กรรมการ", "operator", "เจ้าหน้าที่", "ผู้ดูแล", "อนุมัติ", "admin", "god"],
+        "keywords": ["กรรมการ", "operator", "เจ้าหน้าที่", "ผู้ดูแล", "อนุมัติ", "admin", "god", "ฝ่ายงาน"],
         "answer": (
-            "ระบบแบ่งสิทธิ์การใช้งานออกเป็น 3 ระดับ ได้แก่ สมาชิก (Member), คณะกรรมการชมรม (Operator) และผู้ดูแลระบบสูงสุด (God Admin):<br>"
+            "คณะกรรมการชมรมแบ่งโครงสร้างเป็น <strong>4 ฝ่ายงานหลัก + 1 ฝ่ายบริหาร</strong>:<br>"
             "<ul>"
-            "<li>ผู้ที่จะเข้าใช้งานในฐานะ <strong>คณะกรรมการ (Operator)</strong> สามารถลงทะเบียนส่งคำขอได้ที่หน้าเข้าสู่ระบบ (โหมดกรรมการ)</li>"
-            "<li>บัญชีกรรมการจะต้องผ่านการอนุมัติจากผู้ดูแลระบบสูงสุดก่อนจึงจะสามารถตรวจสลิป สแกนเบิกจ่าย และจัดการคลังพัสดุได้ครับ</li>"
+            "<li>กรรมการใหม่สามารถลงทะเบียนส่งคำขอได้ที่หน้าเข้าสู่ระบบ (โหมดกรรมการ)</li>"
+            "<li>เมื่อผ่านการอนุมัติแล้วจะสามารถตรวจสลิป สแกนเบิกจ่าย-รับคืน จัดการสต็อกคลัง และมีกระเป๋ากระสุนส่วนตัวสำหรับเข้าซ้อมได้เช่นกันครับ</li>"
             "</ul>"
         ),
-        "follow_ups": ["สมัครสมาชิกต้องทำยังไง?", "ติดตั้งเป็นแอปบนมือถือได้ไหม?"],
+        "follow_ups": ["สมัครสมาชิกต้องใช้อะไรบ้าง?", "ติดตั้งเป็นแอปบนมือถือได้ไหม?"],
         "action": {"label": "ลงทะเบียนกรรมการ", "url": "/register_operator"}
     },
     {
@@ -1882,11 +2133,11 @@ FAQ_KNOWLEDGE_BASE = [
             "ระบบออกแบบโดยคำนึงถึงความปลอดภัยของข้อมูลสมาชิกเป็นหลัก:<br>"
             "<ul>"
             "<li>รหัสผ่านทั้งหมดถูกเข้ารหัสทางเดียวด้วยมาตรฐาน <strong>Scrypt</strong> ไม่มีการเก็บรหัสผ่านแบบข้อความปกติ</li>"
-            "<li>จำกัดการสมัครเฉพาะอีเมล <code>@kkumail.com</code> และใช้ Session แบบ <code>HttpOnly</code></li>"
-            "<li>ภาพสลิปและรูปโปรไฟล์ถูกประมวลผลและจัดเก็บอย่างเป็นระบบภายในเซิร์ฟเวอร์ของชมรม</li>"
+            "<li>ใช้ Session แบบ <code>HttpOnly</code> และระบบป้องกันการเบิกจ่ายเกินสิทธิ์</li>"
+            "<li>ไฟล์เอกสารและหลักฐานการโอนเงินถูกจัดเก็บอย่างเป็นระบบภายในเซิร์ฟเวอร์ของชมรม</li>"
             "</ul>"
         ),
-        "follow_ups": ["ลืมรหัสผ่านทำไง?", "สมัครสมาชิกต้องทำยังไง?"]
+        "follow_ups": ["ลืมรหัสผ่านทำไง?", "สมัครสมาชิกต้องใช้อะไรบ้าง?"]
     }
 ]
 
@@ -1903,7 +2154,7 @@ def _match_faq_bot(query: str):
     greetings = ["สวัสดี", "หวัดดี", "ดีครับ", "ดีค่ะ", "ทักทาย", "hello", "hi", "hey"]
     if any(g == q or q.startswith(g + " ") for g in greetings) and len(q) <= 20:
         return {
-            "reply": "สวัสดีครับ! ยินดีต้อนรับสู่ระบบผู้ช่วย AI ของ <strong>ชมรมกีฬายิงปืน มหาวิทยาลัยขอนแก่น</strong> 🎯<br>มีข้อสงสัยเรื่องการสมัครสมาชิก กฎสนาม กระสุน หรือการใช้งานระบบ สอบถามได้เลยครับ!",
+            "reply": "สวัสดีครับ ยินดีต้อนรับสู่ระบบผู้ช่วย AI ของ <strong>ชมรมกีฬายิงปืน มหาวิทยาลัยขอนแก่น</strong><br>มีข้อสงสัยเรื่องการสมัครสมาชิก กฎสนาม กระสุน หรือการใช้งานระบบ สอบถามได้เลยครับ",
             "source": "KKU Shoot AI",
             "follow_ups": ["สมัครสมาชิกต้องทำยังไง?", "กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?", "สั่งซื้อกระสุนและจ่ายเงินยังไง?"]
         }
@@ -1911,7 +2162,7 @@ def _match_faq_bot(query: str):
     thanks = ["ขอบคุณ", "ขอบใจ", "thank", "thanks", "โอเค", "ok", "เข้าใจแล้ว"]
     if any(t in q for t in thanks) and len(q) <= 25:
         return {
-            "reply": "ยินดีครับ! หากมีคำถามเพิ่มเติมเกี่ยวกับชมรมหรือการฝึกซ้อม ถามผมได้ตลอดเวลาเลยนะครับ 🎯",
+            "reply": "ยินดีครับ หากมีคำถามเพิ่มเติมเกี่ยวกับชมรมหรือการฝึกซ้อม ถามผมได้ตลอดเวลาเลยนะครับ",
             "source": "KKU Shoot AI",
             "follow_ups": ["กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?", "บัตรสมาชิกดิจิทัลใช้งานยังไง?"]
         }
@@ -1966,8 +2217,209 @@ def faq():
 @app.route('/api/faq_chat', methods=['POST'])
 def api_faq_chat():
     data = request.get_json(silent=True) or {}
-    message = data.get('message', '')
-    return jsonify(_match_faq_bot(message))
+    message = (data.get('message') or '').strip()
+    result = _match_faq_bot(message)
+    if message and result.get('source') == 'KKU Shoot AI — ไม่พบข้อมูลตรงกัน':
+        discord_notify.notify_unknown_faq(
+            question=message,
+            username=session.get('username') or 'Guest',
+        )
+    return jsonify(result)
+
+
+@app.route('/discord/review/<int:order_id>', methods=['GET', 'POST'])
+def discord_review_order(order_id):
+    token = request.values.get('token', '')
+    conn = get_db_connection()
+    c = conn.cursor()
+    c.execute("SELECT * FROM orders WHERE id=?", (order_id,))
+    order = c.fetchone()
+    if not order:
+        conn.close()
+        return "ไม่พบคำสั่งซื้อนี้", 404
+
+    if not discord_notify.verify_order_review_token(app.secret_key, order['id'], order['order_no'], token):
+        conn.close()
+        return "ลิงก์ยืนยันไม่ถูกต้องหรือหมดอายุ", 403
+
+    c.execute("SELECT first_name, last_name, username FROM users WHERE id=?", (order['user_id'],))
+    u_row = c.fetchone()
+    full_display = f"{u_row['first_name'] or ''} {u_row['last_name'] or ''}".strip() if u_row else ''
+    member_name = full_display or (u_row['username'] if u_row else '-')
+    member_username = (u_row['username'] if u_row else '-')
+    message = None
+    message_type = 'info'
+
+    if request.method == 'POST':
+        decision = request.form.get('decision')
+
+        # ยืนยันตัวตนกรรมการ/GOD ก่อนอนุมัติ (จำสถานะล็อกอิน 7 วันบนมือถือ)
+        if decision == 'operator_login':
+            op_user = (request.form.get('op_username') or '').strip()
+            op_pass = request.form.get('op_password') or ''
+            c.execute("SELECT * FROM users WHERE username=?", (op_user,))
+            op_row = c.fetchone()
+            valid_pwd = False
+            if op_row and op_row['password']:
+                try:
+                    valid_pwd = check_password_hash(op_row['password'], op_pass)
+                except Exception:
+                    valid_pwd = (op_row['password'] == op_pass)
+            if not op_row or not valid_pwd:
+                message = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
+                message_type = 'danger'
+            elif op_row['role'] not in ('operator', 'god', 'admin'):
+                message = 'บัญชีนี้ไม่มีสิทธิ์กรรมการ (ต้องเป็น Operator หรือ GOD เท่านั้น)'
+                message_type = 'danger'
+            else:
+                session.permanent = True
+                session['user_id'] = op_row['id']
+                session['username'] = op_row['username']
+                session['role'] = 'god' if op_row['role'] in ('god', 'admin') else 'operator'
+                session['first_name'] = op_row['first_name'] if ('first_name' in op_row.keys() and op_row['first_name']) else op_row['username']
+                session['position'] = op_row['position'] if ('position' in op_row.keys() and op_row['position']) else ''
+                session['profile_pic'] = op_row['profile_pic'] if op_row['profile_pic'] else 'default_avatar.png'
+                message = f"เข้าสู่ระบบกรรมการ ({session['username']}) สำเร็จแล้ว — กดอนุมัติ/ปฏิเสธได้เลย"
+                message_type = 'success'
+        else:
+            if session.get('role') not in ('operator', 'god'):
+                message = 'กรุณาเข้าสู่ระบบบัญชีกรรมการก่อนดำเนินการอนุมัติ/ปฏิเสธสลิป'
+                message_type = 'danger'
+            else:
+                reviewer = session['username']
+                now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+                if order['status'] != 'pending':
+                    message = f"คำสั่งซื้อนี้ถูกดำเนินการไปแล้ว ({order['status']}) โดย {order['reviewed_by']}"
+                    message_type = 'warning'
+                elif decision == 'approve':
+                    items = json.loads(order['items_json'])
+                    manual_stock_keys = {'Action Air (BB 6mm)', 'BB 6mm'}
+                    needed_stock = {}
+                    for it in items:
+                        s_key = it['stockKey']
+                        if s_key not in manual_stock_keys and it.get('bullets', 0) > 0:
+                            needed_stock[s_key] = needed_stock.get(s_key, 0) + it['bullets']
+                        t_amount = it.get('targets', 0)
+                        if t_amount > 0:
+                            p_name = it.get('pkgName', '')
+                            t_type = it.get('targetType') or (
+                                ('เป้าปืนสั้น (แข็ง)' if 'แข็ง' in p_name else 'เป้าปืนสั้น (อ่อน)') if 'ปืนสั้น' in p_name
+                                else ('เป้า .22' if ('.22' in p_name or 'CZ 457' in p_name) else ('เป้าปืนยาว (แข็ง)' if 'แข็ง' in p_name else 'เป้าปืนยาว (อ่อน)'))
+                            )
+                            needed_stock[t_type] = needed_stock.get(t_type, 0) + t_amount
+
+                    insufficient = []
+                    for s_key, req_qty in needed_stock.items():
+                        c.execute("SELECT quantity FROM club_inventory WHERE ammo_type=?", (s_key,))
+                        row = c.fetchone()
+                        avail = row['quantity'] if row else 0
+                        if avail < req_qty:
+                            insufficient.append(f"{s_key} (ต้องการ {req_qty}, คงเหลือ {avail})")
+
+                    if insufficient:
+                        message = f"ไม่อนุมัติ: สินค้าในคลังไม่เพียงพอ ({', '.join(insufficient)})"
+                        message_type = 'danger'
+                    else:
+                        for it in items:
+                            s_key = it['stockKey']
+                            b_amount = it['bullets']
+                            t_amount = it.get('targets', 0)
+                            u_wallet = it['walletType']
+                            p_name = it.get('pkgName', '')
+                            t_type = it.get('targetType') or (
+                                ('เป้าปืนสั้น (แข็ง)' if 'แข็ง' in p_name else 'เป้าปืนสั้น (อ่อน)') if 'ปืนสั้น' in p_name
+                                else ('เป้า .22' if ('.22' in p_name or 'CZ 457' in p_name) else ('เป้าปืนยาว (แข็ง)' if 'แข็ง' in p_name else 'เป้าปืนยาว (อ่อน)'))
+                            )
+                            price = it['price']
+                            if b_amount > 0:
+                                if s_key not in manual_stock_keys:
+                                    c.execute("UPDATE club_inventory SET quantity = quantity - ? WHERE ammo_type = ?", (b_amount, s_key))
+                                c.execute("""
+                                    INSERT INTO user_ammo (user_id, ammo_type, quantity)
+                                    VALUES (?, ?, ?)
+                                    ON CONFLICT(user_id, ammo_type)
+                                    DO UPDATE SET quantity = quantity + ?
+                                """, (order['user_id'], u_wallet, b_amount, b_amount))
+                            if t_amount > 0:
+                                c.execute("UPDATE club_inventory SET quantity = quantity - ? WHERE ammo_type = ?", (t_amount, t_type))
+                                c.execute("""
+                                    INSERT INTO user_ammo (user_id, ammo_type, quantity)
+                                    VALUES (?, ?, ?)
+                                    ON CONFLICT(user_id, ammo_type)
+                                    DO UPDATE SET quantity = quantity + ?
+                                """, (order['user_id'], t_type, t_amount, t_amount))
+                            note_text = f"ยอด {price} ฿ | อนุมัติผ่าน Discord โดย {reviewer} | ออเดอร์ #{order['order_no']}"
+                            log_label = f"{s_key} [{u_wallet}] + {t_type} {t_amount} แผ่น" if b_amount > 0 else f"{t_type} (ซื้อเฉพาะเป้า)"
+                            log_qty = b_amount if b_amount > 0 else t_amount
+                            c.execute("""
+                                INSERT INTO transactions (user_id, action, ammo_type, amount, timestamp, note)
+                                VALUES (?, 'Buy', ?, ?, ?, ?)
+                            """, (order['user_id'], log_label, log_qty, now, note_text))
+
+                        c.execute("""
+                            UPDATE orders
+                            SET status='approved', reviewed_by=?, reviewed_at=?
+                            WHERE id=?
+                        """, (reviewer, now, order_id))
+                        conn.commit()
+                        discord_notify.notify_slip_result(
+                            order_no=order['order_no'],
+                            member_name=f"{member_name} ({member_username})",
+                            total_price=order['total_price'],
+                            status='approved',
+                            reviewer=reviewer,
+                        )
+                        message = f"อนุมัติคำสั่งซื้อ #{order['order_no']} เรียบร้อยโดย {reviewer}! กระสุนและเป้าถูกโอนเข้ากระเป๋าสมาชิกแล้ว"
+                        message_type = 'success'
+                elif decision == 'reject':
+                    reject_reason = (request.form.get('reject_reason') or '').strip() or 'สลิปไม่ถูกต้อง / ไม่พบยอดเงิน'
+                    c.execute("""
+                        UPDATE orders
+                        SET status='rejected', reviewed_by=?, reviewed_at=?, reject_reason=?
+                        WHERE id=?
+                    """, (reviewer, now, reject_reason, order_id))
+                    conn.commit()
+                    discord_notify.notify_slip_result(
+                        order_no=order['order_no'],
+                        member_name=f"{member_name} ({member_username})",
+                        total_price=order['total_price'],
+                        status='rejected',
+                        reviewer=reviewer,
+                        reason=reject_reason,
+                    )
+                    message = f"ปฏิเสธคำสั่งซื้อ #{order['order_no']} แล้วโดย {reviewer} (เหตุผล: {reject_reason})"
+                    message_type = 'danger'
+
+        c.execute("SELECT * FROM orders WHERE id=?", (order_id,))
+        order = c.fetchone()
+
+    conn.close()
+    is_authorized = session.get('role') in ('operator', 'god')
+    return render_template(
+        'discord_review.html',
+        order=order,
+        member_name=member_name,
+        member_username=member_username,
+        token=token,
+        is_authorized=is_authorized,
+        verified_operator=session.get('username', ''),
+        verified_role=session.get('role', ''),
+        message=message,
+        message_type=message_type,
+    )
+
+
+# เริ่มระบบ Auto-Backup ฐานข้อมูลอัตโนมัติทุกวัน (เก็บย้อนหลัง 14 วัน)
+auto_backup.start_auto_backup_scheduler(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shooting_club.db'))
+
+
+@app.route('/api/ping')
+def api_ping():
+    resp = jsonify({'ok': True, 'service': 'kku-shooting-club'})
+    resp.headers['Access-Control-Allow-Origin'] = '*'
+    resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return resp
 
 
 if __name__ == '__main__':

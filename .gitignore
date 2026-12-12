@@ -9,3 +9,6 @@ scratch/
 static/slips/*
 !static/slips/.gitkeep
 *.log
+*.pid
+GHDP/
+discord_config.json

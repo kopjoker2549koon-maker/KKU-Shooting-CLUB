@@ -719,7 +719,7 @@
             <!-- Secret Override Code Input (for mobile / touch devices) -->
             <div id="godCodeBox" class="god-code-box" style="display: none;">
                 <div class="god-code-header">
-                    <span><i class="bi bi-shield-lock-fill me-1"></i>SECURITY OVERRIDE CODE</span>
+                    <span>SECURITY OVERRIDE CODE</span>
                     <button type="button" class="god-code-close" onclick="closeGodCodeBox()" aria-label="Close">
                         <i class="bi bi-x-lg"></i>
                     </button>
@@ -740,7 +740,7 @@
             <!-- Error Alert Banner (รองรับทั้ง Flash และ Real-time AJAX แก้ไข ณ ตรงนั้น) -->
             {% with messages = get_flashed_messages() %}
             <div id="loginAlertBox" class="clean-error-alert" style="display: {% if messages %}flex{% else %}none{% endif %};">
-                <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
+                
                 <div id="loginAlertMsg">{% if messages %}{{ messages[0] }}{% endif %}</div>
             </div>
             {% endwith %}
@@ -751,7 +751,7 @@
                         class="role-tab active-member" 
                         id="tabMember" 
                         onclick="switchRole('member')">
-                    <i class="bi bi-person-fill fs-5"></i>
+                    
                     <span>สมาชิกชมรม</span>
                 </button>
 
@@ -759,7 +759,7 @@
                         class="role-tab" 
                         id="tabOperator" 
                         onclick="switchRole('operator')">
-                    <i class="bi bi-shield-lock-fill fs-5"></i>
+                    
                     <span>กรรมการ</span>
                 </button>
 
@@ -767,7 +767,7 @@
                         class="role-tab god-tab" 
                         id="tabGod" 
                         onclick="switchRole('god')">
-                    <i class="bi bi-lightning-fill"></i>
+                    
                     <span>GOD ADMIN</span>
                 </button>
             </div>
@@ -780,7 +780,7 @@
                 <!-- Username Input -->
                 <div class="form-group-clean">
                     <label class="label-clean" for="usernameInput">
-                        <i class="bi bi-person me-1"></i> ชื่อผู้ใช้งาน (Username, รหัสนักศึกษา หรือ KKU Mail)
+                        ชื่อผู้ใช้งาน (Username, รหัสนักศึกษา หรือ KKU Mail)
                     </label>
                     <div class="input-wrapper-clean">
                         <i class="bi bi-person-circle input-icon"></i>
@@ -802,7 +802,7 @@
                 <!-- Password Input -->
                 <div class="form-group-clean">
                     <label class="label-clean" for="passwordInput">
-                        <i class="bi bi-key me-1"></i> รหัสผ่าน (Password)
+                        รหัสผ่าน (Password)
                     </label>
                     <div class="input-wrapper-clean">
                         <i class="bi bi-lock-fill input-icon"></i>
@@ -825,16 +825,16 @@
                 <!-- FAQ & Forgot Password Links -->
                 <div class="d-flex justify-content-between align-items-center mb-3 mt-1">
                     <a href="{{ url_for('faq') }}" class="link-forgot-clean" style="color: #38bdf8;">
-                        <i class="bi bi-robot me-1"></i>คำถามที่พบบ่อย &amp; AI
+                        คำถามที่พบบ่อย &amp; AI
                     </a>
                     <a href="{{ url_for('forgot_password') }}" class="link-forgot-clean">
-                        <i class="bi bi-question-circle me-1"></i>ลืมรหัสผ่าน?
+                        ลืมรหัสผ่าน?
                     </a>
                 </div>
 
                 <!-- Submit Button -->
                 <button type="submit" class="btn-submit-main" id="submitLoginBtn">
-                    <i class="bi bi-box-arrow-in-right fs-5"></i>
+                    
                     <span id="submitBtnText">เข้าสู่ระบบสมาชิก</span>
                 </button>
             </form>
@@ -1128,7 +1128,7 @@
 
                     const data = await res.json();
                     if (data.success) {
-                        submitBtn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i> เข้าสู่ระบบสำเร็จ!';
+                        submitBtn.innerHTML = 'เข้าสู่ระบบสำเร็จ!';
                         window.location.href = data.redirect;
                     } else {
                         submitBtn.disabled = false;

@@ -326,7 +326,7 @@
             <!-- Timer Countdown Badge -->
             <div class="timer-badge-box">
                 <div class="timer-badge-text">
-                    <i class="bi bi-stopwatch me-1 text-warning"></i> รหัส OTP มีอายุเหลืออีก:
+                    รหัส OTP มีอายุเหลืออีก:
                 </div>
                 <div class="timer-countdown" id="otpTimerDisplay">05:00</div>
             </div>
@@ -335,7 +335,7 @@
             {% with messages = get_flashed_messages() %}
               {% if messages %}
                 <div class="minimal-alert {% if 'ส่งรหัส OTP' in messages[0] %}minimal-alert-info{% endif %}">
-                    <i class="bi bi-info-circle-fill fs-5 flex-shrink-0"></i>
+                    
                     <div>{{ messages[0] }}</div>
                 </div>
               {% endif %}
@@ -363,7 +363,7 @@
 
                 <!-- Section: New Password -->
                 <div class="minimal-section-heading">
-                    <i class="bi bi-key-fill"></i> กำหนดรหัสผ่านใหม่
+                    กำหนดรหัสผ่านใหม่
                 </div>
 
                 <div class="mb-3">
@@ -399,7 +399,7 @@
                 </div>
 
                 <button type="submit" class="btn-submit-minimal">
-                    <i class="bi bi-check-circle-fill"></i>
+                    
                     <span>บันทึกรหัสผ่านใหม่</span>
                 </button>
             </form>
@@ -420,7 +420,7 @@
             <!-- Footer -->
             <div class="card-footer-minimal">
                 <a href="{{ url_for('login') }}" class="link-clean">
-                    <i class="bi bi-x-circle me-1"></i> ยกเลิกและกลับหน้าเข้าสู่ระบบ
+                    ยกเลิกและกลับหน้าเข้าสู่ระบบ
                 </a>
             </div>
 

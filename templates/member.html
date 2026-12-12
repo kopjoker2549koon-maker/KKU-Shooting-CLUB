@@ -161,7 +161,7 @@
             letter-spacing: 0.2px;
             cursor: pointer;
             position: relative;
-            padding: 7px clamp(16px, 1.3vw, 24px);
+            padding: 7px clamp(18px, 1.5vw, 26px);
             transform: scale(1);
             transform-origin: center center;
             will-change: transform;
@@ -175,10 +175,14 @@
 
         .nav-btn::before,
         .nav-btn::after {
+            content: '';
             position: absolute;
             top: 50%;
-            font-size: 0.82em;
-            line-height: 1;
+            width: 0.68em;
+            height: 0.68em;
+            border-style: solid;
+            border-color: currentColor;
+            border-radius: 1.5px;
             color: #ffffff;
             opacity: 0;
             pointer-events: none;
@@ -186,15 +190,15 @@
         }
 
         .nav-btn::before {
-            content: '◂';
-            left: 2px;
-            transform: translate(5px, -50%);
+            left: 3px;
+            border-width: 0 0 2px 2px;
+            transform: translate(5px, -50%) rotate(45deg);
         }
 
         .nav-btn::after {
-            content: '▸';
-            right: 2px;
-            transform: translate(-5px, -50%);
+            right: 3px;
+            border-width: 2px 2px 0 0;
+            transform: translate(-5px, -50%) rotate(45deg);
         }
 
         .nav-btn:hover {
@@ -206,7 +210,7 @@
         .nav-btn:hover::before,
         .nav-btn:hover::after {
             opacity: 0.45;
-            transform: translate(0, -50%);
+            transform: translate(0, -50%) rotate(45deg);
         }
 
         .nav-btn.active {
@@ -220,9 +224,9 @@
         .nav-btn.active::before,
         .nav-btn.active::after {
             opacity: 1;
-            transform: translate(0, -50%);
+            transform: translate(0, -50%) rotate(45deg);
             color: #ffffff;
-            text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 18px rgba(255, 255, 255, 0.75);
+            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.7));
         }
 
         .nav-divider {
@@ -796,21 +800,443 @@
         }
         .ammo-box-display:hover img { transform: rotate(-2deg) scale(1.06); }
 
-        /* ---------------- 5. DRAWER ตะกร้า & ข้อมูล ---------------- */
+        /* ---------------- 5. DRAWER ตะกร้า & ข้อมูล + แถวกระสุน 4 นัดด้านขวาบน ---------------- */
+        .folder-dock {
+            position: fixed;
+            top: 92px;
+            right: 0;
+            width: 72px;
+            z-index: 1052;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            pointer-events: none;
+            transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+        /* เลื่อนออกไปเกาะขอบซ้ายด้านนอกของลิ้นชัก (กว้าง 460px) ไม่มีทางซ้อนทับเนื้อหาในลิ้นชัก */
+        .folder-dock.drawer-open {
+            transform: translateX(-460px);
+        }
+
+        /* ทรงกระสุนปืนหันหัวชี้ซ้าย ◀═══] */
+        .folder-tab {
+            pointer-events: auto;
+            position: relative;
+            width: 68px;
+            height: 44px;
+            padding: 0 10px 0 22px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-right: none;
+            /* หัวกระสุนโค้งแหลมด้านซ้าย (Ogive) + ฐานปลอกเรียบด้านขวา */
+            border-radius: 36px 2px 2px 36px / 22px 2px 2px 22px;
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(255, 255, 255, 0.16) 0%,
+                    rgba(30, 41, 59, 0.92) 28%,
+                    rgba(12, 18, 30, 0.98) 65%,
+                    rgba(5, 8, 16, 0.98) 100%
+                );
+            color: #e2e8f0;
+            text-decoration: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow:
+                -6px 5px 16px rgba(0, 0, 0, 0.65),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.55);
+            transition:
+                transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.24s ease,
+                box-shadow 0.24s ease,
+                opacity 0.24s ease;
+        }
+        /* หัวกระสุนสีเมทัลลิกตามประเภท (Warhead tip) + ร่องปลอก (Crimp groove) */
+        .folder-tab::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 22px;
+            border-radius: 36px 0 0 36px / 22px 0 0 22px;
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(255, 255, 255, 0.45) 0%,
+                    var(--tab-accent, #38bdf8) 38%,
+                    rgba(0, 0, 0, 0.45) 100%
+                );
+            border-right: 2px solid rgba(5, 8, 15, 0.85);
+            box-shadow: inset -2px 0 3px rgba(255, 255, 255, 0.25);
+            opacity: 0.9;
+            transition: opacity 0.22s ease, filter 0.22s ease;
+        }
+        /* แสงแฟลชปากลำกล้อง + ร่องจานท้ายกระสุน (Muzzle Flash & Rim) */
+        .folder-tab::after {
+            content: '';
+            position: absolute;
+            right: -3px;
+            top: 50%;
+            width: 14px;
+            height: 36px;
+            transform: translateY(-50%) scale(0.3);
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffffff 0%, #fde047 35%, var(--tab-accent, #38bdf8) 70%, transparent 100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ตอนลิ้นชักเปิดอยู่ นัดอื่นจะถอยหรี่ลงเล็กน้อย นัดที่ยิงอยู่จะเด่นชัด */
+        .folder-dock.drawer-open .folder-tab:not(.active) {
+            width: 58px;
+            opacity: 0.68;
+        }
+        .folder-dock.drawer-open .folder-tab:not(.active):hover {
+            width: 72px;
+            opacity: 1;
+        }
+
+        .folder-tab:hover {
+            transform: translateX(-8px);
+            border-color: var(--tab-accent, #38bdf8);
+            box-shadow:
+                -10px 6px 22px rgba(0, 0, 0, 0.78),
+                0 0 18px color-mix(in srgb, var(--tab-accent, #38bdf8) 45%, transparent),
+                inset 0 1px 1px rgba(255, 255, 255, 0.3);
+        }
+        .folder-tab:hover::before {
+            opacity: 1;
+            filter: brightness(1.18);
+        }
+
+        /* นัดที่ถูกเลือก/ยิงออกมาแล้ว เกาะติดกับขอบซ้ายลิ้นชักอย่างคมชัด */
+        .folder-tab.active {
+            width: 74px;
+            color: #ffffff;
+            border-color: var(--tab-accent, #38bdf8);
+            box-shadow:
+                -12px 6px 26px rgba(0, 0, 0, 0.85),
+                -4px 0 22px color-mix(in srgb, var(--tab-accent, #38bdf8) 55%, transparent),
+                inset 0 1px 1px rgba(255, 255, 255, 0.32);
+            z-index: 2;
+        }
+        .folder-tab.active::before {
+            opacity: 1;
+            filter: brightness(1.22);
+        }
+
+        /* แอนิเมชันตอนกดยิงกระสุน! (พุ่งไปซ้ายพร้อมแฟลชปากลำกล้อง) */
+        @keyframes bulletFireKick {
+            0%   { transform: translateX(0) scaleX(1); }
+            22%  { transform: translateX(-26px) scaleX(1.14); }
+            55%  { transform: translateX(-6px) scaleX(0.96); }
+            100% { transform: translateX(0) scaleX(1); }
+        }
+        @keyframes muzzleFlashBurst {
+            0%   { opacity: 1; transform: translateY(-50%) scale(0.6); filter: blur(0px); }
+            40%  { opacity: 0.95; transform: translate(12px, -50%) scale(1.9, 1.35); filter: blur(2px); }
+            100% { opacity: 0; transform: translate(28px, -50%) scale(2.6, 0.5); filter: blur(4px); }
+        }
+        @keyframes bulletLaunchAway {
+            0%   { transform: translateX(0) scaleX(1); opacity: 1; }
+            100% { transform: translateX(-220px) scaleX(1.25); opacity: 0; }
+        }
+
+        .folder-tab.firing {
+            animation: bulletFireKick 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .folder-tab.firing::after {
+            animation: muzzleFlashBurst 0.34s ease-out forwards;
+        }
+        .folder-tab.launching {
+            animation: bulletLaunchAway 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+        }
+        .folder-tab.launching::after {
+            animation: muzzleFlashBurst 0.24s ease-out forwards;
+        }
+
+        .folder-tab-icon {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #f8fafc;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+            transition: transform 0.22s ease, color 0.22s ease;
+        }
+        .folder-tab:hover .folder-tab-icon,
+        .folder-tab.active .folder-tab-icon {
+            transform: scale(1.12);
+            color: #ffffff;
+        }
+
+        .folder-tab-badge {
+            position: absolute;
+            top: -8px;
+            right: -9px;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 0.64rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .folder-tab-badge.amber {
+            background: #f59e0b;
+            color: #0f172a;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
+        }
+        .folder-tab-badge.is-zero {
+            opacity: 0;
+            transform: scale(0.5);
+            pointer-events: none;
+        }
+
+        /* ป้ายชื่อเมนู ลอยออกด้านซ้ายเมื่อเอาเมาส์ชี้ */
+        .folder-tab-tip {
+            position: absolute;
+            right: calc(100% + 12px);
+            top: 50%;
+            transform: translate(6px, -50%);
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(8, 13, 24, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f8fafc;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            letter-spacing: 0.2px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .folder-tab:hover .folder-tab-tip {
+            opacity: 1;
+            transform: translate(0, -50%);
+        }
+
+        /* Light mode support สำหรับกระสุน */
+        html[data-theme="light"] .folder-tab {
+            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 45%, #cbd5e1 100%);
+            border-color: rgba(15, 23, 42, 0.2);
+            color: #0f172a;
+            box-shadow: -5px 4px 14px rgba(15, 23, 42, 0.16);
+        }
+        html[data-theme="light"] .folder-tab-icon {
+            color: #0f172a;
+            text-shadow: none;
+        }
+        html[data-theme="light"] .folder-tab-tip {
+            background: #ffffff;
+            border-color: rgba(15, 23, 42, 0.14);
+            color: #0f172a;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+        }
+
+        @media (max-width: 768px) {
+            .folder-dock { display: none; }
+        }
+
         .side-flyout {
             position: fixed;
-            top: 75px; right: -520px; width: 460px; height: calc(100vh - 75px);
+            top: 75px; right: 0; width: 460px; height: calc(100vh - 75px);
             background: rgba(6, 9, 17, 0.98);
-            border-left: 1px solid rgba(255, 255, 255, 0.14);
+            border-left: 1px solid rgba(56, 189, 248, 0.24);
             box-shadow: none;
             z-index: 1050;
-            transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             padding: 26px 28px;
             display: flex;
             flex-direction: column;
             backdrop-filter: blur(14px);
+            transform-origin: right center;
+            transform: translateX(100%);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition:
+                transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.26s ease,
+                visibility 0.42s step-end,
+                box-shadow 0.4s ease;
+            will-change: transform, opacity;
         }
-        .side-flyout.active { right: 0; box-shadow: -20px 0 45px rgba(0, 0, 0, 0.92); }
+        .side-flyout.active {
+            transform: translateX(0);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            box-shadow: -22px 0 50px rgba(0, 0, 0, 0.9), -1px 0 22px rgba(56, 189, 248, 0.16);
+            transition:
+                transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.26s ease,
+                visibility 0s step-start,
+                box-shadow 0.4s ease;
+        }
+        /* Staggered reveal ของเนื้อหาข้างในตอนยิงเปิดลิ้นชัก */
+        .side-flyout .drawer-header,
+        .side-flyout .drawer-section,
+        .side-flyout .drawer-order-row {
+            opacity: 0;
+            transform: translateX(18px);
+            transition: opacity 0.3s ease, transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .side-flyout.active .drawer-header {
+            opacity: 1;
+            transform: translateX(0);
+            transition-delay: 0.05s;
+        }
+        .side-flyout.active .drawer-section,
+        .side-flyout.active .drawer-order-row {
+            opacity: 1;
+            transform: translateX(0);
+            transition-delay: 0.1s;
+        }
+        .side-flyout.active .drawer-section:nth-of-type(2),
+        .side-flyout.active .drawer-order-row:nth-of-type(2) { transition-delay: 0.15s; }
+        .side-flyout.active .drawer-section:nth-of-type(3),
+        .side-flyout.active .drawer-order-row:nth-of-type(3) { transition-delay: 0.2s; }
+        .side-flyout.active .drawer-section:nth-of-type(n+4),
+        .side-flyout.active .drawer-order-row:nth-of-type(n+4) { transition-delay: 0.24s; }
+
+        /* Toast แจ้งเตือนตอนเพิ่มของลงตะกร้า (QoL) */
+        .cart-toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 1090;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: rgba(10, 16, 28, 0.96);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #f8fafc;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 18px rgba(56, 189, 248, 0.16);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transform: translateY(24px) scale(0.96);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .cart-toast.show {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .cart-toast-btn {
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s, color 0.2s;
+        }
+        .cart-toast-btn:hover {
+            background: #38bdf8;
+            color: #060911;
+        }
+        html[data-theme="light"] .cart-toast {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: rgba(2, 132, 199, 0.35);
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+        }
+        html[data-theme="light"] .cart-toast-btn {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+        }
+
+        /* เอฟเฟกต์แถวโปรโมชัน + การ์ดลอยเข้ากระเป๋า/ตะกร้า */
+        @keyframes rowAddedFlash {
+            0%   { background-color: rgba(56, 189, 248, 0.0); box-shadow: none; }
+            25%  { background-color: rgba(56, 189, 248, 0.22); box-shadow: inset 3px 0 0 #38bdf8, 0 0 18px rgba(56, 189, 248, 0.25); }
+            100% { background-color: rgba(56, 189, 248, 0.0); box-shadow: none; }
+        }
+        tr.row-added-flash {
+            animation: rowAddedFlash 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fly-cart-chip {
+            position: fixed;
+            z-index: 100100;
+            pointer-events: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(14, 24, 42, 0.96), rgba(8, 15, 28, 0.98));
+            border: 1px solid rgba(56, 189, 248, 0.75);
+            color: #f8fafc;
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(56, 189, 248, 0.45);
+            will-change: transform, opacity;
+        }
+        .fly-cart-chip .chip-price {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+        @keyframes badgePopImpact {
+            0%   { transform: scale(1); }
+            40%  { transform: scale(1.48); box-shadow: 0 0 14px rgba(239, 68, 68, 0.95); }
+            100% { transform: scale(1); }
+        }
+        .cart-count-pill.impact-pop {
+            animation: badgePopImpact 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* ราคา Premium แบบจางๆ ล่อใจให้นักศึกษาสมัคร Premium (คลิกเพื่อเปิดหน้าสมัครได้เลย) */
+        .prem-teaser {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 2px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: rgba(251, 191, 36, 0.62);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .prem-teaser:hover {
+            color: #fbbf24;
+            transform: translateX(2px);
+            text-decoration: underline;
+        }
+        html[data-theme="light"] .prem-teaser {
+            color: rgba(180, 83, 9, 0.68);
+        }
+        html[data-theme="light"] .prem-teaser:hover {
+            color: #b45309;
+        }
 
         .drawer-header {
             display: flex;
@@ -921,6 +1347,8 @@
             align-items: center;
             justify-content: center;
         }
+        #kkuCropModal { z-index: 100050 !important; }
+        body.modal-open .modal-backdrop { z-index: 100040 !important; }
 
         .pay-modal-card {
             width: 460px;
@@ -1412,7 +1840,7 @@
                 top: 0;
                 bottom: 0;
                 width: 100vw;
-                right: -100vw;
+                right: 0;
                 height: 100vh;
                 height: 100dvh;
                 max-height: 100dvh;
@@ -1440,21 +1868,21 @@
     <!-- 1. NAVBAR -->
     <header class="top-navbar">
         <div class="d-flex align-items-center gap-2" style="margin-right: clamp(12px, 1.2vw, 22px);">
-            <img src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club" class="brand-logo">
+            <img decoding="async" src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club" class="brand-logo">
             <div class="brand-text">KKU SHOOTING CLUB</div>
         </div>
 
         <nav class="nav-center-menu">
-            <button class="nav-btn active" id="navBtnShop" onclick="setActiveNav('navBtnShop'); document.querySelectorAll('.side-flyout').forEach(d => d.classList.remove('active')); scrollToGun(0)">
-                <i class="bi bi-crosshair"></i> หน้าซื้อกระสุน
+            <button class="nav-btn active" id="navBtnShop" onclick="closeAllDrawers(); scrollToGun(0)">
+                หน้าซื้อกระสุน
             </button>
             <div class="nav-divider"></div>
             <button class="nav-btn" id="navBtnCart" onclick="toggleDrawer('cartDrawer')">
-                <i class="bi bi-cart3"></i> ตะกร้าของฉัน <span class="cart-count-pill" id="cartBadge">0</span>
+                ตะกร้าของฉัน <span class="cart-count-pill" id="cartBadge">0</span>
             </button>
             <div class="nav-divider"></div>
             <button class="nav-btn" id="navBtnOrders" onclick="toggleDrawer('ordersDrawer')">
-                <i class="bi bi-receipt"></i> คำสั่งซื้อ & สลิป
+                คำสั่งซื้อ & สลิป
                 {% if pending_orders_count and pending_orders_count > 0 %}
                 <span class="badge rounded-pill bg-warning text-dark ms-1" style="font-size: 0.75rem;">
                     รออนุมัติ {{ pending_orders_count }}
@@ -1463,34 +1891,34 @@
             </button>
             <div class="nav-divider"></div>
             <button class="nav-btn" id="navBtnProfile" onclick="toggleDrawer('profileDrawer')" title="เปิดโปรไฟล์และกระเป๋ากระสุน">
-                <i class="bi bi-person-circle"></i> โปรไฟล์ & กระเป๋า
+                โปรไฟล์ & กระเป๋า
             </button>
             <div class="nav-divider"></div>
             <a href="{{ url_for('member_card') }}" class="nav-btn" id="navBtnCard" onclick="setActiveNav('navBtnCard')" style="text-decoration: none; color: #fbbf24; border-color: rgba(245, 158, 11, 0.4);" title="เปิดดูบัตรสมาชิกดิจิทัลและ QR Code ประจำตัว">
-                <i class="bi bi-qr-code-scan"></i> บัตรสมาชิกดิจิทัล
+                บัตรสมาชิกดิจิทัล
             </a>
         </nav>
 
         <div class="d-flex align-items-center gap-2">
             {% if session.get('role') == 'operator' %}
             <a href="{{ url_for('operator_dashboard') }}" class="btn btn-sm btn-outline-info py-1 px-2" style="font-size: 0.78rem; white-space: nowrap;">
-                <i class="bi bi-sliders"></i> จัดการคลัง
+                จัดการคลัง
             </a>
             {% elif session.get('role') == 'god' %}
             <a href="{{ url_for('god_admin') }}" class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.78rem; white-space: nowrap;">
-                <i class="bi bi-shield-lock"></i> GOD
+                GOD
             </a>
             {% endif %}
             {% if user_info and user_info.is_premium != 1 and user_info.premium_status != 'pending' %}
             <button type="button" class="btn btn-sm btn-warning fw-semibold py-1 px-2 text-dark" style="font-size: 0.78rem; border-radius: 999px; white-space: nowrap;" onclick="openPremiumModal()">
-                <i class="bi bi-star-fill me-1"></i>สมัคร Premium
+                สมัคร Premium
             </button>
             {% endif %}
             <span class="user-tier-pill">
                 {% if user_info and user_info.user_type == 'external' %}
                     {% if user_info.is_premium == 1 %}บุคคลภายนอก • PREMIUM (ถึง {{ user_info.premium_expires_at }}){% else %}บุคคลภายนอก • รอ/ต่ออายุ PREMIUM{% endif %}
                 {% elif is_internal_premium %}
-                    มข. • PREMIUM (ลด 10%)
+                    มข. • PREMIUM (ราคาบัตรสมาชิก)
                 {% elif session.get('role') == 'operator' %}
                     กรรมการ • สมาชิกสนาม
                 {% else %}
@@ -1500,7 +1928,7 @@
             
             <!-- รูปโปรไฟล์ผู้ใช้งาน (กดเพื่อเปิดโปรไฟล์) -->
             <div class="user-profile-nav" style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid #00e5ff; box-shadow: 0 0 10px rgba(0, 229, 255, 0.4); cursor: pointer;" onclick="toggleDrawer('profileDrawer')" title="คลิกเพื่อเปิดโปรไฟล์และกระเป๋ากระสุน">
-                <img src="{{ url_for('static', filename='profiles/' + (user_info.profile_pic if user_info and user_info.profile_pic else session.get('profile_pic', 'default_avatar.png'))) }}" 
+                <img loading="lazy" decoding="async" src="{{ url_for('static', filename='profiles/' + (user_info.profile_pic if user_info and user_info.profile_pic else session.get('profile_pic', 'default_avatar.png'))) }}" 
                      alt="Profile" style="width: 100%; height: 100%; object-fit: cover;"
                      onerror="this.onerror=null; this.src='/static/profiles/default_avatar.png';">
             </div>
@@ -1550,30 +1978,30 @@
             
             <!-- เซ็ตที่ 1 (ครึ่งวงกลมซีกขวา: 4 กระบอก) -->
             <div class="chamber active" data-gun="0" data-angle="0" style="--angle: 0;" onclick="scrollToGun(0)" title="ปืนยาวอัดลม .177">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='lr_icon.png') }}"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='lr_icon.png') }}"></div>
             </div>
             <div class="chamber" data-gun="1" data-angle="45" style="--angle: 45;" onclick="scrollToGun(1)" title="ปืนสั้นอัดลม .177">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='pistol_icon.png') }}"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='pistol_icon.png') }}"></div>
             </div>
             <div class="chamber" data-gun="2" data-angle="90" style="--angle: 90;" onclick="scrollToGun(2)" title="ปืนยาว .22 LR (CZ 457 / Sport)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='rifle_icon.png') }}"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='rifle_icon.png') }}"></div>
             </div>
             <div class="chamber" data-gun="3" data-angle="135" style="--angle: 135;" onclick="scrollToGun(3)" title="Ruger 10/22 Takedown (.22 LR)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='Ruger_icon.png', v=2) }}"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='Ruger_icon.png', v=2) }}"></div>
             </div>
 
             <!-- เซ็ตที่ 2 (ครึ่งวงกลมซีกซ้าย: 4 กระบอก) -->
             <div class="chamber" data-gun="0" data-angle="180" style="--angle: 180;" onclick="scrollToGun(0)" title="ปืนยาวอัดลม .177">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='lr_icon.png') }}"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='lr_icon.png') }}"></div>
             </div>
             <div class="chamber" data-gun="1" data-angle="225" style="--angle: 225;" onclick="scrollToGun(1)" title="ปืนสั้นอัดลม .177">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='pistol_icon.png') }}"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='pistol_icon.png') }}"></div>
             </div>
             <div class="chamber" data-gun="2" data-angle="270" style="--angle: 270;" onclick="scrollToGun(2)" title="ปืนยาว .22 LR (CZ 457 / Sport)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='rifle_icon.png') }}"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='rifle_icon.png') }}"></div>
             </div>
             <div class="chamber" data-gun="3" data-angle="315" style="--angle: 315;" onclick="scrollToGun(3)" title="Ruger 10/22 Takedown (.22 LR)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='Ruger_icon.png', v=2) }}"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='Ruger_icon.png', v=2) }}"></div>
             </div>
         </div>
 
@@ -1597,30 +2025,30 @@
             
             <!-- เซ็ตที่ 1 -->
             <div class="chamber active" data-gun="0" data-angle="0" style="--angle: 0;" onclick="scrollToGun(0)" title="WE 1911 (Action Air)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='1911_icon.png') }}" class="pistol-icon-fit"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='1911_icon.png') }}" class="pistol-icon-fit"></div>
             </div>
             <div class="chamber" data-gun="1" data-angle="45" style="--angle: 45;" onclick="scrollToGun(1)" title="WE Beretta 92 (Action Air)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='M9_icon.png') }}" class="pistol-icon-fit"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='M9_icon.png') }}" class="pistol-icon-fit"></div>
             </div>
             <div class="chamber" data-gun="2" data-angle="90" style="--angle: 90;" onclick="scrollToGun(2)" title="Tokyo Marui Hi-Capa (Action Air)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='Hicapa_icon.png') }}" class="pistol-icon-fit"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='Hicapa_icon.png') }}" class="pistol-icon-fit"></div>
             </div>
             <div class="chamber" data-gun="3" data-angle="135" style="--angle: 135;" onclick="scrollToGun(3)" title="Tokyo Marui USP9 (Action Air)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='USP9_icon.png') }}" class="pistol-icon-fit"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='USP9_icon.png') }}" class="pistol-icon-fit"></div>
             </div>
 
             <!-- เซ็ตที่ 2 -->
             <div class="chamber" data-gun="0" data-angle="180" style="--angle: 180;" onclick="scrollToGun(0)" title="WE 1911 (Action Air)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='1911_icon.png') }}" class="pistol-icon-fit"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='1911_icon.png') }}" class="pistol-icon-fit"></div>
             </div>
             <div class="chamber" data-gun="1" data-angle="225" style="--angle: 225;" onclick="scrollToGun(1)" title="WE Beretta 92 (Action Air)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='M9_icon.png') }}" class="pistol-icon-fit"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='M9_icon.png') }}" class="pistol-icon-fit"></div>
             </div>
             <div class="chamber" data-gun="2" data-angle="270" style="--angle: 270;" onclick="scrollToGun(2)" title="Tokyo Marui Hi-Capa (Action Air)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='Hicapa_icon.png') }}" class="pistol-icon-fit"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='Hicapa_icon.png') }}" class="pistol-icon-fit"></div>
             </div>
             <div class="chamber" data-gun="3" data-angle="315" style="--angle: 315;" onclick="scrollToGun(3)" title="Tokyo Marui USP9 (Action Air)">
-                <div class="chamber-inner"><img src="{{ url_for('static', filename='USP9_icon.png') }}" class="pistol-icon-fit"></div>
+                <div class="chamber-inner"><img loading="lazy" decoding="async" src="{{ url_for('static', filename='USP9_icon.png') }}" class="pistol-icon-fit"></div>
             </div>
         </div>
         <div class="aim-indicator"></div>
@@ -1629,19 +2057,19 @@
     <!-- แถบเลือกปืนสำหรับหน้าจอมือถือ (Standard) -->
     <div class="mobile-gun-bar mobile-active-mode" id="mobileGunBarStd">
         <button type="button" class="mobile-gun-tab active" data-gun="0" onclick="scrollToGun(0)">
-            <img src="{{ url_for('static', filename='lr_icon.png') }}" alt=".177 Rifle">
+            <img loading="lazy" decoding="async" src="{{ url_for('static', filename='lr_icon.png') }}" alt=".177 Rifle">
             <span>ยาว .177</span>
         </button>
         <button type="button" class="mobile-gun-tab" data-gun="1" onclick="scrollToGun(1)">
-            <img src="{{ url_for('static', filename='pistol_icon.png') }}" alt=".177 Pistol">
+            <img loading="lazy" decoding="async" src="{{ url_for('static', filename='pistol_icon.png') }}" alt=".177 Pistol">
             <span>สั้น .177</span>
         </button>
         <button type="button" class="mobile-gun-tab" data-gun="2" onclick="scrollToGun(2)">
-            <img src="{{ url_for('static', filename='rifle_icon.png') }}" alt=".22 LR">
+            <img loading="lazy" decoding="async" src="{{ url_for('static', filename='rifle_icon.png') }}" alt=".22 LR">
             <span>.22 LR</span>
         </button>
         <button type="button" class="mobile-gun-tab" data-gun="3" onclick="scrollToGun(3)">
-            <img src="{{ url_for('static', filename='Ruger_icon.png', v=2) }}" alt="Ruger 10/22">
+            <img loading="lazy" decoding="async" src="{{ url_for('static', filename='Ruger_icon.png', v=2) }}" alt="Ruger 10/22">
             <span>Ruger 10/22</span>
         </button>
     </div>
@@ -1649,19 +2077,19 @@
     <!-- แถบเลือกปืนสำหรับหน้าจอมือถือ (IPSC Action Air) -->
     <div class="mobile-gun-bar" id="mobileGunBarIpsc">
         <button type="button" class="mobile-gun-tab active" data-gun="0" onclick="scrollToGun(0)">
-            <img src="{{ url_for('static', filename='1911_icon.png') }}" alt="WE 1911">
+            <img loading="lazy" decoding="async" src="{{ url_for('static', filename='1911_icon.png') }}" alt="WE 1911">
             <span>WE 1911</span>
         </button>
         <button type="button" class="mobile-gun-tab" data-gun="1" onclick="scrollToGun(1)">
-            <img src="{{ url_for('static', filename='M9_icon.png') }}" alt="Beretta 92">
+            <img loading="lazy" decoding="async" src="{{ url_for('static', filename='M9_icon.png') }}" alt="Beretta 92">
             <span>M92</span>
         </button>
         <button type="button" class="mobile-gun-tab" data-gun="2" onclick="scrollToGun(2)">
-            <img src="{{ url_for('static', filename='Hicapa_icon.png') }}" alt="Hi-Capa">
+            <img loading="lazy" decoding="async" src="{{ url_for('static', filename='Hicapa_icon.png') }}" alt="Hi-Capa">
             <span>Hi-Capa</span>
         </button>
         <button type="button" class="mobile-gun-tab" data-gun="3" onclick="scrollToGun(3)">
-            <img src="{{ url_for('static', filename='USP9_icon.png') }}" alt="USP9">
+            <img loading="lazy" decoding="async" src="{{ url_for('static', filename='USP9_icon.png') }}" alt="USP9">
             <span>USP9</span>
         </button>
     </div>
@@ -1687,9 +2115,12 @@
                         <tr>
                             <td>
                                 <div class="pkg-title">10 นัด + เป้าปืนยาว (อ่อน) 1 แผ่น</div>
-                                <div class="pkg-tagline">ราคาสมาชิกชมรม</div>
+                                <div class="pkg-tagline">{{ price_tier_label }}</div>
                             </td>
-                            <td><span class="pkg-price">45</span> <span class="small text-secondary">฿</span></td>
+                            <td>
+                                <div><span class="pkg-price">{{ prices.r10 }}</span> <span class="small text-secondary">฿</span></div>
+                                {% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.r10 }} ฿</div>{% endif %}
+                            </td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_r10', -1)">-</button>
@@ -1701,9 +2132,12 @@
                         <tr>
                             <td>
                                 <div class="pkg-title">20 นัด + เป้าปืนยาว (อ่อน) 2 แผ่น</div>
-                                <div class="pkg-tagline">ราคาสมาชิกชมรม</div>
+                                <div class="pkg-tagline">{{ price_tier_label }}</div>
                             </td>
-                            <td><span class="pkg-price">65</span> <span class="small text-secondary">฿</span></td>
+                            <td>
+                                <div><span class="pkg-price">{{ prices.r20 }}</span> <span class="small text-secondary">฿</span></div>
+                                {% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.r20 }} ฿</div>{% endif %}
+                            </td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_r20', -1)">-</button>
@@ -1715,9 +2149,12 @@
                         <tr>
                             <td>
                                 <div class="pkg-title">50 นัด + เป้าปืนยาว (อ่อน) 5 แผ่น</div>
-                                <div class="pkg-tagline">ราคาสมาชิกชมรม</div>
+                                <div class="pkg-tagline">{{ price_tier_label }}</div>
                             </td>
-                            <td><span class="pkg-price">125</span> <span class="small text-secondary">฿</span></td>
+                            <td>
+                                <div><span class="pkg-price">{{ prices.r50 }}</span> <span class="small text-secondary">฿</span></div>
+                                {% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.r50 }} ฿</div>{% endif %}
+                            </td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_r50', -1)">-</button>
@@ -1763,7 +2200,7 @@
             </div>
             <div class="panel-right-desk">
                 <div class="desk-composition">
-                    <img src="{{ url_for('static', filename='air_rifle.png') }}" class="gun-main-img">
+                    <img decoding="async" src="{{ url_for('static', filename='air_rifle.png') }}" class="gun-main-img">
                 </div>
             </div>
         </section>
@@ -1786,9 +2223,12 @@
                         <tr>
                             <td>
                                 <div class="pkg-title">10 นัด + เป้าปืนสั้น (อ่อน) 1 แผ่น</div>
-                                <div class="pkg-tagline">ราคาสมาชิกชมรม (รวมเติมลม)</div>
+                                <div class="pkg-tagline">{{ price_tier_label }} (รวมเติมลม)</div>
                             </td>
-                            <td><span class="pkg-price">60</span> <span class="small text-secondary">฿</span></td>
+                            <td>
+                                <div><span class="pkg-price">{{ prices.p10 }}</span> <span class="small text-secondary">฿</span></div>
+                                {% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.p10 }} ฿</div>{% endif %}
+                            </td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_p10', -1)">-</button>
@@ -1800,9 +2240,12 @@
                         <tr>
                             <td>
                                 <div class="pkg-title">20 นัด + เป้าปืนสั้น (อ่อน) 2 แผ่น</div>
-                                <div class="pkg-tagline">ราคาสมาชิกชมรม (รวมเติมลม)</div>
+                                <div class="pkg-tagline">{{ price_tier_label }} (รวมเติมลม)</div>
                             </td>
-                            <td><span class="pkg-price">80</span> <span class="small text-secondary">฿</span></td>
+                            <td>
+                                <div><span class="pkg-price">{{ prices.p20 }}</span> <span class="small text-secondary">฿</span></div>
+                                {% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.p20 }} ฿</div>{% endif %}
+                            </td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_p20', -1)">-</button>
@@ -1814,9 +2257,12 @@
                         <tr>
                             <td>
                                 <div class="pkg-title">50 นัด + เป้าปืนสั้น (อ่อน) 5 แผ่น</div>
-                                <div class="pkg-tagline">ราคาสมาชิกชมรม (รวมเติมลม)</div>
+                                <div class="pkg-tagline">{{ price_tier_label }} (รวมเติมลม)</div>
                             </td>
-                            <td><span class="pkg-price">130</span> <span class="small text-secondary">฿</span></td>
+                            <td>
+                                <div><span class="pkg-price">{{ prices.p50 }}</span> <span class="small text-secondary">฿</span></div>
+                                {% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.p50 }} ฿</div>{% endif %}
+                            </td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_p50', -1)">-</button>
@@ -1848,7 +2294,7 @@
             </div>
             <div class="panel-right-desk">
                 <div class="desk-composition">
-                    <img src="{{ url_for('static', filename='air_pistol.png') }}" class="gun-main-img pistol-scale">
+                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='air_pistol.png') }}" class="gun-main-img pistol-scale">
                 </div>
             </div>
         </section>
@@ -1889,9 +2335,10 @@
                         <tr><th style="width: 50%;">แพ็กเกจ (.22 CCI)</th><th style="width: 25%;">ราคา</th><th style="width: 25%; text-align: right;">จำนวนแพ็ก</th></tr>
                     </thead>
                     <tbody>
+                        {% if prices.b5 is not none %}
                         <tr>
-                            <td><div class="pkg-title">5 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">ราคาสมาชิก (CCI)</div></td>
-                            <td><span class="pkg-price">95</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">5 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (CCI)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.b5 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.b5 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_cci5', -1)">-</button>
@@ -1900,9 +2347,10 @@
                                 </div>
                             </td>
                         </tr>
+                        {% endif %}
                         <tr>
-                            <td><div class="pkg-title">10 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">ราคาสมาชิก (CCI)</div></td>
-                            <td><span class="pkg-price">150</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">10 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (CCI)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.b10 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.b10 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_cci10', -1)">-</button>
@@ -1912,8 +2360,8 @@
                             </td>
                         </tr>
                         <tr>
-                            <td><div class="pkg-title">20 นัด + เป้า .22 2 แผ่น</div><div class="pkg-tagline">ราคาสมาชิก (CCI)</div></td>
-                            <td><span class="pkg-price">250</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">20 นัด + เป้า .22 2 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (CCI)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.b20 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.b20 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_cci20', -1)">-</button>
@@ -1923,8 +2371,8 @@
                             </td>
                         </tr>
                         <tr>
-                            <td><div class="pkg-title">50 นัด + เป้า .22 5 แผ่น</div><div class="pkg-tagline">ราคาสมาชิก (CCI ยกกล่อง)</div></td>
-                            <td><span class="pkg-price">570</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">50 นัด + เป้า .22 5 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (CCI ยกกล่อง)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.b50 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.b50 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_cci50', -1)">-</button>
@@ -1964,9 +2412,10 @@
                         <tr><th style="width: 50%;">แพ็กเกจ (.22 RWS)</th><th style="width: 25%;">ราคา</th><th style="width: 25%; text-align: right;">จำนวนแพ็ก</th></tr>
                     </thead>
                     <tbody>
+                        {% if prices.b5 is not none %}
                         <tr>
-                            <td><div class="pkg-title">5 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">ราคาสมาชิก (RWS)</div></td>
-                            <td><span class="pkg-price">95</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">5 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (RWS)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.b5 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.b5 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_rws5', -1)">-</button>
@@ -1975,9 +2424,10 @@
                                 </div>
                             </td>
                         </tr>
+                        {% endif %}
                         <tr>
-                            <td><div class="pkg-title">10 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">ราคาสมาชิก (RWS)</div></td>
-                            <td><span class="pkg-price">150</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">10 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (RWS)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.b10 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.b10 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_rws10', -1)">-</button>
@@ -1987,8 +2437,8 @@
                             </td>
                         </tr>
                         <tr>
-                            <td><div class="pkg-title">20 นัด + เป้า .22 2 แผ่น</div><div class="pkg-tagline">ราคาสมาชิก (RWS)</div></td>
-                            <td><span class="pkg-price">250</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">20 นัด + เป้า .22 2 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (RWS)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.b20 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.b20 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_rws20', -1)">-</button>
@@ -1998,8 +2448,8 @@
                             </td>
                         </tr>
                         <tr>
-                            <td><div class="pkg-title">50 นัด + เป้า .22 5 แผ่น</div><div class="pkg-tagline">ราคาสมาชิก (RWS ยกกล่อง)</div></td>
-                            <td><span class="pkg-price">570</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">50 นัด + เป้า .22 5 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (RWS ยกกล่อง)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.b50 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.b50 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_rws50', -1)">-</button>
@@ -2040,13 +2490,13 @@
 
             <div class="panel-right-desk">
                 <div class="desk-composition">
-                    <img id="imgRifleCZ" src="{{ url_for('static', filename='CZ_TRAINING.png') }}" class="gun-main-img rifle-switch-img cz-rifle-scale active">
-                    <img id="imgRifleSTD" src="{{ url_for('static', filename='rifle_22.png') }}" class="gun-main-img rifle-switch-img std-rifle-scale">
+                    <img loading="lazy" decoding="async" id="imgRifleCZ" src="{{ url_for('static', filename='CZ_TRAINING.png') }}" class="gun-main-img rifle-switch-img cz-rifle-scale active">
+                    <img loading="lazy" decoding="async" id="imgRifleSTD" src="{{ url_for('static', filename='rifle_22.png') }}" class="gun-main-img rifle-switch-img std-rifle-scale">
                     <div class="ammo-box-display show" id="ammoBoxCCI">
-                        <img src="{{ url_for('static', filename='ammo_box_cci.png') }}" onerror="this.src='https://placehold.co/240x180/000030/ffffff?text=CCI+BOX.PNG';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='ammo_box_cci.png') }}" onerror="this.src='https://placehold.co/240x180/000030/ffffff?text=CCI+BOX.PNG';">
                     </div>
                     <div class="ammo-box-display" id="ammoBoxRWS">
-                        <img src="{{ url_for('static', filename='ammo_box_rws.png') }}" onerror="this.src='https://placehold.co/240x180/000030/ffffff?text=RWS+BOX.PNG';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='ammo_box_rws.png') }}" onerror="this.src='https://placehold.co/240x180/000030/ffffff?text=RWS+BOX.PNG';">
                     </div>
                 </div>
             </div>
@@ -2069,15 +2519,16 @@
                     </button>
                 </div>
 
-                <!-- ตาราง Ruger CCI (+10 บาทจาก .22 เดิม) -->
+                <!-- ตาราง Ruger CCI (+10 บาทจาก .22 เดิม • นักศึกษาซื้อได้ 5-10 นัด, ภายนอก 10 นัด, กรรมการทุกแพ็ก) -->
                 <table class="package-mini-table" id="tableRugerCCI">
                     <thead>
                         <tr><th style="width: 50%;">แพ็กเกจ (Ruger • CCI)</th><th style="width: 25%;">ราคา</th><th style="width: 25%; text-align: right;">จำนวนแพ็ก</th></tr>
                     </thead>
                     <tbody>
+                        {% if prices.ruger5 is not none %}
                         <tr>
-                            <td><div class="pkg-title">5 นัด</div><div class="pkg-tagline">ราคาสมาชิก (Ruger 10/22 • CCI)</div></td>
-                            <td><span class="pkg-price">105</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">5 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (Ruger • CCI)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.ruger5 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.ruger5 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_cci5', -1)">-</button>
@@ -2086,9 +2537,10 @@
                                 </div>
                             </td>
                         </tr>
+                        {% endif %}
                         <tr>
-                            <td><div class="pkg-title">10 นัด</div><div class="pkg-tagline">ราคาสมาชิก (Ruger 10/22 • CCI)</div></td>
-                            <td><span class="pkg-price">160</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">10 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (Ruger • CCI)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.ruger10 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.ruger10 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_cci10', -1)">-</button>
@@ -2097,26 +2549,34 @@
                                 </div>
                             </td>
                         </tr>
-                        <tr>
-                            <td><div class="pkg-title">20 นัด</div><div class="pkg-tagline">ราคาสมาชิก (Ruger 10/22 • CCI)</div></td>
-                            <td><span class="pkg-price">260</span> <span class="small text-secondary">฿</span></td>
+                        <tr {% if not is_board %}style="opacity: 0.48;"{% endif %}>
+                            <td><div class="pkg-title">20 นัด + เป้า .22 2 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (เฉพาะกรรมการ)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.ruger20 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.ruger20 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
+                                {% if is_board %}
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_cci20', -1)">-</button>
                                     <input type="text" id="qty_ruger_cci20" class="stepper-val" value="0" readonly>
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_cci20', 1)">+</button>
                                 </div>
+                                {% else %}
+                                <span class="badge bg-secondary bg-opacity-50 text-light" style="font-size: 0.72rem;">🔒 เฉพาะกรรมการ</span>
+                                {% endif %}
                             </td>
                         </tr>
-                        <tr>
-                            <td><div class="pkg-title">50 นัด</div><div class="pkg-tagline">ราคาสมาชิก (Ruger 10/22 • CCI ยกกล่อง)</div></td>
-                            <td><span class="pkg-price">580</span> <span class="small text-secondary">฿</span></td>
+                        <tr {% if not is_board %}style="opacity: 0.48;"{% endif %}>
+                            <td><div class="pkg-title">50 นัด + เป้า .22 5 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (เฉพาะกรรมการ)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.ruger50 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.ruger50 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
+                                {% if is_board %}
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_cci50', -1)">-</button>
                                     <input type="text" id="qty_ruger_cci50" class="stepper-val" value="0" readonly>
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_cci50', 1)">+</button>
                                 </div>
+                                {% else %}
+                                <span class="badge bg-secondary bg-opacity-50 text-light" style="font-size: 0.72rem;">🔒 เฉพาะกรรมการ</span>
+                                {% endif %}
                             </td>
                         </tr>
                     </tbody>
@@ -2128,9 +2588,10 @@
                         <tr><th style="width: 50%;">แพ็กเกจ (Ruger • RWS)</th><th style="width: 25%;">ราคา</th><th style="width: 25%; text-align: right;">จำนวนแพ็ก</th></tr>
                     </thead>
                     <tbody>
+                        {% if prices.ruger5 is not none %}
                         <tr>
-                            <td><div class="pkg-title">5 นัด</div><div class="pkg-tagline">ราคาสมาชิก (Ruger 10/22 • RWS)</div></td>
-                            <td><span class="pkg-price">105</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">5 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (Ruger • RWS)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.ruger5 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.ruger5 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_rws5', -1)">-</button>
@@ -2139,9 +2600,10 @@
                                 </div>
                             </td>
                         </tr>
+                        {% endif %}
                         <tr>
-                            <td><div class="pkg-title">10 นัด</div><div class="pkg-tagline">ราคาสมาชิก (Ruger 10/22 • RWS)</div></td>
-                            <td><span class="pkg-price">160</span> <span class="small text-secondary">฿</span></td>
+                            <td><div class="pkg-title">10 นัด + เป้า .22 1 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (Ruger • RWS)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.ruger10 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.ruger10 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_rws10', -1)">-</button>
@@ -2150,26 +2612,34 @@
                                 </div>
                             </td>
                         </tr>
-                        <tr>
-                            <td><div class="pkg-title">20 นัด</div><div class="pkg-tagline">ราคาสมาชิก (Ruger 10/22 • RWS)</div></td>
-                            <td><span class="pkg-price">260</span> <span class="small text-secondary">฿</span></td>
+                        <tr {% if not is_board %}style="opacity: 0.48;"{% endif %}>
+                            <td><div class="pkg-title">20 นัด + เป้า .22 2 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (เฉพาะกรรมการ)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.ruger20 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.ruger20 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
+                                {% if is_board %}
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_rws20', -1)">-</button>
                                     <input type="text" id="qty_ruger_rws20" class="stepper-val" value="0" readonly>
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_rws20', 1)">+</button>
                                 </div>
+                                {% else %}
+                                <span class="badge bg-secondary bg-opacity-50 text-light" style="font-size: 0.72rem;">🔒 เฉพาะกรรมการ</span>
+                                {% endif %}
                             </td>
                         </tr>
-                        <tr>
-                            <td><div class="pkg-title">50 นัด</div><div class="pkg-tagline">ราคาสมาชิก (Ruger 10/22 • RWS ยกกล่อง)</div></td>
-                            <td><span class="pkg-price">580</span> <span class="small text-secondary">฿</span></td>
+                        <tr {% if not is_board %}style="opacity: 0.48;"{% endif %}>
+                            <td><div class="pkg-title">50 นัด + เป้า .22 5 แผ่น</div><div class="pkg-tagline">{{ price_tier_label }} (เฉพาะกรรมการ)</div></td>
+                            <td><div><span class="pkg-price">{{ prices.ruger50 }}</span> <span class="small text-secondary">฿</span></div>{% if price_tier == 'internal_normal' %}<div class="prem-teaser" onclick="openPremiumModal()" title="คลิกเพื่อสมัคร Premium">Premium {{ prem_prices.ruger50 }} ฿</div>{% endif %}</td>
                             <td style="text-align: right;">
+                                {% if is_board %}
                                 <div class="stepper-unit">
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_rws50', -1)">-</button>
                                     <input type="text" id="qty_ruger_rws50" class="stepper-val" value="0" readonly>
                                     <button class="stepper-btn" onclick="tweakStep('qty_ruger_rws50', 1)">+</button>
                                 </div>
+                                {% else %}
+                                <span class="badge bg-secondary bg-opacity-50 text-light" style="font-size: 0.72rem;">🔒 เฉพาะกรรมการ</span>
+                                {% endif %}
                             </td>
                         </tr>
                     </tbody>
@@ -2182,12 +2652,12 @@
 
             <div class="panel-right-desk">
                 <div class="desk-composition">
-                    <img src="{{ url_for('static', filename='Ruger.png') }}" class="gun-main-img">
+                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='Ruger.png') }}" class="gun-main-img">
                     <div class="ammo-box-display show" id="ammoBoxRugerCCI">
-                        <img src="{{ url_for('static', filename='ammo_box_cci.png') }}" onerror="this.src='https://placehold.co/240x180/000030/ffffff?text=CCI+BOX.PNG';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='ammo_box_cci.png') }}" onerror="this.src='https://placehold.co/240x180/000030/ffffff?text=CCI+BOX.PNG';">
                     </div>
                     <div class="ammo-box-display" id="ammoBoxRugerRWS">
-                        <img src="{{ url_for('static', filename='ammo_box_rws.png') }}" onerror="this.src='https://placehold.co/240x180/000030/ffffff?text=RWS+BOX.PNG';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='ammo_box_rws.png') }}" onerror="this.src='https://placehold.co/240x180/000030/ffffff?text=RWS+BOX.PNG';">
                     </div>
                 </div>
             </div>
@@ -2248,7 +2718,7 @@
             </div>
             <div class="panel-right-desk">
                 <div class="desk-composition">
-                    <img src="{{ url_for('static', filename='1911.png') }}" class="gun-main-img gbb-pistol-scale">
+                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='1911.png') }}" class="gun-main-img gbb-pistol-scale">
                 </div>
             </div>
         </section>
@@ -2308,7 +2778,7 @@
             </div>
             <div class="panel-right-desk">
                 <div class="desk-composition">
-                    <img src="{{ url_for('static', filename='M9.png') }}" class="gun-main-img gbb-pistol-scale">
+                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='M9.png') }}" class="gun-main-img gbb-pistol-scale">
                 </div>
             </div>
         </section>
@@ -2368,7 +2838,7 @@
             </div>
             <div class="panel-right-desk">
                 <div class="desk-composition">
-                    <img src="{{ url_for('static', filename='Hicapa.png') }}" class="gun-main-img gbb-pistol-scale">
+                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='Hicapa.png') }}" class="gun-main-img gbb-pistol-scale">
                 </div>
             </div>
         </section>
@@ -2428,12 +2898,54 @@
             </div>
             <div class="panel-right-desk">
                 <div class="desk-composition">
-                    <img src="{{ url_for('static', filename='USP9.png') }}" class="gun-main-img usp-pistol-scale">
+                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='USP9.png') }}" class="gun-main-img usp-pistol-scale">
                 </div>
             </div>
         </section>
 
     </main>
+
+    <!-- 3.5 แฟ้มห้อยด้านขวาบน (ใต้ปุ่ม Logout) เชื่อมกับเมนู 4 อันบน -->
+    <div class="folder-dock" id="folderDock" aria-label="Quick Dossier Folders">
+        <button type="button" class="folder-tab" id="folderTabCart" style="--tab-accent: #ef4444;" onclick="toggleDrawer('cartDrawer')">
+            <span class="folder-tab-icon">
+                <i class="bi bi-bag-fill"></i>
+                <span class="folder-tab-badge is-zero" id="folderCartBadge">0</span>
+            </span>
+            <span class="folder-tab-tip">ตะกร้าของฉัน</span>
+        </button>
+
+        <button type="button" class="folder-tab" id="folderTabOrders" style="--tab-accent: #f59e0b;" onclick="toggleDrawer('ordersDrawer')">
+            <span class="folder-tab-icon">
+                <i class="bi bi-receipt-cutoff"></i>
+                {% if pending_orders_count and pending_orders_count > 0 %}
+                <span class="folder-tab-badge amber">{{ pending_orders_count }}</span>
+                {% endif %}
+            </span>
+            <span class="folder-tab-tip">คำสั่งซื้อ &amp; สลิป</span>
+        </button>
+
+        <button type="button" class="folder-tab" id="folderTabProfile" style="--tab-accent: #38bdf8;" onclick="toggleDrawer('profileDrawer')">
+            <span class="folder-tab-icon">
+                <i class="bi bi-person-badge-fill"></i>
+            </span>
+            <span class="folder-tab-tip">โปรไฟล์ &amp; กระเป๋า</span>
+        </button>
+
+        <a href="{{ url_for('member_card') }}" class="folder-tab" id="folderTabCard" style="--tab-accent: #fbbf24;" onclick="launchCardBullet(event, this)">
+            <span class="folder-tab-icon">
+                <i class="bi bi-qr-code-scan"></i>
+            </span>
+            <span class="folder-tab-tip">บัตรสมาชิกดิจิทัล</span>
+        </a>
+    </div>
+
+    <!-- Toast แจ้งเตือนเพิ่มลงตะกร้า -->
+    <div id="cartToast" class="cart-toast" role="status" aria-live="polite">
+        <i class="bi bi-check-circle-fill" style="color: #4ade80; font-size: 1.15rem;"></i>
+        <span id="cartToastMsg" style="font-size: 0.86rem; font-weight: 500;">เพิ่มลงตะกร้าแล้ว</span>
+        <button type="button" class="cart-toast-btn" onclick="hideCartToast(); toggleDrawer('cartDrawer');">เปิดตะกร้า</button>
+    </div>
 
     <!-- 4. ลิ้นชัก: ตะกร้าของฉัน -->
     <aside class="side-flyout" id="cartDrawer">
@@ -2457,7 +2969,7 @@
     <div id="premiumModalOverlay" class="pay-modal-overlay">
         <div class="pay-modal-card">
             <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary">
-                <span class="fw-bold fs-5 text-warning"><i class="bi bi-star-fill me-2"></i>สมัครสมาชิก Premium</span>
+                <span class="fw-bold fs-5 text-warning">สมัครสมาชิก Premium</span>
                 <button type="button" class="btn-close btn-close-white" onclick="closePremiumModal()"></button>
             </div>
             <div class="text-center my-2">
@@ -2465,11 +2977,11 @@
                     {% if user_info and user_info.user_type == 'external' %}
                         บุคคลภายนอก • สามารถเข้าใช้สนามของชมรมได้ (ต่ออายุทุกปี)
                     {% else %}
-                        นักศึกษาและบุคลากร มข. • รับส่วนลดค่ากระสุน 10% (ใช้ได้ตลอดสถานภาพ มข.)
+                        นักศึกษาและบุคลากร มข. • รับราคากระสุนพิเศษสมาชิก Premium (ใช้ได้ตลอดสถานภาพ มข.)
                     {% endif %}
                 </div>
                 <div class="qr-frame">
-                    <img src="{{ url_for('static', filename='qr_promptpay.png') }}" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KKU_SHOOTING_CLUB_PREMIUM';" alt="PromptPay QR Code">
+                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='qr_promptpay.png') }}" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KKU_SHOOTING_CLUB_PREMIUM';" alt="PromptPay QR Code">
                 </div>
                 <div class="fs-4 fw-bold text-warning mb-1">
                     {% if user_info and user_info.user_type == 'external' %}300 บาท / ปี{% else %}100 บาท{% endif %}
@@ -2483,7 +2995,7 @@
                     <i class="bi bi-cloud-arrow-up fs-3 text-warning"></i>
                     <div class="small text-white" id="premUploadStatusText">คลิกเพื่อแนบรูปสลิปค่าสมัคร Premium</div>
                     <div class="text-secondary" style="font-size: 0.75rem;">รองรับไฟล์รูปภาพ .png, .jpg, .jpeg</div>
-                    <img id="premSlipPreviewImg" style="display:none; max-width: 140px; max-height: 140px; margin: 8px auto 0 auto; border: 2px solid #fbbf24; border-radius: 6px; object-fit: contain;">
+                    <img loading="lazy" decoding="async" id="premSlipPreviewImg" style="display:none; max-width: 140px; max-height: 140px; margin: 8px auto 0 auto; border: 2px solid #fbbf24; border-radius: 6px; object-fit: contain;">
                     <input type="file" name="premium_slip" id="premSlipFileInput" accept="image/*" style="display: none;" required onchange="handlePremiumSlipSelected(this)">
                 </div>
                 <button type="submit" class="btn btn-warning w-100 fw-bold text-dark py-2" style="border-radius: 10px;">
@@ -2503,7 +3015,7 @@
             <div class="text-center my-2">
                 <div class="small text-secondary mb-1">สแกนชำระเงินผ่าน QR พร้อมเพย์ ชมรมยิงปืน มข.</div>
                 <div class="qr-frame">
-                    <img src="{{ url_for('static', filename='qr_promptpay.png') }}" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KKU_SHOOTING_CLUB';" alt="PromptPay QR Code">
+                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='qr_promptpay.png') }}" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KKU_SHOOTING_CLUB';" alt="PromptPay QR Code">
                 </div>
                 <div class="fs-4 fw-bold text-warning mb-2" id="payModalTotalText">0 บาท</div>
                 <div class="small text-muted mb-3">ชื่อบัญชี: ชมรมยิงปืน มหาวิทยาลัยขอนแก่น</div>
@@ -2517,7 +3029,7 @@
                     <i class="bi bi-cloud-arrow-up fs-3 text-info"></i>
                     <div class="small text-white" id="uploadStatusText">คลิกเพื่อแนบรูปสลิปหลักฐานโอนเงิน</div>
                     <div class="text-muted" style="font-size: 0.75rem;">รองรับไฟล์รูปภาพ .png, .jpg, .jpeg</div>
-                    <img id="slipPreviewImg" style="display:none; max-width: 140px; max-height: 140px; margin: 8px auto 0 auto; border: 2px solid #00e5ff; border-radius: 4px; object-fit: contain;">
+                    <img loading="lazy" decoding="async" id="slipPreviewImg" style="display:none; max-width: 140px; max-height: 140px; margin: 8px auto 0 auto; border: 2px solid #00e5ff; border-radius: 4px; object-fit: contain;">
                     <input type="file" name="slip_image" id="slipFileInput" accept="image/*" style="display: none;" onchange="handleFileSelected(this)">
                 </div>
 
@@ -2559,7 +3071,7 @@
 
             {% if receipt_data and receipt_data.status == 'pending' %}
             <div class="p-2 mt-2 rounded text-center" style="background: rgba(255, 193, 7, 0.15); border: 1px solid rgba(255, 193, 7, 0.4); font-size: 0.85rem; color: #ffe066;">
-                <i class="bi bi-hourglass-split me-1"></i> คำสั่งซื้อและสลิปถูกส่งแล้ว<br>
+                คำสั่งซื้อและสลิปถูกส่งแล้ว<br>
                 เมื่อกรรมการชมรมตรวจสอบและอนุมัติ ของจะเข้ากระเป๋าทันที
             </div>
             {% endif %}
@@ -2677,7 +3189,7 @@
             <div class="drawer-section">
                 <div class="d-flex align-items-center gap-3">
                     <div class="drawer-avatar-wrap" onclick="document.getElementById('drawerAvatarInput').click();" title="เปลี่ยนรูปโปรไฟล์">
-                        <img id="drawerAvatarImg" src="{{ url_for('static', filename='profiles/' + (user_info.profile_pic if user_info and user_info.profile_pic else session.get('profile_pic', 'default_avatar.png'))) }}" 
+                        <img loading="lazy" decoding="async" id="drawerAvatarImg" src="{{ url_for('static', filename='profiles/' + (user_info.profile_pic if user_info and user_info.profile_pic else session.get('profile_pic', 'default_avatar.png'))) }}" 
                              alt="Avatar" class="drawer-avatar-img"
                              onerror="this.onerror=null; this.src='/static/profiles/default_avatar.png';">
                     </div>
@@ -2786,12 +3298,15 @@
     </aside>
 
     <script>
+        // ราคาอย่างเป็นทางการตามประเภทบัญชี (คำนวณจากเซิร์ฟเวอร์)
+        const OFFICIAL_PRICES = {{ prices|tojson }};
+
         // ---------------- 0. แพ็กเกจปืนอัดลม (แถมเป้าอ่อน • เป้าแข็งซื้อแยก) ----------------
         function addAirRifleToCart() {
             collectGunPackages('.177', [
-                { name: 'ปืนยาวอัดลม 10 นัด (เป้าอ่อน)', id: 'qty_r10', price: 45, bullets: 10, targets: 1, targetType: 'เป้าปืนยาว (อ่อน)' },
-                { name: 'ปืนยาวอัดลม 20 นัด (เป้าอ่อน)', id: 'qty_r20', price: 65, bullets: 20, targets: 2, targetType: 'เป้าปืนยาว (อ่อน)' },
-                { name: 'ปืนยาวอัดลม 50 นัด (เป้าอ่อน)', id: 'qty_r50', price: 125, bullets: 50, targets: 5, targetType: 'เป้าปืนยาว (อ่อน)' },
+                { name: 'ปืนยาวอัดลม 10 นัด (เป้าอ่อน)', id: 'qty_r10', price: OFFICIAL_PRICES.r10, bullets: 10, targets: 1, targetType: 'เป้าปืนยาว (อ่อน)' },
+                { name: 'ปืนยาวอัดลม 20 นัด (เป้าอ่อน)', id: 'qty_r20', price: OFFICIAL_PRICES.r20, bullets: 20, targets: 2, targetType: 'เป้าปืนยาว (อ่อน)' },
+                { name: 'ปืนยาวอัดลม 50 นัด (เป้าอ่อน)', id: 'qty_r50', price: OFFICIAL_PRICES.r50, bullets: 50, targets: 5, targetType: 'เป้าปืนยาว (อ่อน)' },
                 { name: 'ซื้อเฉพาะเป้าปืนยาว (อ่อน)', id: 'qty_r_tgt_soft', price: 5, bullets: 0, targets: 1, targetType: 'เป้าปืนยาว (อ่อน)' },
                 { name: 'ซื้อเฉพาะเป้าปืนยาว (แข็ง)', id: 'qty_r_tgt_hard', price: 5, bullets: 0, targets: 1, targetType: 'เป้าปืนยาว (แข็ง)' }
             ]);
@@ -2799,9 +3314,9 @@
 
         function addAirPistolToCart() {
             collectGunPackages('.177', [
-                { name: 'ปืนสั้นอัดลม 10 นัด (เป้าอ่อน)', id: 'qty_p10', price: 60, bullets: 10, targets: 1, targetType: 'เป้าปืนสั้น (อ่อน)' },
-                { name: 'ปืนสั้นอัดลม 20 นัด (เป้าอ่อน)', id: 'qty_p20', price: 80, bullets: 20, targets: 2, targetType: 'เป้าปืนสั้น (อ่อน)' },
-                { name: 'ปืนสั้นอัดลม 50 นัด (เป้าอ่อน)', id: 'qty_p50', price: 130, bullets: 50, targets: 5, targetType: 'เป้าปืนสั้น (อ่อน)' },
+                { name: 'ปืนสั้นอัดลม 10 นัด (เป้าอ่อน)', id: 'qty_p10', price: OFFICIAL_PRICES.p10, bullets: 10, targets: 1, targetType: 'เป้าปืนสั้น (อ่อน)' },
+                { name: 'ปืนสั้นอัดลม 20 นัด (เป้าอ่อน)', id: 'qty_p20', price: OFFICIAL_PRICES.p20, bullets: 20, targets: 2, targetType: 'เป้าปืนสั้น (อ่อน)' },
+                { name: 'ปืนสั้นอัดลม 50 นัด (เป้าอ่อน)', id: 'qty_p50', price: OFFICIAL_PRICES.p50, bullets: 50, targets: 5, targetType: 'เป้าปืนสั้น (อ่อน)' },
                 { name: 'ซื้อเฉพาะเป้าปืนสั้น (อ่อน)', id: 'qty_p_tgt_only', price: 3, bullets: 0, targets: 1, targetType: 'เป้าปืนสั้น (อ่อน)' }
             ]);
         }
@@ -2886,19 +3401,19 @@
             const prefix = (current22Model === 'CZ_TRAINING') ? 'CZ 457 • ' : 'Brano Mod 5 • ';
             if (current22Grade === 'CCI') {
                 collectGunPackages('.22 LR (CCI)', [
-                    { name: prefix + '.22 CCI (5 นัด)', id: 'qty_cci5', price: 95, bullets: 5, targets: 1, targetType: 'เป้า .22' },
-                    { name: prefix + '.22 CCI (10 นัด)', id: 'qty_cci10', price: 150, bullets: 10, targets: 1, targetType: 'เป้า .22' },
-                    { name: prefix + '.22 CCI (20 นัด)', id: 'qty_cci20', price: 250, bullets: 20, targets: 2, targetType: 'เป้า .22' },
-                    { name: prefix + '.22 CCI (50 นัด)', id: 'qty_cci50', price: 570, bullets: 50, targets: 5, targetType: 'เป้า .22' },
+                    ...(OFFICIAL_PRICES.b5 !== null ? [{ name: prefix + '.22 CCI (5 นัด)', id: 'qty_cci5', price: OFFICIAL_PRICES.b5, bullets: 5, targets: 1, targetType: 'เป้า .22' }] : []),
+                    { name: prefix + '.22 CCI (10 นัด)', id: 'qty_cci10', price: OFFICIAL_PRICES.b10, bullets: 10, targets: 1, targetType: 'เป้า .22' },
+                    { name: prefix + '.22 CCI (20 นัด)', id: 'qty_cci20', price: OFFICIAL_PRICES.b20, bullets: 20, targets: 2, targetType: 'เป้า .22' },
+                    { name: prefix + '.22 CCI (50 นัด)', id: 'qty_cci50', price: OFFICIAL_PRICES.b50, bullets: 50, targets: 5, targetType: 'เป้า .22' },
                     { name: 'ซื้อเฉพาะเป้า .22 (25m อ่อน)', id: 'qty_cci_tgt25', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22' },
                     { name: 'ซื้อเฉพาะเป้า .22 (25m แข็ง)', id: 'qty_cci_tgt25_hard', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22 (แข็ง)' }
                 ]);
             } else {
                 collectGunPackages('.22 LR (RWS)', [
-                    { name: prefix + '.22 RWS (5 นัด)', id: 'qty_rws5', price: 95, bullets: 5, targets: 1, targetType: 'เป้า .22' },
-                    { name: prefix + '.22 RWS (10 นัด)', id: 'qty_rws10', price: 150, bullets: 10, targets: 1, targetType: 'เป้า .22' },
-                    { name: prefix + '.22 RWS (20 นัด)', id: 'qty_rws20', price: 250, bullets: 20, targets: 2, targetType: 'เป้า .22' },
-                    { name: prefix + '.22 RWS (50 นัด)', id: 'qty_rws50', price: 570, bullets: 50, targets: 5, targetType: 'เป้า .22' },
+                    ...(OFFICIAL_PRICES.b5 !== null ? [{ name: prefix + '.22 RWS (5 นัด)', id: 'qty_rws5', price: OFFICIAL_PRICES.b5, bullets: 5, targets: 1, targetType: 'เป้า .22' }] : []),
+                    { name: prefix + '.22 RWS (10 นัด)', id: 'qty_rws10', price: OFFICIAL_PRICES.b10, bullets: 10, targets: 1, targetType: 'เป้า .22' },
+                    { name: prefix + '.22 RWS (20 นัด)', id: 'qty_rws20', price: OFFICIAL_PRICES.b20, bullets: 20, targets: 2, targetType: 'เป้า .22' },
+                    { name: prefix + '.22 RWS (50 นัด)', id: 'qty_rws50', price: OFFICIAL_PRICES.b50, bullets: 50, targets: 5, targetType: 'เป้า .22' },
                     { name: 'ซื้อเฉพาะเป้า .22 (25m อ่อน)', id: 'qty_rws_tgt25', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22' },
                     { name: 'ซื้อเฉพาะเป้า .22 (25m แข็ง)', id: 'qty_rws_tgt25_hard', price: 2, bullets: 0, targets: 1, targetType: 'เป้า .22 (แข็ง)' }
                 ]);
@@ -2935,20 +3450,25 @@
             }, 180);
         }
 
+        const IS_BOARD = {{ 'true' if is_board else 'false' }};
         function addRugerPackageToCart() {
             if (currentRugerGrade === 'CCI') {
                 collectGunPackages('.22 LR (CCI)', [
-                    { name: 'Ruger 10/22 • .22 CCI (5 นัด)', id: 'qty_ruger_cci5', price: 105, bullets: 5, targets: 0 },
-                    { name: 'Ruger 10/22 • .22 CCI (10 นัด)', id: 'qty_ruger_cci10', price: 160, bullets: 10, targets: 0 },
-                    { name: 'Ruger 10/22 • .22 CCI (20 นัด)', id: 'qty_ruger_cci20', price: 260, bullets: 20, targets: 0 },
-                    { name: 'Ruger 10/22 • .22 CCI (50 นัด)', id: 'qty_ruger_cci50', price: 580, bullets: 50, targets: 0 }
+                    ...(OFFICIAL_PRICES.ruger5 !== null ? [{ name: 'Ruger 10/22 • .22 CCI (5 นัด)', id: 'qty_ruger_cci5', price: OFFICIAL_PRICES.ruger5, bullets: 5, targets: 1, targetType: 'เป้า .22' }] : []),
+                    { name: 'Ruger 10/22 • .22 CCI (10 นัด)', id: 'qty_ruger_cci10', price: OFFICIAL_PRICES.ruger10, bullets: 10, targets: 1, targetType: 'เป้า .22' },
+                    ...(IS_BOARD ? [
+                        { name: 'Ruger 10/22 • .22 CCI (20 นัด)', id: 'qty_ruger_cci20', price: OFFICIAL_PRICES.ruger20, bullets: 20, targets: 2, targetType: 'เป้า .22' },
+                        { name: 'Ruger 10/22 • .22 CCI (50 นัด)', id: 'qty_ruger_cci50', price: OFFICIAL_PRICES.ruger50, bullets: 50, targets: 5, targetType: 'เป้า .22' }
+                    ] : [])
                 ]);
             } else {
                 collectGunPackages('.22 LR (RWS)', [
-                    { name: 'Ruger 10/22 • .22 RWS (5 นัด)', id: 'qty_ruger_rws5', price: 105, bullets: 5, targets: 0 },
-                    { name: 'Ruger 10/22 • .22 RWS (10 นัด)', id: 'qty_ruger_rws10', price: 160, bullets: 10, targets: 0 },
-                    { name: 'Ruger 10/22 • .22 RWS (20 นัด)', id: 'qty_ruger_rws20', price: 260, bullets: 20, targets: 0 },
-                    { name: 'Ruger 10/22 • .22 RWS (50 นัด)', id: 'qty_ruger_rws50', price: 580, bullets: 50, targets: 0 }
+                    ...(OFFICIAL_PRICES.ruger5 !== null ? [{ name: 'Ruger 10/22 • .22 RWS (5 นัด)', id: 'qty_ruger_rws5', price: OFFICIAL_PRICES.ruger5, bullets: 5, targets: 1, targetType: 'เป้า .22' }] : []),
+                    { name: 'Ruger 10/22 • .22 RWS (10 นัด)', id: 'qty_ruger_rws10', price: OFFICIAL_PRICES.ruger10, bullets: 10, targets: 1, targetType: 'เป้า .22' },
+                    ...(IS_BOARD ? [
+                        { name: 'Ruger 10/22 • .22 RWS (20 นัด)', id: 'qty_ruger_rws20', price: OFFICIAL_PRICES.ruger20, bullets: 20, targets: 2, targetType: 'เป้า .22' },
+                        { name: 'Ruger 10/22 • .22 RWS (50 นัด)', id: 'qty_ruger_rws50', price: OFFICIAL_PRICES.ruger50, bullets: 50, targets: 5, targetType: 'เป้า .22' }
+                    ] : [])
                 ]);
             }
         }
@@ -3236,6 +3756,41 @@
             if (target) target.classList.add('active');
         }
 
+        function syncFolderDock(openDrawerId) {
+            const dock = document.getElementById('folderDock');
+            const tabMap = { cartDrawer: 'folderTabCart', ordersDrawer: 'folderTabOrders', profileDrawer: 'folderTabProfile' };
+            document.querySelectorAll('.folder-dock .folder-tab').forEach(t => {
+                t.classList.remove('active', 'firing');
+            });
+            if (openDrawerId && tabMap[openDrawerId]) {
+                if (dock) dock.classList.add('drawer-open');
+                const activeTab = document.getElementById(tabMap[openDrawerId]);
+                if (activeTab) {
+                    activeTab.classList.add('active');
+                    void activeTab.offsetWidth; // trigger reflow for firing animation
+                    activeTab.classList.add('firing');
+                }
+            } else {
+                if (dock) dock.classList.remove('drawer-open');
+            }
+        }
+
+        function launchCardBullet(e, el) {
+            e.preventDefault();
+            setActiveNav('navBtnCard');
+            const href = el.getAttribute('href');
+            el.classList.remove('launching');
+            void el.offsetWidth;
+            el.classList.add('launching');
+            setTimeout(() => { window.location.href = href; }, 220);
+        }
+
+        function closeAllDrawers() {
+            document.querySelectorAll('.side-flyout').forEach(d => d.classList.remove('active'));
+            syncFolderDock(null);
+            setActiveNav('navBtnShop');
+        }
+
         function toggleDrawer(id) {
             const el = document.getElementById(id);
             const isOpen = el.classList.contains('active');
@@ -3244,8 +3799,10 @@
             if (!isOpen) {
                 el.classList.add('active');
                 setActiveNav(navMap[id] || 'navBtnShop');
+                syncFolderDock(id);
             } else {
                 setActiveNav('navBtnShop');
+                syncFolderDock(null);
             }
         }
 
@@ -3258,7 +3815,7 @@
 
         // ---------------- 4. ตะกร้าสินค้า (แยกเป้าปืนยาว/ปืนสั้น) ----------------
         function openPremiumModal() {
-            document.querySelectorAll('.side-flyout').forEach(d => d.classList.remove('active'));
+            closeAllDrawers();
             const modal = document.getElementById('premiumModalOverlay');
             if (modal) modal.style.display = 'flex';
         }
@@ -3293,13 +3850,13 @@
                 return;
             }
             let addedCount = 0;
+            const addedVisuals = [];
             pkgConfigs.forEach(cfg => {
                 const inp = document.getElementById(cfg.id);
+                if (!inp) return;
                 const qty = parseInt(inp.value) || 0;
                 if (qty > 0) {
-                    const unitPrice = (IS_INTERNAL_PREMIUM && cfg.bullets > 0)
-                        ? Math.max(1, Math.round(cfg.price * 0.9))
-                        : cfg.price;
+                    const unitPrice = cfg.price;
                     const existing = myCart.find(x => x.stockKey === stockKey && x.pkgName === cfg.name);
                     if (existing) {
                         existing.qty += qty;
@@ -3314,6 +3871,12 @@
                             qty: qty
                         });
                     }
+                    addedVisuals.push({
+                        row: inp.closest('tr') || inp.parentElement,
+                        name: cfg.name,
+                        price: unitPrice * qty,
+                        qty: qty
+                    });
                     inp.value = 0;
                     addedCount += qty;
                 }
@@ -3323,8 +3886,100 @@
                 alert('กรุณากดเพิ่มจำนวนแพ็กเกจอย่างน้อย 1 แพ็ก'); return;
             }
             drawCart();
-            toggleDrawer('cartDrawer');
+            animateRowsToCart(addedVisuals);
+            showCartToast(addedCount);
         }
+
+        function animateRowsToCart(items) {
+            if (!items || !items.length) return;
+            const folderCart = document.getElementById('folderTabCart');
+            const navCart = document.getElementById('navBtnCart');
+            const targetEl = (folderCart && folderCart.offsetParent !== null) ? folderCart : navCart;
+            if (!targetEl) return;
+            const targetRect = targetEl.getBoundingClientRect();
+            const endX = targetRect.left + targetRect.width * 0.45;
+            const endY = targetRect.top + targetRect.height * 0.5;
+
+            items.forEach((item, idx) => {
+                if (!item.row) return;
+                // แสงไฮไลต์วิ่งผ่านแถวโปรที่เลือก (เช่น แพ็ค 45 / 125)
+                item.row.classList.remove('row-added-flash');
+                void item.row.offsetWidth;
+                item.row.classList.add('row-added-flash');
+
+                const rect = item.row.getBoundingClientRect();
+                const startX = rect.left + Math.min(rect.width * 0.42, 180);
+                const startY = rect.top + rect.height * 0.5;
+
+                const chip = document.createElement('div');
+                chip.className = 'fly-cart-chip';
+                chip.innerHTML = `<i class="bi bi-check-circle-fill" style="color:#4ade80;"></i><span>${item.name} ×${item.qty}</span><span class="chip-price">${item.price} ฿</span>`;
+                chip.style.left = `${startX}px`;
+                chip.style.top = `${startY}px`;
+                document.body.appendChild(chip);
+
+                const dx = endX - startX;
+                const dy = endY - startY;
+                const midX = dx * 0.52;
+                const midY = dy * 0.52 - 58; // โค้งลอยขึ้นด้านบนเล็กน้อยก่อนพุ่งเข้าตะกร้า
+
+                const anim = chip.animate([
+                    { transform: 'translate(-20%, -50%) scale(0.92)', opacity: 0.98 },
+                    { transform: `translate(${midX}px, ${midY}px) scale(1.04)`, opacity: 1, offset: 0.48 },
+                    { transform: `translate(${dx}px, ${dy}px) scale(0.28)`, opacity: 0.1 }
+                ], {
+                    duration: 560,
+                    delay: idx * 95,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'forwards'
+                });
+
+                anim.onfinish = () => {
+                    chip.remove();
+                    if (idx === items.length - 1) {
+                        const badge = document.getElementById('cartBadge');
+                        if (badge) {
+                            badge.classList.remove('impact-pop');
+                            void badge.offsetWidth;
+                            badge.classList.add('impact-pop');
+                        }
+                    }
+                };
+            });
+        }
+
+        let _cartToastTimer = null;
+        function showCartToast(addedCount) {
+            const toast = document.getElementById('cartToast');
+            const msg = document.getElementById('cartToastMsg');
+            if (!toast || !msg) return;
+            msg.textContent = `เพิ่มลงตะกร้าแล้ว +${addedCount} รายการ`;
+            toast.classList.add('show');
+            const cartTab = document.getElementById('folderTabCart');
+            if (cartTab) {
+                cartTab.classList.remove('firing');
+                void cartTab.offsetWidth;
+                cartTab.classList.add('firing');
+            }
+            clearTimeout(_cartToastTimer);
+            _cartToastTimer = setTimeout(hideCartToast, 3400);
+        }
+        function hideCartToast() {
+            const toast = document.getElementById('cartToast');
+            if (toast) toast.classList.remove('show');
+        }
+
+        // QoL: กด ESC หรือคลิกพื้นที่ว่างข้างนอกเพื่อปิดลิ้นชักทันที
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.querySelector('.side-flyout.active')) {
+                closeAllDrawers();
+            }
+        });
+        document.addEventListener('mousedown', (e) => {
+            if (!document.querySelector('.side-flyout.active')) return;
+            if (e.target.closest('.side-flyout, .folder-dock, .top-navbar, #cartToast')) return;
+            closeAllDrawers();
+        });
 
         function drawCart() {
             const bucket = document.getElementById('cartBucket');
@@ -3355,6 +4010,11 @@
 
             document.getElementById('cartTotalSum').innerText = sum + ' ฿';
             document.getElementById('cartBadge').innerText = count;
+            const folderBadge = document.getElementById('folderCartBadge');
+            if (folderBadge) {
+                folderBadge.innerText = count;
+                folderBadge.classList.toggle('is-zero', count <= 0);
+            }
         }
 
         function dropItem(idx) { myCart.splice(idx, 1); drawCart(); }

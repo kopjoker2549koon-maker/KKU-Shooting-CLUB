@@ -39,6 +39,9 @@
 
         body {
             background-color: var(--bg-main);
+            background-image:
+                radial-gradient(ellipse 70% 40% at 15% -5%, rgba(56, 189, 248, 0.08), transparent 60%),
+                radial-gradient(ellipse 55% 35% at 88% -5%, rgba(245, 158, 11, 0.06), transparent 60%);
             color: var(--text-primary);
             font-family: 'Kanit', sans-serif;
             margin: 0;
@@ -47,6 +50,155 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+        }
+        html[data-theme="light"] body { background-image: none; }
+
+        /* ---------------- TOP KPI COMMAND STRIP ---------------- */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: linear-gradient(145deg, rgba(16, 22, 36, 0.96), rgba(11, 16, 28, 0.92));
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: var(--kpi-accent, #38bdf8);
+            opacity: 0.85;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--kpi-accent, #38bdf8);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        }
+        .kpi-card.kpi-alert {
+            border-color: rgba(245, 158, 11, 0.42);
+            box-shadow: 0 0 22px rgba(245, 158, 11, 0.08);
+        }
+        .kpi-card.kpi-danger {
+            border-color: rgba(239, 68, 68, 0.42);
+            box-shadow: 0 0 22px rgba(239, 68, 68, 0.09);
+        }
+        .kpi-card.kpi-scanner {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(16, 22, 36, 0.96));
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+        .kpi-label {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.2px;
+            margin-bottom: 4px;
+        }
+        .kpi-val {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.05;
+            color: #f8fafc;
+            font-variant-numeric: tabular-nums;
+        }
+        .kpi-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+        .kpi-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--kpi-accent, #38bdf8);
+            flex-shrink: 0;
+        }
+        @media (max-width: 992px) {
+            .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 576px) {
+            .kpi-strip { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .kpi-card { padding: 12px 14px; }
+            .kpi-val { font-size: 1.35rem; }
+            .kpi-icon-box { width: 36px; height: 36px; font-size: 1rem; }
+        }
+
+        /* ---------------- INVENTORY FILTER PILLS ---------------- */
+        .inv-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .inv-filter-pill {
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .inv-filter-pill:hover {
+            color: #ffffff;
+            border-color: rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.08);
+        }
+        .inv-filter-pill.active {
+            background: #38bdf8;
+            border-color: #38bdf8;
+            color: #060911;
+            font-weight: 600;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+        }
+        .inv-filter-pill.alert-pill.active {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: #060911;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+        }
+        .inv-card.filtered-hidden { display: none !important; }
+
+        /* Light mode overrides สำหรับ KPI และ Filter Pills */
+        html[data-theme="light"] .kpi-card {
+            background: #ffffff;
+            border-color: rgba(15, 23, 42, 0.1);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        }
+        html[data-theme="light"] .kpi-val { color: #0f172a; }
+        html[data-theme="light"] .kpi-icon-box {
+            background: rgba(15, 23, 42, 0.04);
+            border-color: rgba(15, 23, 42, 0.08);
+        }
+        html[data-theme="light"] .inv-filter-pill {
+            background: #ffffff;
+            border-color: rgba(15, 23, 42, 0.14);
+            color: #475569;
+        }
+        html[data-theme="light"] .inv-filter-pill.active {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
         }
 
         /* ---------------- NAVBAR ---------------- */
@@ -138,28 +290,37 @@
 
         .inventory-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-            gap: 16px;
-            margin-bottom: 28px;
+            grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+            gap: 14px;
+            margin-bottom: 26px;
         }
 
         .inv-card {
-            background-color: var(--bg-card);
+            background: linear-gradient(155deg, rgba(17, 24, 39, 0.96), rgba(11, 16, 27, 0.95));
             border: 1px solid var(--border-card);
             border-radius: 16px;
-            padding: 18px;
+            padding: 15px 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
             position: relative;
             overflow: hidden;
         }
+        .inv-card.state-low {
+            border-color: rgba(245, 158, 11, 0.4);
+            box-shadow: inset 0 3px 0 #f59e0b;
+        }
+        .inv-card.state-out {
+            border-color: rgba(239, 68, 68, 0.5);
+            box-shadow: inset 0 3px 0 #ef4444;
+        }
 
         .inv-card:hover {
-            transform: translateY(-2px);
+            transform: translateY(-3px);
             background-color: var(--bg-card-hover);
-            border-color: rgba(255, 255, 255, 0.18);
+            border-color: rgba(56, 189, 248, 0.35);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
         }
 
         .inv-card-header {
@@ -184,13 +345,14 @@
 
         .inv-thumb-box {
             width: 100%;
-            height: 90px;
-            background: rgba(0, 0, 0, 0.25);
-            border-radius: 8px;
+            height: 74px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 8px 0;
+            margin: 6px 0;
             padding: 6px;
         }
 
@@ -285,10 +447,13 @@
         }
 
         .nav-tabs-modern {
-            display: flex;
-            gap: 8px;
-            border-bottom: 2px solid var(--border-card);
-            padding-bottom: 2px;
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 5px;
             margin-bottom: 20px;
         }
 
@@ -297,10 +462,10 @@
             border: none;
             color: var(--text-secondary);
             font-family: 'Kanit', sans-serif;
-            font-size: 1.05rem;
+            font-size: 0.95rem;
             font-weight: 500;
-            padding: 10px 20px;
-            border-radius: 8px 8px 0 0;
+            padding: 8px 18px;
+            border-radius: 10px;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -311,14 +476,14 @@
 
         .tab-btn-modern:hover {
             color: #ffffff;
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.05);
         }
 
         .tab-btn-modern.active {
-            color: var(--color-primary);
+            color: #060911;
             font-weight: 600;
-            background: rgba(14, 165, 233, 0.08);
-            border-bottom: 3px solid var(--color-primary);
+            background: var(--color-primary);
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
         }
 
         .pending-count-tag {
@@ -332,21 +497,24 @@
 
         /* ---------------- PENDING ORDERS LIST ---------------- */
         .order-card-row {
-            background: #111827;
+            background: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(12, 18, 30, 0.95));
             border: 1px solid var(--border-card);
-            border-radius: 10px;
+            border-left: 3px solid rgba(245, 158, 11, 0.8);
+            border-radius: 12px;
             padding: 16px 20px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             display: grid;
-            grid-template-columns: 2fr 2.5fr 1.5fr 1.8fr;
+            grid-template-columns: 1.8fr 2.7fr 1.4fr 1.8fr;
             align-items: center;
             gap: 16px;
-            transition: border-color 0.2s, transform 0.2s;
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
         }
 
         .order-card-row:hover {
-            border-color: rgba(245, 158, 11, 0.5);
+            border-color: rgba(245, 158, 11, 0.55);
             background: #141d30;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
         }
 
         .order-meta-info {
@@ -712,7 +880,7 @@
     <header class="operator-navbar">
         <div class="container-fluid px-lg-4 d-flex justify-content-between align-items-center">
             <div class="brand-logo-box">
-                <img src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club" style="width: 44px; height: 44px; object-fit: contain;">
+                <img decoding="async" src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club" style="width: 44px; height: 44px; object-fit: contain;">
                 <div>
                     <h1 class="brand-title-main">KKU SHOOTING CLUB</h1>
                     <p class="brand-subtitle">แผงควบคุมคณะกรรมการชมรม (Board Console)</p>
@@ -721,7 +889,7 @@
 
             <div class="d-flex align-items-center gap-3">
                 <div class="user-profile-badge">
-                    <img src="{{ url_for('static', filename='profiles/' + (session.get('profile_pic') if session.get('profile_pic') else 'default_avatar.png')) }}" 
+                    <img loading="lazy" decoding="async" src="{{ url_for('static', filename='profiles/' + (session.get('profile_pic') if session.get('profile_pic') else 'default_avatar.png')) }}" 
                          alt="Avatar" class="rounded-circle" style="width: 34px; height: 34px; object-fit: cover; border: 1.5px solid #f59e0b;"
                          onerror="this.onerror=null; this.src='/static/profiles/default_avatar.png';">
                     <div>
@@ -739,7 +907,7 @@
                 </div>
 
                 <a href="{{ url_for('member') }}" class="btn btn-outline-info btn-sm d-flex align-items-center gap-1" style="font-size: 0.85rem;" title="เข้าหน้าซื้อกระสุนและกระเป๋าส่วนตัวของกรรมการ">
-                    <i class="bi bi-bag-check"></i> <span class="d-none d-sm-inline">ซื้อกระสุน / กระเป๋า</span>
+                    <span class="d-none d-sm-inline">ซื้อกระสุน / กระเป๋า</span>
                 </a>
 
                 <button type="button" class="btn btn-warning btn-sm fw-bold d-flex align-items-center gap-2 shadow-sm text-dark px-3 py-2" onclick="openRangeScannerModal()">
@@ -750,7 +918,7 @@
 
                 {% if session.get('role') == 'god' %}
                 <a href="/god" class="btn btn-outline-warning btn-sm d-flex align-items-center gap-1" style="font-size: 0.85rem;">
-                    <i class="bi bi-key-fill"></i> GOD MODE
+                    GOD MODE
                 </a>
                 {% endif %}
 
@@ -759,7 +927,7 @@
                 </button>
 
                 <a href="/logout" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1" style="font-size: 0.85rem;">
-                    <i class="bi bi-box-arrow-right"></i> ออกจากระบบ
+                    ออกจากระบบ
                 </a>
             </div>
         </div>
@@ -772,7 +940,6 @@
           {% if messages %}
             {% for msg in messages %}
             <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 mb-4 {% if 'ผิดพลาด' in msg or 'ไม่สามารถ' in msg or 'ไม่เพียงพอ' in msg %}bg-danger bg-opacity-95 text-white border border-danger border-opacity-50 shadow-lg{% else %}bg-primary text-white border-0 shadow-sm{% endif %}" role="alert">
-                <i class="bi {% if 'ผิดพลาด' in msg or 'ไม่สามารถ' in msg or 'ไม่เพียงพอ' in msg %}bi-exclamation-octagon-fill fs-4 text-warning{% else %}bi-check-circle-fill fs-5 text-white{% endif %} flex-shrink-0"></i>
                 <div class="flex-grow-1 fw-medium">{{ msg }}</div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
@@ -810,12 +977,61 @@
             {% endif %}
         {% endfor %}
 
-        <div class="section-header">
+        <!-- ================= 0. KPI COMMAND STRIP ================= -->
+        <div class="kpi-strip">
+            <div class="kpi-card {% if pending_orders and pending_orders|length > 0 %}kpi-alert{% endif %}"
+                 style="--kpi-accent: #f59e0b;"
+                 onclick="document.getElementById('workspaceSection')?.scrollIntoView({behavior:'smooth'});">
+                <div>
+                    <div class="kpi-label">สลิปรอตรวจสอบ</div>
+                    <div class="kpi-val">{{ pending_orders|length if pending_orders else 0 }}</div>
+                    <div class="kpi-sub">คลิกเพื่อไปหน้ารายการสลิป</div>
+                </div>
+                <div class="kpi-icon-box"><i class="bi bi-receipt-cutoff"></i></div>
+            </div>
+
+            <div class="kpi-card" id="kpiLowStockCard" style="--kpi-accent: #ef4444;" onclick="filterInventory('alert', document.getElementById('pillFilterAlert'))">
+                <div>
+                    <div class="kpi-label">สต็อกต่ำ / หมด</div>
+                    <div class="kpi-val" id="kpiLowStockCount">0</div>
+                    <div class="kpi-sub">คลิกเพื่อกรองเฉพาะรายการใกล้หมด</div>
+                </div>
+                <div class="kpi-icon-box"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            </div>
+
+            <div class="kpi-card" style="--kpi-accent: #38bdf8;" onclick="filterInventory('ammo', document.getElementById('pillFilterAmmo'))">
+                <div>
+                    <div class="kpi-label">กระสุนหลักคงเหลือ</div>
+                    <div class="kpi-val">{{ "{:,}".format(ns.qty_177 + ns.qty_22_cci + ns.qty_22_rws) }}</div>
+                    <div class="kpi-sub">.177 + .22 CCI + .22 RWS (นัด)</div>
+                </div>
+                <div class="kpi-icon-box"><i class="bi bi-bullseye"></i></div>
+            </div>
+
+            <div class="kpi-card kpi-scanner" style="--kpi-accent: #fbbf24;" onclick="openRangeScannerModal()">
+                <div>
+                    <div class="kpi-label">หน้าสนาม • สแกน QR</div>
+                    <div class="kpi-val" style="font-size: 1.25rem; color: #fbbf24;">เบิก / คืนกระสุน</div>
+                    <div class="kpi-sub">เปิดกล้องสแกนบัตรสมาชิก</div>
+                </div>
+                <div class="kpi-icon-box"><i class="bi bi-qr-code-scan"></i></div>
+            </div>
+        </div>
+
+        <div class="section-header flex-wrap gap-3">
             <div>
                 <h2 class="section-title">
-                    <i class="bi bi-box-seam text-info"></i> สต็อกคลังกลางของชมรม (12 รายการ)
+                    <i class="bi bi-box-seam-fill text-info"></i>
+                    สต็อกคลังกลางของชมรม
                 </h2>
                 <span class="text-secondary small">ตรวจสอบยอดคงเหลือ และปรับปรุงจำนวนกระสุนหรือเป้าปืนเข้า-ออก</span>
+            </div>
+            <div class="inv-filter-bar" role="group" aria-label="Filter inventory">
+                <button type="button" class="inv-filter-pill active" id="pillFilterAll" onclick="filterInventory('all', this)">ทั้งหมด</button>
+                <button type="button" class="inv-filter-pill" id="pillFilterAmmo" onclick="filterInventory('ammo', this)">กระสุน</button>
+                <button type="button" class="inv-filter-pill" id="pillFilterTarget" onclick="filterInventory('target', this)">เป้ากระดาษ</button>
+                <button type="button" class="inv-filter-pill" id="pillFilterAirsoft" onclick="filterInventory('airsoft', this)">Action Air</button>
+                <button type="button" class="inv-filter-pill alert-pill" id="pillFilterAlert" onclick="filterInventory('alert', this)">⚠️ สต็อกต่ำ / หมด</button>
             </div>
         </div>
 
@@ -839,7 +1055,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='ammo_177.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=.177';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='ammo_177.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=.177';">
                     </div>
 
                     <div class="inv-count-row">
@@ -849,7 +1065,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('.177', 'กระสุน .177 (ปืนยาว/สั้นอัดลม)', 'นัด', {{ ns.qty_177 }})">
-                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                    ปรับปรุงสต็อก
                 </button>
             </div>
 
@@ -871,7 +1087,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='ammo_22_cci.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=.22+CCI';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='ammo_22_cci.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=.22+CCI';">
                     </div>
 
                     <div class="inv-count-row">
@@ -881,7 +1097,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('.22 LR (CCI)', 'กระสุน .22 LR (CCI เกรดซ้อม)', 'นัด', {{ ns.qty_22_cci }})">
-                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                    ปรับปรุงสต็อก
                 </button>
             </div>
 
@@ -903,7 +1119,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='ammo_22_rws.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=.22+RWS';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='ammo_22_rws.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=.22+RWS';">
                     </div>
 
                     <div class="inv-count-row">
@@ -913,7 +1129,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('.22 LR (RWS)', 'กระสุน .22 LR (RWS เกรดแข่ง)', 'นัด', {{ ns.qty_22_rws }})">
-                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                    ปรับปรุงสต็อก
                 </button>
             </div>
 
@@ -935,7 +1151,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=RIFLE+SOFT';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=RIFLE+SOFT';">
                     </div>
 
                     <div class="inv-count-row">
@@ -945,7 +1161,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้าปืนยาว (อ่อน)', 'เป้าปืนยาว (อ่อน)', 'แผ่น', {{ ns.qty_rifle_soft }})">
-                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                    ปรับปรุงสต็อก
                 </button>
             </div>
 
@@ -967,7 +1183,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=RIFLE+HARD';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=RIFLE+HARD';">
                     </div>
 
                     <div class="inv-count-row">
@@ -977,7 +1193,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้าปืนยาว (แข็ง)', 'เป้าปืนยาว (แข็ง)', 'แผ่น', {{ ns.qty_rifle_hard }})">
-                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                    ปรับปรุงสต็อก
                 </button>
             </div>
 
@@ -999,7 +1215,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=PISTOL+SOFT';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=PISTOL+SOFT';">
                     </div>
 
                     <div class="inv-count-row">
@@ -1009,7 +1225,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้าปืนสั้น (อ่อน)', 'เป้าปืนสั้น (อ่อน)', 'แผ่น', {{ ns.qty_pistol_soft }})">
-                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                    ปรับปรุงสต็อก
                 </button>
             </div>
 
@@ -1031,7 +1247,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=PISTOL+HARD';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=PISTOL+HARD';">
                     </div>
 
                     <div class="inv-count-row">
@@ -1041,7 +1257,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้าปืนสั้น (แข็ง)', 'เป้าปืนสั้น (แข็ง)', 'แผ่น', {{ ns.qty_pistol_hard }})">
-                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                    ปรับปรุงสต็อก
                 </button>
             </div>
 
@@ -1063,7 +1279,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=TARGET+.22';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=TARGET+.22';">
                     </div>
 
                     <div class="inv-count-row">
@@ -1073,7 +1289,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้า .22', 'เป้ากระดาษ (.22 LR)', 'แผ่น', {{ ns.qty_22_tgt }})">
-                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                    ปรับปรุงสต็อก
                 </button>
             </div>
 
@@ -1095,7 +1311,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=TARGET+.22+HARD';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='target_paper.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=TARGET+.22+HARD';">
                     </div>
 
                     <div class="inv-count-row">
@@ -1105,7 +1321,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('เป้า .22 (แข็ง)', 'เป้ากระดาษแข็ง (.22 LR)', 'แผ่น', {{ ns.qty_22_tgt_hard }})">
-                    <i class="bi bi-sliders"></i> ปรับปรุงสต็อก
+                    ปรับปรุงสต็อก
                 </button>
             </div>
 
@@ -1127,7 +1343,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='Hicapa_icon.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=BB+BAG';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='Hicapa_icon.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=BB+BAG';">
                     </div>
 
                     <div class="inv-count-row">
@@ -1137,7 +1353,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('กระสุน BB 6mm', 'กระสุน BB 6mm (นับเป็นถุง • Manual)', 'ถุง', {{ ns.qty_bb_bag }})">
-                    <i class="bi bi-sliders"></i> อัปเดตสต็อก (Manual)
+                    อัปเดตสต็อก (Manual)
                 </button>
             </div>
 
@@ -1159,7 +1375,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='1911_icon.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=HEAVY+GAS';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='1911_icon.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=HEAVY+GAS';">
                     </div>
 
                     <div class="inv-count-row">
@@ -1169,7 +1385,7 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('แก๊ส BB หนัก', 'แก๊ส BB หนัก (นับเป็นกระป๋อง • Manual)', 'กระป๋อง', {{ ns.qty_gas_heavy }})">
-                    <i class="bi bi-sliders"></i> อัปเดตสต็อก (Manual)
+                    อัปเดตสต็อก (Manual)
                 </button>
             </div>
 
@@ -1191,7 +1407,7 @@
                     </div>
 
                     <div class="inv-thumb-box">
-                        <img src="{{ url_for('static', filename='M9_icon.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=LIGHT+GAS';">
+                        <img loading="lazy" decoding="async" src="{{ url_for('static', filename='M9_icon.png') }}" class="inv-thumb-img" onerror="this.src='https://placehold.co/120x80/151d30/ffffff?text=LIGHT+GAS';">
                     </div>
 
                     <div class="inv-count-row">
@@ -1201,17 +1417,18 @@
                 </div>
 
                 <button type="button" class="btn-manage-stock" onclick="openStockModal('แก๊ส BB เบา', 'แก๊ส BB เบา (นับเป็นกระป๋อง • Manual)', 'กระป๋อง', {{ ns.qty_gas_light }})">
-                    <i class="bi bi-sliders"></i> อัปเดตสต็อก (Manual)
+                    อัปเดตสต็อก (Manual)
                 </button>
             </div>
 
         </div>
 
         <!-- ================= 2. WORKSPACE TABS ================= -->
+        <div id="workspaceSection"></div>
         {% if pending_premium and pending_premium|length > 0 %}
         <div class="workspace-card mb-4" style="border-color: rgba(245, 158, 11, 0.45);">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="m-0 text-warning fw-bold"><i class="bi bi-star-fill me-2"></i>คำขอสมัคร / ต่ออายุสมาชิก Premium ({{ pending_premium|length }} รายการ)</h5>
+                <h5 class="m-0 text-warning fw-bold">คำขอสมัคร / ต่ออายุสมาชิก Premium ({{ pending_premium|length }} รายการ)</h5>
             </div>
             {% for pm in pending_premium %}
             <div class="order-card-row">
@@ -1253,14 +1470,14 @@
             
             <div class="nav-tabs-modern">
                 <button type="button" class="tab-btn-modern {% if pending_orders|length > 0 %}active{% endif %}" id="btnTabPending" onclick="switchMainTab('pending')">
-                    <i class="bi bi-hourglass-split text-warning"></i> รายการรอตรวจสอบสลิป
+                    รายการรอตรวจสอบสลิป
                     <span class="pending-count-tag" id="pendingTag">{{ pending_orders|length }}</span>
                 </button>
                 <button type="button" class="tab-btn-modern {% if pending_orders|length == 0 %}active{% endif %}" id="btnTabHistory" onclick="switchMainTab('history')">
-                    <i class="bi bi-clock-history text-info"></i> ประวัติธุรกรรมคลังทั้งหมด
+                    ประวัติธุรกรรมคลังทั้งหมด
                 </button>
                 <button type="button" class="tab-btn-modern" id="btnTabPastOrders" onclick="switchMainTab('pastOrders')">
-                    <i class="bi bi-receipt-cutoff text-success"></i> ประวัติคำสั่งซื้อสลิป
+                    ประวัติคำสั่งซื้อสลิป
                 </button>
             </div>
 
@@ -1268,7 +1485,7 @@
             <div id="panePendingOrders" {% if pending_orders|length == 0 %}style="display: none;"{% endif %}>
                 {% if pending_orders|length > 0 %}
                     <div class="mb-3 text-secondary small">
-                        <i class="bi bi-info-circle me-1"></i> มีคำสั่งซื้อที่ส่งสลิปรอการตรวจสอบ <strong>{{ pending_orders|length }}</strong> รายการ กรุณาตรวจสอบยอดเงินก่อนกดอนุมัติ
+                        มีคำสั่งซื้อที่ส่งสลิปรอการตรวจสอบ <strong>{{ pending_orders|length }}</strong> รายการ กรุณาตรวจสอบยอดเงินก่อนกดอนุมัติ
                     </div>
 
                     {% for order in pending_orders %}
@@ -1281,13 +1498,13 @@
                                 <span class="badge bg-secondary font-monospace" style="font-size:0.75rem;">@{{ order.username }}</span>
                             </span>
                             <span class="order-user-sub">
-                                <i class="bi bi-card-text me-1"></i>รหัส: <strong>{{ order.student_id or '-' }}</strong>
+                                รหัส: <strong>{{ order.student_id or '-' }}</strong>
                             </span>
                             <span class="order-user-sub">
-                                <i class="bi bi-telephone me-1"></i>โทร: <strong>{{ order.phone or '-' }}</strong>
+                                โทร: <strong>{{ order.phone or '-' }}</strong>
                             </span>
                             <span style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
-                                <i class="bi bi-clock me-1"></i>{{ order.created_at }}
+                                {{ order.created_at }}
                             </span>
                         </div>
 
@@ -1307,17 +1524,17 @@
                         <div class="slip-preview-card">
                             {% if order.slip_image %}
                             <div class="slip-thumb-clickable" onclick="showFullSlipModal('{{ url_for('static', filename='slips/' + order.slip_image) }}', '{{ order.order_no }}', '{{ order.first_name }} {{ order.last_name }} (@{{ order.username }})', '{{ order.total_price }}', '{{ order.id }}')">
-                                <img src="{{ url_for('static', filename='slips/' + order.slip_image) }}" alt="Slip Thumbnail">
+                                <img loading="lazy" decoding="async" src="{{ url_for('static', filename='slips/' + order.slip_image) }}" alt="Slip Thumbnail">
                             </div>
                             <div>
-                                <div class="text-success small fw-medium"><i class="bi bi-check2-circle"></i> แนบสลิปแล้ว</div>
+                                <div class="text-success small fw-medium">แนบสลิปแล้ว</div>
                                 <a class="slip-view-link" onclick="showFullSlipModal('{{ url_for('static', filename='slips/' + order.slip_image) }}', '{{ order.order_no }}', '{{ order.first_name }} {{ order.last_name }} (@{{ order.username }})', '{{ order.total_price }}', '{{ order.id }}')">
-                                    <i class="bi bi-zoom-in"></i> ดูขนาดเต็ม
+                                    ดูขนาดเต็ม
                                 </a>
                             </div>
                             {% else %}
                             <div class="text-warning small">
-                                <i class="bi bi-exclamation-triangle"></i> ไม่ได้แนบสลิป
+                                ไม่ได้แนบสลิป
                             </div>
                             {% endif %}
                         </div>
@@ -1328,12 +1545,12 @@
                                 <input type="hidden" name="action" value="approve_order">
                                 <input type="hidden" name="order_id" value="{{ order.id }}">
                                 <button type="submit" class="btn-modern-approve w-100">
-                                    <i class="bi bi-check-lg"></i> อนุมัติคำสั่งซื้อ
+                                    อนุมัติคำสั่งซื้อ
                                 </button>
                             </form>
                             
                             <button type="button" class="btn-modern-reject w-100" onclick="showRejectModal('{{ order.id }}', '{{ order.order_no }}', '{{ order.first_name or order.username }}')">
-                                <i class="bi bi-x-lg"></i> ปฏิเสธคำสั่งซื้อ
+                                ปฏิเสธคำสั่งซื้อ
                             </button>
                         </div>
                     </div>
@@ -1341,8 +1558,7 @@
                 {% else %}
                     <div class="empty-state-box">
                         <div class="empty-icon-circle">
-                            <i class="bi bi-check-lg"></i>
-                        </div>
+                            </div>
                         <h4 class="text-white mb-2">ไม่มีสลิปรอตรวจสอบในขณะนี้</h4>
                         <p class="text-secondary small mb-0">คำสั่งซื้อทั้งหมดได้รับการตรวจสอบและดำเนินการเรียบร้อยแล้ว</p>
                     </div>
@@ -1436,9 +1652,9 @@
                                 <td class="fw-bold text-warning">{{ "{:,}".format(ord.total_price) }} ฿</td>
                                 <td>
                                     {% if ord.status == 'approved' %}
-                                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">✓ อนุมัติแล้ว</span>
+                                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">อนุมัติแล้ว</span>
                                     {% else %}
-                                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50">✕ ปฏิเสธ</span>
+                                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50">ปฏิเสธ</span>
                                         <div style="font-size: 0.75rem; color: #f87171; margin-top:2px;">{{ ord.reject_reason or '-' }}</div>
                                     {% endif %}
                                 </td>
@@ -1449,7 +1665,7 @@
                                 <td>
                                     {% if ord.slip_image %}
                                         <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" style="font-size:0.8rem;" onclick="showFullSlipModal('{{ url_for('static', filename='slips/' + ord.slip_image) }}', '{{ ord.order_no }}', '{{ ord.username }}', '{{ ord.total_price }}', null)">
-                                            <i class="bi bi-image"></i> สลิป
+                                            สลิป
                                         </button>
                                     {% else %}
                                         <span class="text-muted small">ไม่มี</span>
@@ -1495,19 +1711,19 @@
                                 <label class="radio-option-card">
                                     <input type="radio" name="action" value="add_inventory" checked class="form-check-input mt-0" id="radioAdd">
                                     <label class="form-check-label text-success fw-medium mb-0" for="radioAdd">
-                                        <i class="bi bi-plus-circle me-1"></i> เพิ่มเข้าคลัง (นำเข้าสินค้าใหม่)
+                                        เพิ่มเข้าคลัง (นำเข้าสินค้าใหม่)
                                     </label>
                                 </label>
                                 <label class="radio-option-card">
                                     <input type="radio" name="action" value="sub_inventory" class="form-check-input mt-0" id="radioSub">
                                     <label class="form-check-label text-warning fw-medium mb-0" for="radioSub">
-                                        <i class="bi bi-dash-circle me-1"></i> ลดออกจากคลัง (ตัดสต็อกเสียหาย / อื่นๆ)
+                                        ลดออกจากคลัง (ตัดสต็อกเสียหาย / อื่นๆ)
                                     </label>
                                 </label>
                                 <label class="radio-option-card">
                                     <input type="radio" name="action" value="set_inventory" class="form-check-input mt-0" id="radioSet">
                                     <label class="form-check-label text-info fw-medium mb-0" for="radioSet">
-                                        <i class="bi bi-check2-square me-1"></i> ปรับยอดคงเหลือเป็น (นับสต็อกจริงใหม่)
+                                        ปรับยอดคงเหลือเป็น (นับสต็อกจริงใหม่)
                                     </label>
                                 </label>
                             </div>
@@ -1517,7 +1733,6 @@
                             <label class="form-label small text-secondary fw-semibold">จำนวน (<span id="modalUnitLabel">นัด</span>):</label>
                             <input type="number" name="amount" id="modalStockAmount" class="form-control bg-dark text-white border-secondary fs-5 text-center fw-bold" placeholder="ระบุจำนวน" min="0" required autocomplete="off" oninput="checkStockInput();">
                             <div id="stockWarningNotice" class="text-danger small mt-2 fw-medium align-items-center gap-1" style="display: none;">
-                                <i class="bi bi-exclamation-triangle-fill"></i>
                                 <span id="stockWarningNoticeText"></span>
                             </div>
                         </div>
@@ -1550,7 +1765,7 @@
                 </div>
                 
                 <div class="modal-body p-3 text-center" style="background:#000; min-height: 300px; max-height: 65vh; overflow:auto;">
-                    <img id="lbModalImg" src="" style="max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 4px;" alt="Slip Full Preview">
+                    <img loading="lazy" decoding="async" id="lbModalImg" src="" style="max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 4px;" alt="Slip Full Preview">
                 </div>
 
                 <div class="modal-footer modal-footer-dark justify-content-between" id="lbModalFooter">
@@ -1562,11 +1777,11 @@
                             <input type="hidden" name="action" value="approve_order">
                             <input type="hidden" name="order_id" id="lbOrderIdField">
                             <button type="submit" class="btn btn-success fw-medium">
-                                <i class="bi bi-check-lg"></i> อนุมัติสลิปนี้
+                                อนุมัติสลิปนี้
                             </button>
                         </form>
                         <button type="button" class="btn btn-outline-danger" id="lbRejectBtn">
-                            <i class="bi bi-x-lg"></i> ปฏิเสธ
+                            ปฏิเสธ
                         </button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
                     </div>
@@ -1581,7 +1796,7 @@
             <div class="modal-content modal-content-dark">
                 <div class="modal-header modal-header-dark">
                     <h5 class="modal-title fw-bold text-danger">
-                        <i class="bi bi-exclamation-octagon me-1"></i> ปฏิเสธคำสั่งซื้อ
+                        ปฏิเสธคำสั่งซื้อ
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -1629,7 +1844,6 @@
             <div class="modal-content modal-content-dark" style="background: #0d1424; border: 1.5px solid rgba(245, 158, 11, 0.4); box-shadow: 0 10px 40px rgba(0,0,0,0.85);">
                 <div class="modal-header modal-header-dark border-secondary">
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-qr-code-scan text-warning fs-4"></i>
                         <div>
                             <h5 class="modal-title fw-bold text-white mb-0">เคาน์เตอร์เบิกกระสุนสนามยิงปืน (Range Check-in & Scanner)</h5>
                             <div class="small text-secondary">สแกน QR บัตรสมาชิก หรือค้นหาด้วยรหัสนักศึกษาเพื่อเบิกจ่ายกระสุนหน้าสนาม</div>
@@ -1642,10 +1856,10 @@
                     <!-- Scanner Mode Switch -->
                     <div class="d-flex gap-2 mb-3">
                         <button type="button" class="btn btn-outline-info active flex-fill py-2 fw-semibold" id="btnModeCamera" onclick="switchScannerMode('camera')">
-                            <i class="bi bi-camera-fill me-1"></i> กล้องสแกน QR (Live Camera)
+                            กล้องสแกน QR (Live Camera)
                         </button>
                         <button type="button" class="btn btn-outline-info flex-fill py-2 fw-semibold" id="btnModeManual" onclick="switchScannerMode('manual')">
-                            <i class="bi bi-keyboard-fill me-1"></i> ปืนยิงบาร์โค้ด / พิมพ์ค้นหา
+                            ปืนยิงบาร์โค้ด / พิมพ์ค้นหา
                         </button>
                     </div>
 
@@ -1653,7 +1867,7 @@
                     <div id="cameraScannerArea" style="display: block;">
                         <div id="reader" style="width: 100%; max-width: 420px; margin: 0 auto; min-height: 250px; background: #000000; border-radius: 12px; overflow: hidden; border: 2px dashed #f59e0b;"></div>
                         <div class="text-center small text-secondary mt-2">
-                            <i class="bi bi-info-circle me-1"></i> เล็งกล้องไปที่ QR Code บนหน้าจอมือถือของสมาชิก
+                            เล็งกล้องไปที่ QR Code บนหน้าจอมือถือของสมาชิก
                         </div>
                     </div>
 
@@ -1679,7 +1893,7 @@
                     <div id="memberFoundPane" class="mt-4" style="display: none;">
                         <div class="p-3 rounded mb-3" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #2563eb;">
                             <div class="d-flex align-items-center gap-3">
-                                <img id="foundMemberAvatar" src="" class="rounded-circle border border-warning" style="width: 58px; height: 58px; object-fit: cover;" onerror="this.onerror=null; this.src='/static/profiles/default_avatar.png';">
+                                <img loading="lazy" decoding="async" id="foundMemberAvatar" src="" class="rounded-circle border border-warning" style="width: 58px; height: 58px; object-fit: cover;" onerror="this.onerror=null; this.src='/static/profiles/default_avatar.png';">
                                 <div class="flex-grow-1">
                                     <div class="d-flex align-items-center gap-2">
                                         <h5 class="fw-bold text-white mb-0" id="foundMemberName">-</h5>
@@ -1693,7 +1907,7 @@
 
                         <!-- Member Wallet Details -->
                         <h6 class="fw-bold text-info mb-2 d-flex align-items-center gap-2">
-                            <i class="bi bi-briefcase-fill"></i> กระเป๋ากระสุนของสมาชิก (พร้อมเบิกซ้อม)
+                            กระเป๋ากระสุนของสมาชิก (พร้อมเบิกซ้อม)
                         </h6>
 
                         <div id="foundMemberWalletList" class="d-flex flex-column gap-2 mb-3">
@@ -1703,7 +1917,7 @@
                         <!-- Dispense Ammo Panel -->
                         <div class="p-3 rounded border border-warning" style="background: rgba(245, 158, 11, 0.08);">
                             <div class="fw-bold text-warning mb-2">
-                                <i class="bi bi-box-arrow-up-right me-1"></i> เบิกกระสุนหน้าสนาม
+                                เบิกกระสุนหน้าสนาม
                             </div>
                             <div class="row g-2 align-items-end">
                                 <div class="col-md-7">
@@ -1728,14 +1942,14 @@
                             </div>
 
                             <button type="button" class="btn btn-success w-100 mt-3 fw-bold py-2 shadow" onclick="submitQuickRangeWithdraw()">
-                                <i class="bi bi-check-circle-fill me-1"></i> ยืนยันเบิกจ่ายกระสุนให้สมาชิก
+                                ยืนยันเบิกจ่ายกระสุนให้สมาชิก
                             </button>
                         </div>
 
                         <!-- Dispense Target Panel (แยกออกมาต่อจากเบิกกระสุน) -->
                         <div id="dispenseTargetSection" class="p-3 rounded border border-success mt-3" style="background: rgba(16, 185, 129, 0.08);">
                             <div class="fw-bold text-success mb-2">
-                                <i class="bi bi-bullseye me-1"></i> เบิกเป้าซ้อมยิงลงช่องยิง
+                                เบิกเป้าซ้อมยิงลงช่องยิง
                             </div>
                             <div class="row g-2 align-items-end">
                                 <div class="col-md-7">
@@ -1761,14 +1975,14 @@
                             </div>
 
                             <button type="button" class="btn btn-outline-success w-100 mt-3 fw-bold py-2" onclick="submitQuickTargetWithdraw()">
-                                <i class="bi bi-check-circle me-1"></i> ยืนยันเบิกเป้าให้สมาชิก
+                                ยืนยันเบิกเป้าให้สมาชิก
                             </button>
                         </div>
 
                         <!-- Return Action Panel (Operator-only) -->
                         <div id="returnAmmoSection" class="p-3 rounded border border-info mt-3" style="background: rgba(56, 189, 248, 0.08); display: none;">
                             <div class="fw-bold text-info mb-2">
-                                <i class="bi bi-box-arrow-in-down-left me-1"></i> รับคืนกระสุน / เป้าเข้ากระเป๋าสมาชิก (ใช้ไม่หมด)
+                                รับคืนกระสุน / เป้าเข้ากระเป๋าสมาชิก (ใช้ไม่หมด)
                             </div>
                             <div class="row g-2 align-items-end">
                                 <div class="col-md-7">
@@ -1787,7 +2001,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-info" onclick="fillMaxReturnAmount()">คืนทั้งหมดที่เบิกไป</button>
                             </div>
                             <button type="button" class="btn btn-info text-dark w-100 mt-3 fw-bold py-2 shadow" onclick="submitQuickRangeReturn()">
-                                <i class="bi bi-arrow-return-left me-1"></i> ยืนยันรับคืนเข้ากระเป๋าสมาชิก
+                                ยืนยันรับคืนเข้ากระเป๋าสมาชิก
                             </button>
                         </div>
                     </div>
@@ -1916,7 +2130,7 @@
             }
 
             if (isSub && amount > currentModalQty) {
-                alert(`⚠️ ผิดพลาด: ไม่สามารถสั่งลด ${amount.toLocaleString()} ${currentModalUnit} ได้!\nเนื่องจากในคลังมีคงเหลือเพียง ${currentModalQty.toLocaleString()} ${currentModalUnit}`);
+                alert(`ผิดพลาด: ไม่สามารถสั่งลด ${amount.toLocaleString()} ${currentModalUnit} ได้!\nเนื่องจากในคลังมีคงเหลือเพียง ${currentModalQty.toLocaleString()} ${currentModalUnit}`);
                 amountInput.focus();
                 return false;
             }
@@ -2046,10 +2260,9 @@
                             .catch(e => {
                                 document.getElementById('reader').innerHTML = `
                                     <div class="p-4 text-center text-secondary">
-                                        <i class="bi bi-camera-video-off fs-2 mb-2 text-warning d-block"></i>
                                         ไม่สามารถเปิดกล้องได้ หรือยังไม่ได้รับอนุญาตให้ใช้กล้อง<br>
                                         <button type="button" class="btn btn-sm btn-outline-info mt-3" onclick="switchScannerMode('manual')">
-                                            <i class="bi bi-keyboard me-1"></i> ใช้โหมดยิงบาร์โค้ด / พิมพ์ค้นหาแทน
+                                            ใช้โหมดยิงบาร์โค้ด / พิมพ์ค้นหาแทน
                                         </button>
                                     </div>
                                 `;
@@ -2328,6 +2541,42 @@
                 alert('เกิดข้อผิดพลาดในการบันทึกข้อมูลการเบิกเป้า');
             });
         }
+
+        // Inventory Category Filter & Live Low-Stock KPI Highlight
+        function filterInventory(cat, btnEl) {
+            document.querySelectorAll('.inv-filter-pill').forEach(p => p.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            document.querySelectorAll('.inventory-grid .inv-card').forEach(card => {
+                const name = (card.querySelector('.inv-name')?.textContent || '').trim();
+                const isLow = Boolean(card.querySelector('.status-pill.low'));
+                const isOut = Boolean(card.querySelector('.status-pill.out'));
+                let cardCat = 'ammo';
+                if (name.includes('เป้า')) cardCat = 'target';
+                else if (name.includes('BB') || name.includes('แก๊ส')) cardCat = 'airsoft';
+
+                let show = true;
+                if (cat === 'alert') show = (isLow || isOut);
+                else if (cat !== 'all') show = (cardCat === cat);
+                card.classList.toggle('filtered-hidden', !show);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let lowOrOut = 0;
+            document.querySelectorAll('.inventory-grid .inv-card').forEach(card => {
+                if (card.querySelector('.status-pill.out')) {
+                    card.classList.add('state-out');
+                    lowOrOut++;
+                } else if (card.querySelector('.status-pill.low')) {
+                    card.classList.add('state-low');
+                    lowOrOut++;
+                }
+            });
+            const countEl = document.getElementById('kpiLowStockCount');
+            const cardEl = document.getElementById('kpiLowStockCard');
+            if (countEl) countEl.textContent = lowOrOut;
+            if (cardEl && lowOrOut > 0) cardEl.classList.add('kpi-danger');
+        });
 
         // PWA Service Worker Registration
         if ('serviceWorker' in navigator) {
