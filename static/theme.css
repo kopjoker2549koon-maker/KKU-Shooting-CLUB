@@ -1,0 +1,484 @@
+/* ============================================================
+   KKU SHOOTING CLUB — SHARED LIGHT / DARK THEME SYSTEM
+   Default: dark (preserves original tactical dark UI)
+   Light mode: html[data-theme="light"]
+   ============================================================ */
+
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #fbbf24;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.2;
+}
+
+.theme-toggle-btn:hover {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: rgba(251, 191, 36, 0.55);
+}
+
+.theme-toggle-floating {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1200;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(8px);
+}
+
+html[data-theme="light"] .theme-toggle-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .theme-toggle-btn:hover {
+    background: #f8fafc;
+    border-color: #0284c7;
+    color: #0284c7;
+}
+
+/* ---------------- GLOBAL LIGHT OVERRIDES ---------------- */
+html[data-theme="light"] body {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .text-white:not(.btn):not(.badge):not(.status-pill) {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .text-secondary,
+html[data-theme="light"] .text-muted {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .text-info {
+    color: #0284c7 !important;
+}
+
+html[data-theme="light"] .bg-dark {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .border-secondary {
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .form-control-dark,
+html[data-theme="light"] .minimal-control,
+html[data-theme="light"] .form-select.bg-dark,
+html[data-theme="light"] .form-control.bg-dark {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .form-control-dark::placeholder,
+html[data-theme="light"] .minimal-control::placeholder {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="light"] .modal-content {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .btn-close-white {
+    filter: none !important;
+}
+
+/* ---------------- MEMBER PAGE (HUD) ---------------- */
+html[data-theme="light"] .top-navbar {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-bottom: 1px solid #e2e8f0;
+    backdrop-filter: blur(12px);
+}
+
+html[data-theme="light"] .brand-text {
+    color: #0f172a !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] .nav-btn {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .nav-btn:hover,
+html[data-theme="light"] .nav-btn.active {
+    color: #0f172a !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] .nav-btn::before,
+html[data-theme="light"] .nav-btn::after,
+html[data-theme="light"] .nav-btn.active::before,
+html[data-theme="light"] .nav-btn.active::after {
+    color: #0284c7 !important;
+    text-shadow: 0 0 8px rgba(2, 132, 199, 0.4) !important;
+}
+
+html[data-theme="light"] .nav-divider {
+    background: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .user-tier-pill {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border-color: #bae6fd !important;
+}
+
+html[data-theme="light"] .btn-exit {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+    border-color: #fca5a5 !important;
+}
+
+html[data-theme="light"] .hud-mode-track {
+    background: rgba(15, 23, 42, 0.08) !important;
+    border-color: rgba(15, 23, 42, 0.08) !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .mode-slider-thumb {
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14), 0 0.5px 1px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .mode-slider-thumb.is-ipsc {
+    background: #ffffff !important;
+}
+
+html[data-theme="light"] .mode-switch-btn {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .mode-switch-btn.active-std {
+    color: #0284c7 !important;
+    background: transparent !important;
+}
+
+html[data-theme="light"] .mode-switch-btn.active-ipsc {
+    color: #d97706 !important;
+    background: transparent !important;
+}
+
+html[data-theme="light"] .stage-screen {
+    background-image: none !important;
+    background: radial-gradient(circle at 72% 45%, #e2e8f0 0%, #f8fafc 75%) !important;
+}
+
+html[data-theme="light"] .panel-left-content {
+    background: linear-gradient(90deg, rgba(248, 250, 252, 0.97) 0%, rgba(241, 245, 249, 0.92) 85%, rgba(248, 250, 252, 0) 100%) !important;
+}
+
+html[data-theme="light"] .gun-headline {
+    color: #0f172a !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] .gun-sub-caliber,
+html[data-theme="light"] .selector-label {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .gun-model-btn,
+html[data-theme="light"] .ammo-choice-btn {
+    background: #ffffff !important;
+    color: #334155 !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .gun-model-btn.active {
+    background: #fef3c7 !important;
+    color: #b45309 !important;
+    border-color: #f59e0b !important;
+}
+
+html[data-theme="light"] .ammo-choice-btn.active {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border-color: #0284c7 !important;
+}
+
+html[data-theme="light"] .package-mini-table th {
+    color: #475569 !important;
+    border-bottom-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .package-mini-table td {
+    border-bottom-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .pkg-title {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .pkg-tagline {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] .pkg-price {
+    color: #d97706 !important;
+}
+
+html[data-theme="light"] .stepper-unit {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .stepper-btn,
+html[data-theme="light"] .stepper-val {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .btn-add-cart-action {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-color: #0f172a !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16) !important;
+}
+
+html[data-theme="light"] .btn-add-cart-action:hover {
+    background: #0284c7 !important;
+    border-color: #0284c7 !important;
+}
+
+html[data-theme="light"] .revolver-cylinder {
+    border: none !important;
+    background: transparent !important;
+    filter: none !important;
+}
+
+html[data-theme="light"] .revolver-svg-body .cyl-body {
+    fill: none !important;
+    stroke: rgba(15, 23, 42, 0.32) !important;
+}
+
+html[data-theme="light"] .revolver-svg-body .cyl-body-ipsc {
+    fill: none !important;
+    stroke: rgba(180, 83, 9, 0.45) !important;
+}
+
+html[data-theme="light"] .revolver-svg-body .cyl-hub-well {
+    fill: none !important;
+    stroke: rgba(15, 23, 42, 0.25) !important;
+}
+
+html[data-theme="light"] .revolver-svg-body .cyl-dividers {
+    stroke: rgba(15, 23, 42, 0.16) !important;
+}
+
+html[data-theme="light"] .revolver-svg-body .cyl-dividers-ipsc {
+    stroke: rgba(180, 83, 9, 0.22) !important;
+}
+
+html[data-theme="light"] .chamber-inner img {
+    filter: brightness(0.15) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.25)) !important;
+}
+
+html[data-theme="light"] .chamber.active .chamber-inner img {
+    filter: brightness(0) drop-shadow(0 0 10px rgba(2, 132, 199, 0.55)) !important;
+}
+
+html[data-theme="light"] .aim-indicator {
+    border-right-color: #0284c7 !important;
+    filter: drop-shadow(0 0 6px rgba(2, 132, 199, 0.55)) !important;
+}
+
+html[data-theme="light"] .side-flyout {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-left-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .drawer-title {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .drawer-header,
+html[data-theme="light"] .drawer-section,
+html[data-theme="light"] .drawer-row {
+    border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .pay-modal-card,
+html[data-theme="light"] .receipt-ticket {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+@media (max-width: 991px) {
+    html[data-theme="light"] .nav-center-menu {
+        background: rgba(255, 255, 255, 0.96) !important;
+        border-bottom-color: #e2e8f0 !important;
+    }
+    html[data-theme="light"] .hud-mode-switcher {
+        background: rgba(255, 255, 255, 0.94) !important;
+    }
+    html[data-theme="light"] .panel-left-content {
+        background: transparent !important;
+    }
+    html[data-theme="light"] .mobile-gun-bar {
+        background: rgba(255, 255, 255, 0.96) !important;
+        border-top-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] .mobile-gun-tab.active {
+        background: #e0f2fe !important;
+        color: #0284c7 !important;
+        border-color: #7dd3fc !important;
+    }
+}
+
+/* ---------------- OPERATOR & GOD DASHBOARDS ---------------- */
+html[data-theme="light"] .executive-navbar,
+html[data-theme="light"] .operator-navbar,
+html[data-theme="light"] .op-navbar,
+html[data-theme="light"] .navbar-custom {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .brand-title,
+html[data-theme="light"] .brand-title-main,
+html[data-theme="light"] .section-title,
+html[data-theme="light"] .section-heading-clean,
+html[data-theme="light"] .inv-name,
+html[data-theme="light"] .inv-count-val,
+html[data-theme="light"] .kpi-value,
+html[data-theme="light"] .stock-val {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .kpi-card,
+html[data-theme="light"] .content-card,
+html[data-theme="light"] .workspace-card,
+html[data-theme="light"] .inv-card,
+html[data-theme="light"] .stock-card-mini,
+html[data-theme="light"] .order-card,
+html[data-theme="light"] .order-card-row,
+html[data-theme="light"] .scanner-card,
+html[data-theme="light"] .stat-card {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .btn-manage-stock {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .btn-manage-stock:hover {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-color: #0f172a !important;
+}
+
+html[data-theme="light"] .inv-thumb-box {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .table-custom th {
+    color: #475569 !important;
+    border-bottom-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .table-custom td {
+    color: #0f172a !important;
+    border-bottom-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .executive-tabs {
+    border-bottom-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .executive-tabs .nav-link {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .executive-tabs .nav-link.active {
+    color: #0284c7 !important;
+    border-bottom-color: #0284c7 !important;
+}
+
+/* ---------------- MEMBER DIGITAL CARD ---------------- */
+html[data-theme="light"] .top-nav {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-bottom-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .btn-nav-back {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .wallet-summary-card {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+/* ---------------- LOGIN & AUTH PAGES ---------------- */
+html[data-theme="light"] .login-clean-card {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25) !important;
+}
+
+html[data-theme="light"] .login-clean-card #cardTitle {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .role-tabs-container {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .role-tab {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .role-tab.active-member,
+html[data-theme="light"] .role-tab.active-operator {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] .input-clean {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .input-label-clean {
+    color: #334155 !important;
+}
+
+html[data-theme="light"] .register-card,
+html[data-theme="light"] .auth-card,
+html[data-theme="light"] .faq-card {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}

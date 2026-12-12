@@ -21,20 +21,21 @@
 
     <style>
         :root {
-            --bg-main: #0b0f19;
-            --bg-card: #151d30;
-            --bg-card-hover: #1a243c;
-            --border-card: #263352;
+            --bg-main: #090c12;
+            --bg-card: #101624;
+            --bg-card-hover: #151d30;
+            --border-card: rgba(255, 255, 255, 0.09);
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
-            --color-primary: #0ea5e9;
+            --color-primary: #38bdf8;
             --color-success: #10b981;
             --color-warning: #f59e0b;
             --color-danger: #ef4444;
         }
 
         * { box-sizing: border-box; }
+        .text-muted { color: #94a3b8 !important; }
 
         body {
             background-color: var(--bg-main);
@@ -50,13 +51,14 @@
 
         /* ---------------- NAVBAR ---------------- */
         .operator-navbar {
-            background: linear-gradient(180deg, #131b2e 0%, #0e1424 100%);
+            background: rgba(9, 12, 18, 0.86);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--border-card);
             padding: 12px 28px;
             position: sticky;
             top: 0;
             z-index: 1020;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
         }
 
         .brand-logo-box {
@@ -136,7 +138,7 @@
 
         .inventory-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
             gap: 16px;
             margin-bottom: 28px;
         }
@@ -144,20 +146,20 @@
         .inv-card {
             background-color: var(--bg-card);
             border: 1px solid var(--border-card);
-            border-radius: 12px;
-            padding: 16px;
+            border-radius: 16px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
             position: relative;
             overflow: hidden;
         }
 
         .inv-card:hover {
-            transform: translateY(-3px);
-            border-color: rgba(14, 165, 233, 0.5);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            transform: translateY(-2px);
+            background-color: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.18);
         }
 
         .inv-card-header {
@@ -209,7 +211,8 @@
             font-size: 2rem;
             font-weight: 700;
             line-height: 1;
-            color: #ffffff;
+            color: #f8fafc;
+            font-variant-numeric: tabular-nums;
         }
 
         .inv-count-unit {
@@ -221,10 +224,12 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             padding: 3px 10px;
             border-radius: 20px;
             font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .status-pill.normal {
@@ -248,36 +253,35 @@
         .btn-manage-stock {
             width: 100%;
             margin-top: 12px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border-card);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             color: #e2e8f0;
             font-family: 'Kanit', sans-serif;
-            font-size: 0.9rem;
-            padding: 7px;
-            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 8px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
             cursor: pointer;
         }
 
         .btn-manage-stock:hover {
-            background: var(--color-primary);
-            border-color: var(--color-primary);
-            color: #ffffff;
-            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.4);
+            background: #f8fafc;
+            border-color: #f8fafc;
+            color: #090c12;
         }
 
         /* ---------------- TAB NAVIGATION ---------------- */
         .workspace-card {
             background-color: var(--bg-card);
             border: 1px solid var(--border-card);
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 40px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 32px;
         }
 
         .nav-tabs-modern {
@@ -699,6 +703,8 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body>
 
@@ -732,6 +738,10 @@
                     </div>
                 </div>
 
+                <a href="{{ url_for('member') }}" class="btn btn-outline-info btn-sm d-flex align-items-center gap-1" style="font-size: 0.85rem;" title="เข้าหน้าซื้อกระสุนและกระเป๋าส่วนตัวของกรรมการ">
+                    <i class="bi bi-bag-check"></i> <span class="d-none d-sm-inline">ซื้อกระสุน / กระเป๋า</span>
+                </a>
+
                 <button type="button" class="btn btn-warning btn-sm fw-bold d-flex align-items-center gap-2 shadow-sm text-dark px-3 py-2" onclick="openRangeScannerModal()">
                     <i class="bi bi-qr-code-scan"></i>
                     <span class="d-none d-sm-inline">สแกนบัตรสมาชิก (Range Scanner)</span>
@@ -743,6 +753,10 @@
                     <i class="bi bi-key-fill"></i> GOD MODE
                 </a>
                 {% endif %}
+
+                <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+                    <i class="bi bi-sun-fill"></i> <span class="theme-label d-none d-md-inline">Light</span>
+                </button>
 
                 <a href="/logout" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1" style="font-size: 0.85rem;">
                     <i class="bi bi-box-arrow-right"></i> ออกจากระบบ
@@ -1194,6 +1208,47 @@
         </div>
 
         <!-- ================= 2. WORKSPACE TABS ================= -->
+        {% if pending_premium and pending_premium|length > 0 %}
+        <div class="workspace-card mb-4" style="border-color: rgba(245, 158, 11, 0.45);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="m-0 text-warning fw-bold"><i class="bi bi-star-fill me-2"></i>คำขอสมัคร / ต่ออายุสมาชิก Premium ({{ pending_premium|length }} รายการ)</h5>
+            </div>
+            {% for pm in pending_premium %}
+            <div class="order-card-row">
+                <div class="order-meta-info">
+                    <span class="order-id-title">{{ pm.prefix or '' }}{{ pm.first_name or pm.username }} {{ pm.last_name or '' }} (@{{ pm.username }})</span>
+                    <span class="order-user-name">
+                        {% if pm.user_type == 'external' %}
+                            <span class="badge bg-warning text-dark">บุคคลภายนอก • 300 ฿/ปี</span>
+                        {% else %}
+                            <span class="badge bg-info text-dark">นักศึกษา/บุคลากร มข. • 100 ฿</span>
+                        {% endif %}
+                        {{ pm.phone or '' }} • {{ pm.kku_mail or '' }}
+                    </span>
+                    <div class="d-flex gap-2 mt-1 flex-wrap small">
+                        {% if pm.doc_student_card %}<a href="{{ url_for('static', filename='docs/' + pm.doc_student_card) }}" target="_blank" class="text-info">ดูบัตรนักศึกษา/บุคลากร</a>{% endif %}
+                        {% if pm.doc_id_card %}<a href="{{ url_for('static', filename='docs/' + pm.doc_id_card) }}" target="_blank" class="text-info">ดูบัตรประชาชน</a>{% endif %}
+                        {% if pm.doc_house_reg %}<a href="{{ url_for('static', filename='docs/' + pm.doc_house_reg) }}" target="_blank" class="text-info">ดูทะเบียนบ้าน</a>{% endif %}
+                        {% if pm.premium_slip %}<a href="{{ url_for('static', filename='docs/' + pm.premium_slip) }}" target="_blank" class="text-warning fw-bold">ดูสลิป Premium</a>{% endif %}
+                    </div>
+                </div>
+                <div class="order-actions-box">
+                    <form method="POST" class="d-inline">
+                        <input type="hidden" name="action" value="approve_premium">
+                        <input type="hidden" name="user_id" value="{{ pm.id }}">
+                        <button type="submit" class="btn btn-sm btn-success fw-bold">อนุมัติ Premium</button>
+                    </form>
+                    <form method="POST" class="d-inline">
+                        <input type="hidden" name="action" value="reject_premium">
+                        <input type="hidden" name="user_id" value="{{ pm.id }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">ปฏิเสธ</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         <div class="workspace-card">
             
             <div class="nav-tabs-modern">
@@ -1387,9 +1442,9 @@
                                         <div style="font-size: 0.75rem; color: #f87171; margin-top:2px;">{{ ord.reject_reason or '-' }}</div>
                                     {% endif %}
                                 </td>
-                                <td style="font-size:0.82rem; color:#94a3b8;">
-                                    <div>{{ ord.reviewed_by or '-' }}</div>
-                                    <small class="text-muted">{{ ord.reviewed_at or '' }}</small>
+                                <td style="font-size:0.84rem;">
+                                    <div class="fw-semibold text-white">{{ ord.reviewed_by or '-' }}</div>
+                                    <div class="small text-muted" style="font-variant-numeric: tabular-nums;">{{ ord.reviewed_at or '' }}</div>
                                 </td>
                                 <td>
                                     {% if ord.slip_image %}

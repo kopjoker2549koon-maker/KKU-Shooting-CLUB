@@ -323,8 +323,13 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body>
+    <button type="button" class="theme-toggle-btn theme-toggle-floating" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+        <i class="bi bi-sun-fill"></i> <span class="theme-label">Light</span>
+    </button>
 
     <div class="minimal-register-container">
         <div class="minimal-card">
@@ -366,6 +371,24 @@
                     <button type="button" class="btn-avatar-chip" onclick="document.getElementById('profile_image').click();">
                         <i class="bi bi-camera me-1"></i> เลือกรูปโปรไฟล์
                     </button>
+                </div>
+
+                <!-- 0. ประเภทผู้สมัคร (ภายใน มข. vs บุคคลภายนอก) -->
+                <div class="minimal-section-heading">
+                    <i class="bi bi-diagram-3"></i> ประเภทผู้สมัคร
+                </div>
+                <input type="hidden" name="user_type" id="regUserType" value="{{ form_data.get('user_type', 'internal') if form_data else 'internal' }}">
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <button type="button" id="btnTypeInternal" class="btn w-100 py-2 fw-bold border-info bg-info bg-opacity-25 text-info" onclick="setApplicantType('internal')">
+                            <i class="bi bi-mortarboard-fill me-1"></i> นักศึกษา / บุคลากร มข.
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" id="btnTypeExternal" class="btn w-100 py-2 fw-bold border-secondary text-secondary" onclick="setApplicantType('external')">
+                            <i class="bi bi-person-badge me-1"></i> บุคคลภายนอก
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 1. ข้อมูลเข้าสู่ระบบ -->
@@ -445,33 +468,33 @@
 
                 <!-- 3. ข้อมูลนักศึกษา & ติดต่อ -->
                 <div class="minimal-section-heading mt-3">
-                    <i class="bi bi-mortarboard"></i> ข้อมูลนักศึกษาและการติดต่อ
+                    <i class="bi bi-mortarboard"></i> <span id="affiliationHeadingText">ข้อมูลนักศึกษา/บุคลากร และการติดต่อ</span>
                 </div>
 
                 <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label-minimal">รหัสนักศึกษา <span class="text-danger">*</span> <small class="text-info">(มีขีด -)</small></label>
+                    <div class="col-md-6 internal-only-field">
+                        <label class="form-label-minimal">รหัสนักศึกษา / รหัสบุคลากร <span class="text-danger">*</span></label>
                         <input type="text" 
                                name="student_id" 
                                id="regStudentId"
                                class="form-control minimal-control" 
                                value="{{ form_data.student_id if form_data else '' }}"
-                               placeholder="เช่น 663050123-4" 
+                               placeholder="เช่น 663050123-4 หรือรหัสบุคลากร" 
                                required>
                         <small id="studentIdHint" class="field-inline-msg text-secondary">เช่น 663050123-4</small>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label-minimal">คณะ (Faculty) <span class="text-danger">*</span></label>
+                    <div class="col-md-6 internal-only-field">
+                        <label class="form-label-minimal">คณะ / หน่วยงาน <span class="text-danger">*</span></label>
                         <input type="text" 
                                name="faculty" 
                                id="regFaculty"
                                class="form-control minimal-control" 
                                value="{{ form_data.faculty if form_data else '' }}"
-                               placeholder="เช่น วิศวกรรมศาสตร์ หรือ EN" 
+                               placeholder="เช่น วิศวกรรมศาสตร์ หรือ กพศ." 
                                required>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label-minimal">ชั้นปี <span class="text-danger">*</span></label>
+                    <div class="col-md-4 internal-only-field">
+                        <label class="form-label-minimal">ชั้นปี / สถานภาพ <span class="text-danger">*</span></label>
                         <select name="academic_year" id="regAcademicYear" class="form-select minimal-control" required>
                             <option value="" disabled {% if not form_data or not form_data.get('academic_year') %}selected{% endif %}>เลือกชั้นปี</option>
                             <option value="1" {% if form_data and form_data.get('academic_year') == '1' %}selected{% endif %}>ปี 1</option>
@@ -483,7 +506,7 @@
                             <option value="บุคลากร" {% if form_data and form_data.get('academic_year') == 'บุคลากร' %}selected{% endif %}>บุคลากร/อาจารย์</option>
                         </select>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4" id="phoneCol">
                         <label class="form-label-minimal">เบอร์โทรศัพท์ <span class="text-danger">*</span></label>
                         <input type="tel" 
                                name="phone" 
@@ -493,8 +516,8 @@
                                placeholder="เช่น 0812345678" 
                                required>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label-minimal">KKU Mail (@kkumail.com) <span class="text-danger">*</span></label>
+                    <div class="col-md-4" id="emailCol">
+                        <label class="form-label-minimal" id="emailLabelText">อีเมล มข. (@kkumail.com / @kku.ac.th) <span class="text-danger">*</span></label>
                         <input type="email" 
                                name="kku_mail" 
                                id="regKkuMail"
@@ -502,7 +525,57 @@
                                value="{{ form_data.kku_mail if form_data else '' }}"
                                placeholder="เช่น student@kkumail.com" 
                                required>
-                        <small id="kkuMailHint" class="field-inline-msg text-secondary">* บังคับใช้อีเมล @kkumail.com เท่านั้น</small>
+                        <small id="kkuMailHint" class="field-inline-msg text-secondary">* บังคับใช้อีเมล @kkumail.com หรือ @kku.ac.th</small>
+                    </div>
+                </div>
+
+                <!-- 4. เอกสารยืนยันตัวตนประกอบการสมัคร -->
+                <div class="minimal-section-heading mt-3">
+                    <i class="bi bi-file-earmark-arrow-up"></i> เอกสารประกอบการสมัคร <span class="text-danger">*</span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6" id="docStudentBox">
+                        <label class="form-label-minimal">1. สำเนาบัตรนักศึกษา / หน้าบัตรนักศึกษาตัวจริง (หรือบัตรบุคลากร) <span class="text-danger">*</span></label>
+                        <input type="file" name="doc_student_card" id="docStudentCard" class="form-control minimal-control" accept="image/*,.pdf" required>
+                    </div>
+                    <div class="col-md-6" id="docIdBox">
+                        <label class="form-label-minimal" id="docIdLabel">2. สำเนาบัตรประชาชน <span class="text-danger">*</span></label>
+                        <input type="file" name="doc_id_card" id="docIdCard" class="form-control minimal-control" accept="image/*,.pdf" required>
+                    </div>
+                    <div class="col-md-6" id="docHouseBox" style="display: none;">
+                        <label class="form-label-minimal">2. สำเนาทะเบียนบ้าน <span class="text-danger">*</span></label>
+                        <input type="file" name="doc_house_reg" id="docHouseReg" class="form-control minimal-control" accept="image/*,.pdf">
+                    </div>
+                </div>
+
+                <!-- 5. สมัครสมาชิก Premium -->
+                <div class="p-3 mb-3" style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="text-warning" style="font-size: 0.95rem;"><i class="bi bi-star-fill me-1"></i> สิทธิ์สมาชิก Premium ชมรมยิงปืน มข.</strong>
+                        <span class="badge bg-warning text-dark" id="premiumFeeBadge">100 บาท / ตลอดสถานภาพ มข.</span>
+                    </div>
+                    <div id="premiumInternalDesc" class="small text-secondary mb-2">
+                        • นักศึกษาและบุคลากร มข. (ไม่บังคับสมัคร)<br>
+                        • ได้รับส่วนลดค่ากระสุนตามแพ็กเกจ (10%) • ค่าสมัคร 100 บาท/คน • ใช้ได้ตลอดช่วงที่เป็นนักศึกษาและบุคลากรอยู่
+                    </div>
+                    <div id="premiumExternalDesc" class="small text-secondary mb-2" style="display: none;">
+                        • บุคคลภายนอก (<strong class="text-warning">บังคับสมัคร</strong>)<br>
+                        • สามารถเข้าใช้สนามของชมรมได้ • ค่าสมัคร 300 บาท/คน/ปี • ต้องต่ออายุทุกปี
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="want_premium" value="1" id="wantPremiumCheck" onchange="togglePremiumSlipBox()">
+                        <label class="form-check-label fw-semibold text-white" for="wantPremiumCheck" id="wantPremiumLabel">
+                            ต้องการสมัครสมาชิก Premium (100 บาท)
+                        </label>
+                    </div>
+                    <div id="premiumSlipArea" style="display: none;" class="mt-2 pt-2 border-top border-secondary">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <img src="{{ url_for('static', filename='qr_promptpay.png') }}" alt="QR PromptPay" style="width: 84px; height: 84px; border-radius: 8px; background: #fff; padding: 4px; object-fit: contain;">
+                            <div class="flex-grow-1">
+                                <label class="form-label-minimal">แนบสลิปโอนเงินค่าสมัคร Premium <span class="text-danger">*</span></label>
+                                <input type="file" name="premium_slip" id="premiumSlipInput" class="form-control minimal-control" accept="image/*">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -596,28 +669,79 @@
             });
         }
 
+        function setApplicantType(type) {
+            document.getElementById('regUserType').value = type;
+            const isExt = (type === 'external');
+            const btnInt = document.getElementById('btnTypeInternal');
+            const btnExt = document.getElementById('btnTypeExternal');
+            btnInt.className = isExt ? 'btn w-100 py-2 fw-bold border-secondary text-secondary' : 'btn w-100 py-2 fw-bold border-info bg-info bg-opacity-25 text-info';
+            btnExt.className = isExt ? 'btn w-100 py-2 fw-bold border-warning bg-warning bg-opacity-25 text-warning' : 'btn w-100 py-2 fw-bold border-secondary text-secondary';
+
+            document.querySelectorAll('.internal-only-field').forEach(el => {
+                el.style.display = isExt ? 'none' : '';
+                el.querySelectorAll('input, select').forEach(inp => inp.required = !isExt);
+            });
+            document.getElementById('phoneCol').className = isExt ? 'col-md-6' : 'col-md-4';
+            document.getElementById('emailCol').className = isExt ? 'col-md-6' : 'col-md-4';
+            document.getElementById('emailLabelText').innerHTML = isExt
+                ? 'อีเมลติดต่อ <span class="text-danger">*</span>'
+                : 'อีเมล มข. (@kkumail.com / @kku.ac.th) <span class="text-danger">*</span>';
+            document.getElementById('regKkuMail').placeholder = isExt ? 'เช่น name@gmail.com' : 'เช่น student@kkumail.com';
+
+            document.getElementById('docStudentBox').style.display = isExt ? 'none' : '';
+            document.getElementById('docStudentCard').required = !isExt;
+            document.getElementById('docHouseBox').style.display = isExt ? '' : 'none';
+            document.getElementById('docHouseReg').required = isExt;
+            document.getElementById('docIdLabel').innerHTML = isExt ? '1. สำเนาบัตรประชาชน <span class="text-danger">*</span>' : '2. สำเนาบัตรประชาชน <span class="text-danger">*</span>';
+
+            document.getElementById('premiumInternalDesc').style.display = isExt ? 'none' : '';
+            document.getElementById('premiumExternalDesc').style.display = isExt ? '' : 'none';
+            document.getElementById('premiumFeeBadge').textContent = isExt ? '300 บาท / ปี (บังคับ)' : '100 บาท / ตลอดสถานภาพ มข.';
+
+            const premCheck = document.getElementById('wantPremiumCheck');
+            const premLabel = document.getElementById('wantPremiumLabel');
+            if (isExt) {
+                premCheck.checked = true;
+                premCheck.onclick = () => false;
+                premLabel.textContent = 'สมัครสมาชิก Premium บุคคลภายนอก (300 บาท/ปี • บังคับ)';
+            } else {
+                premCheck.onclick = null;
+                premLabel.textContent = 'ต้องการสมัครสมาชิก Premium (100 บาท • ไม่บังคับ)';
+            }
+            togglePremiumSlipBox();
+            if (regKkuMail) regKkuMail.dispatchEvent(new Event('input'));
+        }
+
+        function togglePremiumSlipBox() {
+            const checked = document.getElementById('wantPremiumCheck').checked;
+            document.getElementById('premiumSlipArea').style.display = checked ? '' : 'none';
+            document.getElementById('premiumSlipInput').required = checked;
+        }
+
         const regKkuMail = document.getElementById('regKkuMail');
         const kkuMailHint = document.getElementById('kkuMailHint');
         if (regKkuMail && kkuMailHint) {
             regKkuMail.addEventListener('input', function() {
                 const val = this.value.trim().toLowerCase();
+                const isExt = document.getElementById('regUserType').value === 'external';
                 if (!val) {
-                    kkuMailHint.textContent = '* บังคับใช้อีเมล @kkumail.com เท่านั้น';
+                    kkuMailHint.textContent = isExt ? '* ระบุอีเมลสำหรับติดต่อ' : '* บังคับใช้อีเมล @kkumail.com หรือ @kku.ac.th';
                     kkuMailHint.className = 'field-inline-msg text-secondary';
                     this.classList.remove('input-error', 'input-valid');
-                } else if (val.endsWith('@kkumail.com')) {
-                    kkuMailHint.textContent = '✓ อีเมล KKU Mail ถูกต้อง';
+                } else if (isExt ? val.includes('@') : (val.endsWith('@kkumail.com') || val.endsWith('@kku.ac.th'))) {
+                    kkuMailHint.textContent = 'อีเมลถูกต้อง';
                     kkuMailHint.className = 'field-inline-msg text-success';
                     this.classList.remove('input-error');
                     this.classList.add('input-valid');
                 } else {
-                    kkuMailHint.textContent = '⚠️ ต้องลงท้ายด้วย @kkumail.com เท่านั้น';
+                    kkuMailHint.textContent = isExt ? 'กรุณากรอกอีเมลให้ถูกต้อง' : 'ต้องลงท้ายด้วย @kkumail.com หรือ @kku.ac.th';
                     kkuMailHint.className = 'field-inline-msg text-danger';
                     this.classList.remove('input-valid');
                     this.classList.add('input-error');
                 }
             });
         }
+        setApplicantType(document.getElementById('regUserType').value || 'internal');
 
         // AJAX Form Intercept: ถ้ากรอกผิด ไม่ต้องรีเซ็ตฟอร์ม ให้แก้ ณ ช่องนั้นได้เลย
         const registerForm = document.getElementById('registerForm');

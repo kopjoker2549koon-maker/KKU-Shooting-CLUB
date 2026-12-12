@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.secret_key
+*.db-wal
+*.db-shm
+club.db
+backups/
+scratch/
+static/slips/*
+!static/slips/.gitkeep
+*.log

@@ -19,17 +19,17 @@
 
     <style>
         :root {
-            --bg-body: #070a12;
-            --bg-card: #0f172a;
-            --bg-card-hover: #141f36;
-            --bg-input: #0b1120;
-            --border-card: #1e293b;
-            --border-highlight: #334155;
-            --primary-blue: #2563eb;
+            --bg-body: #090c12;
+            --bg-card: #101624;
+            --bg-card-hover: #151d30;
+            --bg-input: #0b101b;
+            --border-card: rgba(255, 255, 255, 0.09);
+            --border-highlight: rgba(255, 255, 255, 0.18);
+            --primary-blue: #38bdf8;
             --accent-gold: #f59e0b;
             --accent-green: #10b981;
             --accent-red: #ef4444;
-            --accent-cyan: #06b6d4;
+            --accent-cyan: #38bdf8;
             --text-main: #f8fafc;
             --text-sub: #94a3b8;
         }
@@ -43,18 +43,18 @@
             min-height: 100vh;
             margin: 0;
             padding-bottom: 50px;
-            background-image: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 60%);
         }
 
         /* ---------------- TOP NAVBAR ---------------- */
         .executive-navbar {
-            background: linear-gradient(180deg, #101827 0%, #0b1120 100%);
+            background: rgba(9, 12, 18, 0.86);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--border-card);
-            padding: 14px 30px;
+            padding: 13px 28px;
             position: sticky;
             top: 0;
             z-index: 1020;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
         }
 
         .brand-title {
@@ -118,6 +118,7 @@
             line-height: 1.1;
             color: #ffffff;
             margin: 0;
+            font-variant-numeric: tabular-nums;
         }
 
         .kpi-subtext {
@@ -270,6 +271,27 @@
             line-height: 1;
         }
 
+        .badge-division, .badge-hash, .table-custom .btn {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 1199px) {
+            .executive-navbar {
+                padding: 10px 18px;
+            }
+            .brand-title {
+                font-size: 1.45rem;
+            }
+            .brand-subtitle {
+                font-size: 0.75rem;
+            }
+            .executive-navbar .btn, .executive-navbar a {
+                font-size: 0.78rem;
+                padding: 6px 10px;
+                white-space: nowrap;
+            }
+        }
+
         @media (max-width: 768px) {
             html, body {
                 overflow-x: hidden;
@@ -318,6 +340,8 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body>
 
@@ -350,6 +374,10 @@
                 <a href="{{ url_for('operator_dashboard') }}" class="btn btn-sm btn-outline-info d-flex align-items-center gap-1">
                     <i class="bi bi-box-seam"></i> หน้าจัดการคลัง (HUD)
                 </a>
+
+                <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+                    <i class="bi bi-sun-fill"></i> <span class="theme-label d-none d-md-inline">Light</span>
+                </button>
 
                 <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1">
                     <i class="bi bi-box-arrow-right"></i> ออกจากระบบ
@@ -384,7 +412,7 @@
                                 กระสุน <strong>{{ "{:,}".format(stats.total_bullets_sold) }}</strong> นัด | เป้า <strong>{{ "{:,}".format(stats.total_targets_sold) }}</strong> แผ่น
                             </div>
                         </div>
-                        <div class="kpi-icon-badge bg-success bg-opacity-15 text-success">
+                        <div class="kpi-icon-badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
                             <i class="bi bi-cash-stack"></i>
                         </div>
                     </div>
@@ -399,10 +427,10 @@
                             <div class="kpi-title">สมาชิกชมรมทั้งหมด (Members)</div>
                             <div class="kpi-value text-info">{{ stats.total_members }} <span style="font-size: 1.2rem; font-family:'Kanit'; font-weight:normal; color:#94a3b8;">คน</span></div>
                             <div class="kpi-subtext">
-                                <i class="bi bi-check-circle-fill text-info me-1"></i>ลงทะเบียนยืนยันผ่าน @kkumail.com
+                                <i class="bi bi-check-circle-fill text-info me-1"></i>ภายใน มข. และบุคคลภายนอก
                             </div>
                         </div>
-                        <div class="kpi-icon-badge bg-info bg-opacity-15 text-info">
+                        <div class="kpi-icon-badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
                             <i class="bi bi-people-fill"></i>
                         </div>
                     </div>
@@ -420,7 +448,7 @@
                                 ปฏิบัติหน้าที่ใน 4 ฝ่ายงานหลัก + 1 ฝ่ายบริหาร
                             </div>
                         </div>
-                        <div class="kpi-icon-badge bg-warning bg-opacity-15 text-warning">
+                        <div class="kpi-icon-badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
                             <i class="bi bi-shield-lock-fill"></i>
                         </div>
                     </div>
@@ -440,7 +468,7 @@
                                 กรรมการใหม่: <strong class="text-warning">{{ stats.pending_operators_count }}</strong> | สลิปรอตรวจ: <strong class="text-warning">{{ stats.pending_orders_count }}</strong>
                             </div>
                         </div>
-                        <div class="kpi-icon-badge bg-danger bg-opacity-15 text-danger">
+                        <div class="kpi-icon-badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
                             <i class="bi bi-hourglass-split"></i>
                         </div>
                     </div>
@@ -484,7 +512,7 @@
                 <div class="content-card">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div class="section-heading-clean m-0">
-                            <i class="bi bi-box-seam-fill text-info"></i> ยอดคงเหลือพัสดุและกระสุนในคลังกลาง (5 รายการ)
+                            <i class="bi bi-box-seam-fill text-info"></i> ยอดคงเหลือพัสดุและกระสุนในคลังกลาง ({{ inventory|length }} รายการ)
                         </div>
                         <a href="{{ url_for('operator_dashboard') }}" class="btn btn-sm btn-outline-info">
                             <i class="bi bi-sliders me-1"></i> เข้าหน้าจัดการสต็อกคลัง
@@ -493,7 +521,7 @@
 
                     <div class="row g-3">
                         {% for item in inventory %}
-                        <div class="col-xl col-md-4 col-sm-6">
+                        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                             <div class="stock-card-mini">
                                 <div class="text-secondary small mb-1">{{ item.ammo_type }}</div>
                                 <div class="d-flex justify-content-between align-items-end">
@@ -701,7 +729,7 @@
 
                 <div class="row g-4">
                     <!-- Form: เพิ่มกรรมการใหม่ -->
-                    <div class="col-lg-4">
+                    <div class="col-xl-4">
                         <div class="content-card">
                             <div class="section-heading-clean">
                                 <i class="bi bi-person-plus-fill text-warning"></i> + แต่งตั้งกรรมการใหม่ (Direct Add)
@@ -735,7 +763,7 @@
                     </div>
 
                     <!-- ทำเนียบคณะกรรมการปัจจุบัน -->
-                    <div class="col-lg-8">
+                    <div class="col-xl-8">
                         <div class="content-card">
                             <div class="section-heading-clean">
                                 <i class="bi bi-shield-lock-fill text-info"></i> ทำเนียบคณะกรรมการชมรม ({{ operators|length }} คน)
@@ -745,9 +773,8 @@
                                     <thead>
                                         <tr>
                                             <th>ID</th>
-                                            <th>USERNAME / ข้อมูล</th>
+                                            <th>โปรไฟล์ / ข้อมูลกรรมการ</th>
                                             <th>ตำแหน่ง</th>
-                                            <th>ความปลอดภัย</th>
                                             <th>รีเซ็ตรหัสผ่าน</th>
                                             <th class="text-end">การจัดการ</th>
                                         </tr>
@@ -757,19 +784,26 @@
                                         <tr>
                                             <td>#{{ op.id }}</td>
                                             <td>
-                                                <div class="fw-bold text-white">{{ op.username }}</div>
-                                                {% if op.first_name %}
-                                                <div class="small text-secondary">{{ op.prefix or '' }}{{ op.first_name }} {{ op.last_name or '' }}</div>
-                                                {% endif %}
-                                                {% if op.student_id %}
-                                                <div class="small text-info font-monospace">{{ op.student_id }}</div>
-                                                {% endif %}
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img src="{{ url_for('static', filename='profiles/' + (op.profile_pic if op.profile_pic else 'default_avatar.png')) }}"
+                                                         onerror="this.src='{{ url_for('static', filename='profiles/default_avatar.png') }}'"
+                                                         alt="{{ op.username }}"
+                                                         style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(56, 189, 248, 0.5); flex-shrink: 0;">
+                                                    <div>
+                                                        <div class="fw-bold text-white">{{ op.username }}</div>
+                                                        {% if op.first_name %}
+                                                        <div class="small text-secondary">{{ op.prefix or '' }}{{ op.first_name }} {{ op.last_name or '' }}</div>
+                                                        {% endif %}
+                                                        {% if op.student_id or op.faculty %}
+                                                        <div class="small text-info font-monospace">
+                                                            {{ op.student_id or '' }}{% if op.student_id and op.faculty %} • {% endif %}{{ op.faculty or '' }}
+                                                        </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
                                             </td>
                                             <td>
                                                 <span class="badge-division">{{ op.position or 'ฝ่ายพัสดุ' }}</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge-hash"><i class="bi bi-shield-lock-fill me-1"></i>SCRYPT HASHED</span>
                                             </td>
                                             <td>
                                                 <form method="POST" class="d-flex gap-1">
@@ -780,16 +814,32 @@
                                                 </form>
                                             </td>
                                             <td class="text-end">
-                                                <form method="POST" onsubmit="return confirm('ยืนยันเพิกถอนสิทธิ์กรรมการ {{ op.username }} หรือไม่?');">
-                                                    <input type="hidden" name="action" value="delete_operator">
-                                                    <input type="hidden" name="user_id" value="{{ op.id }}">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">เพิกถอน</button>
-                                                </form>
+                                                <div class="d-flex justify-content-end gap-1">
+                                                    <button type="button" class="btn btn-sm btn-outline-info"
+                                                            data-username="{{ op.username }}"
+                                                            data-fullname="{{ (op.prefix or '') ~ (op.first_name or '-') ~ ' ' ~ (op.last_name or '') }}"
+                                                            data-position="{{ op.position or 'ฝ่ายพัสดุ' }}"
+                                                            data-student-id="{{ op.student_id or '-' }}"
+                                                            data-faculty="{{ op.faculty or '-' }}"
+                                                            data-year="{{ op.academic_year or '-' }}"
+                                                            data-phone="{{ op.phone or '-' }}"
+                                                            data-email="{{ op.kku_mail or '-' }}"
+                                                            data-pic="{{ url_for('static', filename='profiles/' + (op.profile_pic if op.profile_pic else 'default_avatar.png')) }}"
+                                                            data-created="{{ op.created_at or '-' }}"
+                                                            onclick="openOperatorProfileModal(this)">
+                                                        <i class="bi bi-person-badge"></i> โปรไฟล์
+                                                    </button>
+                                                    <form method="POST" class="d-inline" onsubmit="return confirm('ยืนยันเพิกถอนสิทธิ์กรรมการ {{ op.username }} หรือไม่?');">
+                                                        <input type="hidden" name="action" value="delete_operator">
+                                                        <input type="hidden" name="user_id" value="{{ op.id }}">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">เพิกถอน</button>
+                                                    </form>
+                                                </div>
                                             </td>
                                         </tr>
                                         {% else %}
                                         <tr>
-                                            <td colspan="6" class="text-center text-secondary py-3">ยังไม่มีกรรมการในระบบ</td>
+                                            <td colspan="5" class="text-center text-secondary py-3">ยังไม่มีกรรมการในระบบ</td>
                                         </tr>
                                         {% endfor %}
                                     </tbody>
@@ -803,6 +853,61 @@
 
             <!-- ================= TAB 3: MEMBERS & WALLETS ================= -->
             <div class="tab-pane fade" id="members-pane" role="tabpanel">
+
+                {% if pending_premium and pending_premium|length > 0 %}
+                <div class="content-card mb-4" style="border-color: rgba(245, 158, 11, 0.5);">
+                    <div class="section-heading-clean text-warning">
+                        <i class="bi bi-star-fill text-warning"></i> คำขอสมัคร / ต่ออายุสมาชิก Premium ({{ pending_premium|length }} คน)
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table-custom">
+                            <thead>
+                                <tr>
+                                    <th>ผู้สมัคร</th>
+                                    <th>ประเภท / ค่าสมัคร</th>
+                                    <th>เอกสารแนบ &amp; สลิป</th>
+                                    <th class="text-end">อนุมัติ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pm in pending_premium %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-white">{{ pm.prefix or '' }}{{ pm.first_name or pm.username }} {{ pm.last_name or '' }}</div>
+                                        <div class="small text-secondary">@{{ pm.username }} • {{ pm.kku_mail or '-' }}</div>
+                                    </td>
+                                    <td>
+                                        {% if pm.user_type == 'external' %}
+                                            <span class="badge bg-warning text-dark">บุคคลภายนอก (300 ฿/ปี)</span>
+                                        {% else %}
+                                            <span class="badge bg-info text-dark">มข. (100 ฿ ตลอดสถานภาพ)</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small">
+                                        {% if pm.doc_student_card %}<a href="{{ url_for('static', filename='docs/' + pm.doc_student_card) }}" target="_blank" class="text-info me-2">บัตร นศ.</a>{% endif %}
+                                        {% if pm.doc_id_card %}<a href="{{ url_for('static', filename='docs/' + pm.doc_id_card) }}" target="_blank" class="text-info me-2">บัตร ปชช.</a>{% endif %}
+                                        {% if pm.doc_house_reg %}<a href="{{ url_for('static', filename='docs/' + pm.doc_house_reg) }}" target="_blank" class="text-info me-2">ทะเบียนบ้าน</a>{% endif %}
+                                        {% if pm.premium_slip %}<a href="{{ url_for('static', filename='docs/' + pm.premium_slip) }}" target="_blank" class="text-warning fw-bold">สลิปโอนเงิน</a>{% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <form method="POST" class="d-inline">
+                                            <input type="hidden" name="action" value="approve_premium">
+                                            <input type="hidden" name="user_id" value="{{ pm.id }}">
+                                            <button type="submit" class="btn btn-sm btn-success fw-bold">อนุมัติ</button>
+                                        </form>
+                                        <form method="POST" class="d-inline">
+                                            <input type="hidden" name="action" value="reject_premium">
+                                            <input type="hidden" name="user_id" value="{{ pm.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">ปฏิเสธ</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
 
                 <div class="row g-4">
                     <!-- Form: เพิ่มสมาชิกใหม่ -->
@@ -974,9 +1079,70 @@
         </div>
     </div>
 
+    <!-- Operator Profile Modal -->
+    <div class="modal fade" id="opProfileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: #0f172a; border: 1px solid #334155; color: #f8fafc; border-radius: 16px;">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-person-badge text-info me-2"></i>โปรไฟล์คณะกรรมการ</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-secondary">
+                        <img id="opProfPic" src="" alt="Profile" style="width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8;">
+                        <div>
+                            <h5 class="mb-1 fw-bold text-white" id="opProfName">-</h5>
+                            <div class="small text-info font-monospace mb-1" id="opProfUser">-</div>
+                            <span class="badge-division" id="opProfPos">-</span>
+                        </div>
+                    </div>
+                    <div class="row g-3 small">
+                        <div class="col-6">
+                            <div class="text-secondary">รหัสนักศึกษา</div>
+                            <div class="text-white fw-semibold font-monospace" id="opProfSid">-</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-secondary">ชั้นปี</div>
+                            <div class="text-white fw-semibold" id="opProfYear">-</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-secondary">คณะ / หน่วยงาน</div>
+                            <div class="text-white fw-semibold" id="opProfFaculty">-</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-secondary">เบอร์โทรศัพท์</div>
+                            <div class="text-white fw-semibold" id="opProfPhone">-</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-secondary">KKU Mail</div>
+                            <div class="text-white fw-semibold text-break" id="opProfEmail">-</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-secondary">วันที่ลงทะเบียน</div>
+                            <div class="text-secondary" id="opProfCreated">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        function openOperatorProfileModal(btn) {
+            document.getElementById('opProfPic').src = btn.dataset.pic;
+            document.getElementById('opProfName').textContent = btn.dataset.fullname;
+            document.getElementById('opProfUser').textContent = '@' + btn.dataset.username;
+            document.getElementById('opProfPos').textContent = btn.dataset.position;
+            document.getElementById('opProfSid').textContent = btn.dataset.studentId;
+            document.getElementById('opProfYear').textContent = btn.dataset.year;
+            document.getElementById('opProfFaculty').textContent = btn.dataset.faculty;
+            document.getElementById('opProfPhone').textContent = btn.dataset.phone;
+            document.getElementById('opProfEmail').textContent = btn.dataset.email;
+            document.getElementById('opProfCreated').textContent = btn.dataset.created;
+            new bootstrap.Modal(document.getElementById('opProfileModal')).show();
+        }
         // Real-time search filter for member table
         function filterMembersTable() {
             const input = document.getElementById('memberSearchInput');

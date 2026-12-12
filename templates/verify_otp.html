@@ -302,8 +302,13 @@
             color: #7dd3fc;
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body>
+    <button type="button" class="theme-toggle-btn theme-toggle-floating" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+        <i class="bi bi-sun-fill"></i> <span class="theme-label">Light</span>
+    </button>
 
     <div class="minimal-container">
         <div class="minimal-card">

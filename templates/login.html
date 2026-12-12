@@ -47,9 +47,14 @@
             position: relative;
         }
 
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
         /* ---------------- 1. BACKGROUND & CINEMATIC LAYERS ---------------- */
         .bg-video {
-            position: absolute;
+            position: fixed;
             top: 0;
             left: -5vw;
             width: 110vw;
@@ -61,7 +66,7 @@
         }
 
         .vignette {
-            position: absolute;
+            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
@@ -73,7 +78,7 @@
 
         /* Flash Overlay for transitions */
         .flash-overlay {
-            position: absolute;
+            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
@@ -96,7 +101,7 @@
 
         /* God Mode Wesker Background */
         #godBg {
-            position: absolute;
+            position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
@@ -230,11 +235,12 @@
         }
 
         .login-clean-card {
-            background: rgba(15, 23, 42, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 18px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px var(--theme-glow);
-            backdrop-filter: blur(16px);
+            background: rgba(11, 15, 25, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             padding: 34px 32px;
             transition: box-shadow 0.3s, border-color 0.3s;
         }
@@ -503,39 +509,160 @@
             .terminal-container { right: 3vw; width: 410px; padding: 28px 26px; }
         }
 
+        /* Secret Mobile Override Code Prompt */
+        .god-code-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+        }
+
+        .god-code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #fca5a5;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .god-code-close {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 2px 4px;
+            cursor: pointer;
+        }
+
+        .god-code-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .god-code-input {
+            flex: 1;
+            min-width: 0;
+            background: #090e1a;
+            border: 1.5px solid rgba(239, 68, 68, 0.5);
+            border-radius: 8px;
+            color: #ffffff;
+            font-family: monospace;
+            font-size: 1rem;
+            padding: 8px 10px;
+            outline: none;
+        }
+
+        .god-code-input:focus {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+        }
+
+        .god-code-btn {
+            background: #ef4444;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        html[data-theme="light"] .god-code-input {
+            background: #ffffff;
+            color: #0f172a;
+        }
+
+        html[data-theme="light"] .god-code-header {
+            color: #dc2626;
+        }
+
         @media (max-width: 991px) {
-            .models-container { opacity: 0.25; }
+            body {
+                height: auto;
+                min-height: 100vh;
+                min-height: 100dvh;
+                overflow-y: auto;
+                overflow-x: hidden;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 76px 16px 28px;
+            }
+            .models-container { opacity: 0.25; pointer-events: none; }
+            .brand-header-box {
+                position: relative;
+                top: auto;
+                left: auto;
+                width: 100%;
+                max-width: 440px;
+                margin-bottom: 16px;
+                justify-content: center;
+            }
             .terminal-container {
-                right: 50%;
-                transform: translate(50%, -50%);
-                width: 90%;
+                position: relative;
+                right: auto;
+                top: auto;
+                transform: none;
+                width: 100%;
                 max-width: 440px;
             }
         }
 
         @media (max-width: 576px) {
             html, body { overflow-x: hidden; }
-            .brand-header {
-                left: 16px !important;
-                right: 16px !important;
-                top: 16px !important;
-                max-width: calc(100vw - 32px);
+            body {
+                justify-content: flex-start;
+                padding: 64px 12px 24px;
             }
-            .brand-title-text { font-size: 1.55rem !important; }
+            .brand-header-box {
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+            .brand-club-logo {
+                width: 46px;
+                height: 46px;
+            }
+            .brand-title-group h1 { font-size: 1.7rem; }
+            .brand-title-group p { font-size: 0.8rem; }
             .models-container { display: none; }
             .terminal-container {
-                width: 92%;
-                max-width: calc(100vw - 24px);
-                padding: 24px 18px;
+                width: 100%;
+                max-width: 100%;
+                padding: 0;
             }
-            .brand-name { font-size: 1.25rem; }
-            .role-tab { padding: 9px 8px; font-size: 0.88rem; }
-            .input-clean { font-size: 0.95rem; padding: 11px 12px 11px 40px; }
+            .login-clean-card {
+                padding: 24px 18px;
+                border-radius: 16px;
+            }
+            .role-tabs-container { gap: 4px; padding: 4px; }
+            .role-tab {
+                min-width: 0;
+                padding: 9px 6px;
+                font-size: 0.82rem;
+                gap: 5px;
+                white-space: nowrap;
+            }
+            .role-tab i { font-size: 0.95rem !important; }
+            .input-clean { font-size: 1rem; padding: 11px 40px 11px 40px; }
             .btn-submit-main { padding: 13px; font-size: 1rem; }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body class="member-mode">
+    <button type="button" class="theme-toggle-btn theme-toggle-floating" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+        <i class="bi bi-sun-fill"></i> <span class="theme-label">Light</span>
+    </button>
 
     <!-- Flash Overlay for transitions -->
     <div id="flashOverlay" class="flash-overlay"></div>
@@ -582,10 +709,31 @@
         <div class="login-clean-card">
 
             <div class="card-header-clean d-flex align-items-center gap-3">
-                <img src="{{ url_for('static', filename='club_logo.png') }}" alt="Club Logo" style="width: 52px; height: 52px; object-fit: contain;">
+                <img src="{{ url_for('static', filename='club_logo.png') }}" id="cardClubLogo" alt="Club Logo" style="width: 52px; height: 52px; object-fit: contain;">
                 <div>
                     <h2 id="cardTitle" class="m-0">เข้าสู่ระบบ</h2>
                     <p id="cardSubtitle" class="m-0 text-secondary" style="font-size: 0.88rem;">ชมรมกีฬายิงปืน มหาวิทยาลัยขอนแก่น</p>
+                </div>
+            </div>
+
+            <!-- Secret Override Code Input (for mobile / touch devices) -->
+            <div id="godCodeBox" class="god-code-box" style="display: none;">
+                <div class="god-code-header">
+                    <span><i class="bi bi-shield-lock-fill me-1"></i>SECURITY OVERRIDE CODE</span>
+                    <button type="button" class="god-code-close" onclick="closeGodCodeBox()" aria-label="Close">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="god-code-row">
+                    <input type="text"
+                           id="godCodeInput"
+                           class="god-code-input"
+                           placeholder="กรอกรหัสลับ..."
+                           autocomplete="off"
+                           autocapitalize="none"
+                           autocorrect="off"
+                           spellcheck="false">
+                    <button type="button" class="god-code-btn" onclick="submitGodCode()">ยืนยัน</button>
                 </div>
             </div>
 
@@ -644,7 +792,10 @@
                                placeholder="กรอกชื่อผู้ใช้, รหัสนักศึกษา หรือ @kkumail.com" 
                                required 
                                autofocus 
-                               autocomplete="username">
+                               autocomplete="username"
+                               autocapitalize="none"
+                               autocorrect="off"
+                               spellcheck="false">
                     </div>
                 </div>
 
@@ -791,29 +942,133 @@
             }
         }
 
-        // Quick keys: 1 for Member, 2 for Operator
+        const secretCodeStr = 'wwssadad';
+        const secretCode = secretCodeStr.split('');
+        let keyIndex = 0;
+
+        // Quick keys: 1 for Member, 2 for Operator, and desktop secret code
         document.addEventListener('keydown', function(event) {
-            if (document.activeElement.tagName === 'INPUT') return;
+            if (!event.key) return;
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
 
             if (event.key === '1') { switchRole('member'); return; }
             if (event.key === '2') { switchRole('operator'); return; }
 
             // Secret God Mode Code (wwssadad)
-            if (event.key.toLowerCase() === secretCode[keyIndex]) {
+            const pressed = event.key.toLowerCase();
+            if (pressed === secretCode[keyIndex]) {
                 keyIndex++;
                 if (keyIndex === secretCode.length) {
                     activateGodMode();
                     keyIndex = 0;
                 }
             } else {
-                if (event.key.toLowerCase() === secretCode[0]) keyIndex = 1; else keyIndex = 0;
+                keyIndex = (pressed === secretCode[0]) ? 1 : 0;
             }
         });
 
-        const secretCode = ['w', 'w', 's', 's', 'a', 'd', 'a', 'd'];
-        let keyIndex = 0;
+        const usernameInputEl = document.getElementById('usernameInput');
+        const godCodeBox = document.getElementById('godCodeBox');
+        const godCodeInput = document.getElementById('godCodeInput');
+
+        function openGodCodeBox() {
+            if (!godCodeBox || isGodMode) return;
+            godCodeBox.style.display = 'block';
+            if (godCodeInput) {
+                godCodeInput.value = '';
+                godCodeInput.focus();
+            }
+        }
+
+        function closeGodCodeBox() {
+            if (!godCodeBox) return;
+            godCodeBox.style.display = 'none';
+            if (godCodeInput) godCodeInput.value = '';
+        }
+
+        /** Unlock God Mode if input matches the secret code; clears the field on match. */
+        function tryUnlockWithInput(inputEl) {
+            if (!inputEl) return false;
+            if (inputEl.value.trim().toLowerCase() !== secretCodeStr) return false;
+            inputEl.value = '';
+            closeGodCodeBox();
+            activateGodMode();
+            return true;
+        }
+
+        function submitGodCode() {
+            if (tryUnlockWithInput(godCodeInput)) return;
+            if (godCodeBox) {
+                godCodeBox.classList.remove('shake-anim');
+                void godCodeBox.offsetWidth;
+                godCodeBox.classList.add('shake-anim');
+            }
+            if (godCodeInput) {
+                godCodeInput.value = '';
+                godCodeInput.focus();
+            }
+        }
+
+        // Mobile & soft-keyboard friendly: allow typing the secret code directly into Username or Override Code input
+        [usernameInputEl, godCodeInput].forEach(el => {
+            if (!el) return;
+            el.addEventListener('input', () => tryUnlockWithInput(el));
+        });
+
+        if (godCodeInput) {
+            godCodeInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitGodCode();
+                }
+            });
+        }
+
+        // Secret touch gesture on visible Club Logo: tap 5 times within 2.5s to open Override Code input on mobile
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+        [document.getElementById('cardClubLogo'), document.querySelector('.brand-club-logo')].forEach(logoEl => {
+            if (!logoEl) return;
+            logoEl.addEventListener('click', function() {
+                if (isGodMode) return;
+                logoTapCount++;
+                clearTimeout(logoTapTimer);
+                logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2500);
+                if (logoTapCount >= 5) {
+                    logoTapCount = 0;
+                    clearTimeout(logoTapTimer);
+                    openGodCodeBox();
+                }
+            });
+        });
+
+        // Secret touch gesture: tap Leon's eyes 5 times within 2.5s (for iPad / touch devices)
+        let leonEyeTapCount = 0;
+        let leonEyeTapTimer = null;
+        [charMember, charOperator].forEach(img => {
+            if (!img) return;
+            img.addEventListener('click', function(e) {
+                const rect = img.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const nx = (e.clientX - rect.left) / rect.width;
+                const ny = (e.clientY - rect.top) / rect.height;
+                if (nx >= 0.30 && nx <= 0.70 && ny >= 0.08 && ny <= 0.42) {
+                    leonEyeTapCount++;
+                    clearTimeout(leonEyeTapTimer);
+                    leonEyeTapTimer = setTimeout(() => { leonEyeTapCount = 0; }, 2500);
+                    if (leonEyeTapCount >= 5) {
+                        leonEyeTapCount = 0;
+                        clearTimeout(leonEyeTapTimer);
+                        activateGodMode();
+                    }
+                } else {
+                    leonEyeTapCount = 0;
+                }
+            });
+        });
 
         function activateGodMode() {
+            closeGodCodeBox();
             if (isGodMode) return;
             isGodMode = true;
 

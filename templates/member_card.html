@@ -142,33 +142,26 @@
         }
 
         .club-logo-img {
-            width: 52px;
-            height: 52px;
+            width: 42px;
+            height: 42px;
             object-fit: contain;
             filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
         }
 
         .club-title-th {
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 700;
             color: #ffffff;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             line-height: 1.2;
         }
 
         .club-title-en {
             font-family: 'Teko', sans-serif;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             letter-spacing: 1.5px;
             color: var(--text-gold);
             line-height: 1;
-        }
-
-        .card-tech-icons {
-            display: flex;
-            gap: 10px;
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 1.25rem;
         }
 
         /* Card Body */
@@ -292,13 +285,13 @@
         .qr-canvas-box {
             background: #ffffff;
             padding: 8px;
-            border-radius: 10px;
+            border-radius: 12px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 104px;
-            height: 104px;
+            width: 116px;
+            height: 116px;
             flex-shrink: 0;
             cursor: pointer;
             transition: transform 0.2s ease;
@@ -415,29 +408,6 @@
             transform: scale(0.98);
         }
 
-        .btn-secondary-action {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #e2e8f0;
-            font-weight: 500;
-            padding: 12px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background 0.2s;
-        }
-
-        .btn-secondary-action:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-        }
-
         /* FULLSCREEN QR SCANNER MODAL (Max Brightness Mode) */
         .fullscreen-qr-overlay {
             position: fixed;
@@ -483,13 +453,9 @@
             border: none;
             cursor: pointer;
         }
-
-        @media print {
-            body { background: #ffffff !important; color: #000000 !important; }
-            .top-nav, .action-btn-group, .wallet-summary-card { display: none !important; }
-            .digital-id-card { box-shadow: none !important; border: 2px solid #000000 !important; }
-        }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body>
 
@@ -498,9 +464,9 @@
         <a href="{{ url_for('member') }}" class="btn-nav-back">
             <i class="bi bi-chevron-left"></i> หน้าหลักสมาชิก
         </a>
-        <div class="small text-secondary">
-            <i class="bi bi-shield-check text-success me-1"></i> KKU VERIFIED
-        </div>
+        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+            <i class="bi bi-sun-fill"></i> <span class="theme-label">Light</span>
+        </button>
     </header>
 
     <!-- 2. Digital Membership Card Stage -->
@@ -515,10 +481,9 @@
                         <div class="club-title-en">KKU SHOOTING CLUB</div>
                     </div>
                 </div>
-                <div class="card-tech-icons">
-                    <i class="bi bi-wifi" title="Contactless NFC Compatible"></i>
-                    <i class="bi bi-cpu" title="Secure Smart Pass"></i>
-                </div>
+                <span class="id-num-pill">
+                    NO. KKU-SC-{{ "%04d"|format(user_info.id) }}
+                </span>
             </div>
 
             <!-- Body Details -->
@@ -527,7 +492,6 @@
                     <img src="{{ url_for('static', filename='profiles/' + (user_info.profile_pic if user_info.profile_pic else 'default_avatar.png')) }}" 
                          alt="Member Photo" class="avatar-img"
                          onerror="this.onerror=null; this.src='/static/profiles/default_avatar.png';">
-                    <div class="avatar-status-badge" title="Active Membership"></div>
                 </div>
                 <div class="member-details">
                     <div class="member-name">
@@ -536,14 +500,6 @@
                     <div class="member-std-id">{{ user_info.student_id if user_info.student_id else user_info.username }}</div>
                     <div class="member-faculty">
                         {{ user_info.faculty if user_info.faculty else 'มหาวิทยาลัยขอนแก่น' }} {% if user_info.academic_year %}(ปี {{ user_info.academic_year }}){% endif %}
-                    </div>
-                    <div class="member-badge-row">
-                        <span class="tier-pill">
-                            <i class="bi bi-check-circle-fill"></i> สมาชิกสามัญ
-                        </span>
-                        <span class="id-num-pill">
-                            NO. KKU-SC-{{ "%04d"|format(user_info.id) }}
-                        </span>
                     </div>
                 </div>
             </div>
@@ -555,11 +511,10 @@
                 </div>
                 <div class="qr-guide-wrap">
                     <div class="qr-guide-title">
-                        <span>บัตรเบิกกระสุนสนาม</span>
-                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50" style="font-size: 0.65rem;">SCANNABLE</span>
+                        <span>QR เบิกกระสุน</span>
                     </div>
                     <div class="qr-guide-desc">
-                        ยื่น QR Code นี้ให้กรรมการประจำสนามยิงปืนเพื่อสแกนตัดยอดเบิกกระสุนลงช่องยิง
+                        ยื่นให้กรรมการสแกนเพื่อเบิกกระสุน
                     </div>
                     <div class="qr-click-hint" onclick="openFullscreenQr()">
                         <i class="bi bi-arrows-fullscreen"></i> แตะเพื่อขยายเต็มจอ
@@ -572,10 +527,7 @@
     <!-- 3. Wallet Summary Quick Preview -->
     <section class="wallet-summary-card">
         <div class="d-flex justify-content-between align-items-center">
-            <span class="fw-bold small text-white">
-                <i class="bi bi-briefcase-fill text-info me-1"></i> ยอดคงเหลือในกระเป๋าของคุณ
-            </span>
-            <span class="small text-secondary" style="font-size: 0.75rem;">อัปเดตล่าสุดเรียลไทม์</span>
+            <span class="fw-bold small text-white">ยอดคงเหลือในกระเป๋า</span>
         </div>
         <div class="wallet-grid">
             {% if my_ammo %}
@@ -587,7 +539,7 @@
                 {% endfor %}
             {% else %}
                 <div class="col-12 text-center text-muted py-2" style="grid-column: span 2; font-size: 0.82rem;">
-                    ยังไม่มียอดกระสุนในกระเป๋า (สามารถสั่งซื้อได้ที่หน้าหลัก)
+                    ยังไม่มียอดกระสุนในกระเป๋า
                 </div>
             {% endif %}
         </div>
@@ -597,12 +549,7 @@
     <footer class="action-btn-group">
         <button type="button" class="btn-range-fullscreen" onclick="openFullscreenQr()">
             <i class="bi bi-qr-code-scan fs-5"></i>
-            <span>เปิด QR เต็มจอ (สำหรับยื่นสแกนหน้าช่องยิง)</span>
-        </button>
-
-        <button type="button" class="btn-secondary-action" onclick="window.print()">
-            <i class="bi bi-printer"></i>
-            <span>พิมพ์ / บันทึกบัตรเป็น PDF</span>
+            <span>เปิด QR เต็มจอ</span>
         </button>
     </footer>
 
@@ -641,8 +588,8 @@
         // 1. Generate Card Compact QR
         new QRCode(document.getElementById("cardQrContainer"), {
             text: qrPayload,
-            width: 88,
-            height: 88,
+            width: 116,
+            height: 116,
             colorDark: "#000000",
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.M

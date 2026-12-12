@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <title>ศูนย์ช่วยเหลือ &amp; ผู้ช่วย AI — KKU Shooting Club</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='club_logo.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root[data-theme="dark"] {
+            --bg: #09090b;
+            --surface: #111114;
+            --surface-2: #18181b;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text: #fafafa;
+            --text-2: #a1a1aa;
+            --text-3: #71717a;
+            --accent: #38bdf8;
+            --accent-bg: rgba(56, 189, 248, 0.1);
+            --user-bubble: #0284c7;
+            --user-text: #ffffff;
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        :root[data-theme="light"] {
+            --bg: #fafafa;
+            --surface: #ffffff;
+            --surface-2: #f4f4f5;
+            --border: rgba(0, 0, 0, 0.08);
+            --border-strong: rgba(0, 0, 0, 0.16);
+            --text: #09090b;
+            --text-2: #52525b;
+            --text-3: #a1a1aa;
+            --accent: #0284c7;
+            --accent-bg: rgba(2, 132, 199, 0.08);
+            --user-bubble: #09090b;
+            --user-text: #ffffff;
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* Top Navigation */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: color-mix(in srgb, var(--bg) 82%, transparent);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: -0.01em;
+        }
+
+        .brand img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            color: var(--text);
+            border-color: var(--border-strong);
+            background: var(--surface-2);
+        }
+
+        .nav-link-btn {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            transition: all 0.15s ease;
+        }
+
+        .nav-link-btn:hover {
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+
+        .nav-link-primary {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            background: var(--text);
+            color: var(--bg);
+            transition: opacity 0.15s ease;
+        }
+
+        .nav-link-primary:hover { opacity: 0.88; }
+
+        /* Main Container */
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 56px 24px 100px;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--accent);
+            background: var(--accent-bg);
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.75rem, 4vw, 2.35rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: var(--text-2);
+            font-size: 0.96rem;
+            max-width: 480px;
+            margin: 0 auto 28px;
+        }
+
+        /* Search Bar */
+        .search-box {
+            position: relative;
+            max-width: 540px;
+            margin: 0 auto 24px;
+        }
+
+        .search-box i.bi-search {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-3);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 14px;
+            padding: 14px 46px;
+            font-family: inherit;
+            font-size: 0.94rem;
+            outline: none;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .search-input::placeholder { color: var(--text-3); }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-bg);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-3);
+            cursor: pointer;
+            display: none;
+            font-size: 1rem;
+        }
+
+        .search-clear:hover { color: var(--text); }
+
+        /* Segmented Mode Switcher */
+        .mode-switch {
+            display: inline-flex;
+            padding: 4px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            gap: 4px;
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-2);
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.15s ease;
+        }
+
+        .mode-btn:hover { color: var(--text); }
+
+        .mode-btn.active {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Category Filter */
+        .cat-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cat-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .cat-pill {
+            background: transparent;
+            border: none;
+            color: var(--text-2);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .cat-pill:hover {
+            color: var(--text);
+            background: var(--surface-2);
+        }
+
+        .cat-pill.active {
+            color: var(--accent);
+            background: var(--accent-bg);
+        }
+
+        .toggle-all-btn {
+            background: none;
+            border: none;
+            color: var(--text-3);
+            font-family: inherit;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .toggle-all-btn:hover { color: var(--text); }
+
+        /* Editorial FAQ Accordion (No heavy boxes!) */
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .faq-trigger {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            padding: 20px 4px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 500;
+            line-height: 1.5;
+            transition: color 0.15s ease;
+        }
+
+        .faq-trigger:hover { color: var(--accent); }
+
+        .faq-plus {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-3);
+            flex-shrink: 0;
+            font-size: 1.1rem;
+            transition: transform 0.22s ease, color 0.15s ease;
+        }
+
+        .faq-item.open .faq-plus {
+            transform: rotate(45deg);
+            color: var(--accent);
+        }
+
+        .faq-panel {
+            display: none;
+            padding: 0 4px 22px 4px;
+            color: var(--text-2);
+            font-size: 0.92rem;
+            line-height: 1.75;
+        }
+
+        .faq-item.open .faq-panel {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .faq-panel ul,
+        .faq-panel ol {
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .faq-panel li { margin-bottom: 5px; }
+
+        .faq-panel strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .faq-panel code {
+            background: var(--surface-2);
+            color: var(--accent);
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 0.84em;
+        }
+
+        .ask-ai-link {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 0;
+        }
+
+        .ask-ai-link:hover { text-decoration: underline; }
+
+        /* Empty Search */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-2);
+            display: none;
+        }
+
+        .empty-state p { margin-bottom: 16px; font-size: 0.92rem; }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #09090b;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* AI Chat View */
+        .chat-shell {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            height: 560px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .chat-top {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-identity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: var(--accent-bg);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .chat-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .online-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        .chat-sub {
+            font-size: 0.74rem;
+            color: var(--text-3);
+        }
+
+        .chat-log {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-log::-webkit-scrollbar { width: 5px; }
+        .chat-log::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 3px;
+        }
+
+        .msg {
+            display: flex;
+            flex-direction: column;
+            max-width: 82%;
+            animation: fadeIn 0.18s ease;
+        }
+
+        .msg.user { align-self: flex-end; align-items: flex-end; }
+        .msg.bot { align-self: flex-start; align-items: flex-start; }
+
+        .bubble {
+            padding: 11px 16px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+
+        .msg.user .bubble {
+            background: var(--user-bubble);
+            color: var(--user-text);
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg.bot .bubble {
+            background: var(--surface-2);
+            color: var(--text);
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg.bot .bubble ul,
+        .msg.bot .bubble ol {
+            padding-left: 18px;
+            margin: 6px 0;
+            color: var(--text-2);
+        }
+
+        .msg.bot .bubble code {
+            background: var(--bg);
+            color: var(--accent);
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        .msg-meta {
+            font-size: 0.72rem;
+            color: var(--text-3);
+            margin-top: 5px;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .chip {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-bg);
+        }
+
+        .chat-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        .chat-action:hover { text-decoration: underline; }
+
+        .typing span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--text-3);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.2s infinite ease-in-out;
+        }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .chat-form {
+            padding: 14px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .chat-input:focus { border-color: var(--accent); }
+
+        .send-btn {
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .send-btn:hover { opacity: 0.85; }
+        .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Floating AI Quick Trigger (visible in FAQ mode) */
+        .floating-ai-btn {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 40;
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            border-radius: 999px;
+            padding: 11px 18px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: transform 0.18s ease;
+        }
+
+        .floating-ai-btn:hover { transform: translateY(-2px); }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 640px) {
+            .container { padding: 32px 16px 90px; }
+            .nav-inner { padding: 12px 16px; }
+            .chat-shell { height: 500px; }
+            .msg { max-width: 92%; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a href="{{ url_for('faq') }}" class="brand">
+                <img src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club">
+                <span>KKU Shooting Club</span>
+            </a>
+
+            <div class="nav-actions">
+                <button type="button" class="icon-btn" id="themeToggleBtn" title="สลับโหมดสว่าง / มืด">
+                    <i class="bi bi-sun"></i>
+                </button>
+                {% if logged_in %}
+                    {% if user_role == 'god' %}
+                        <a href="{{ url_for('god_panel') }}" class="nav-link-primary">หน้าผู้ดูแลระบบ</a>
+                    {% elif user_role == 'operator' %}
+                        <a href="{{ url_for('operator_panel') }}" class="nav-link-primary">หน้ากรรมการ</a>
+                    {% else %}
+                        <a href="{{ url_for('member_panel') }}" class="nav-link-primary">หน้าสมาชิก</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link-btn">เข้าสู่ระบบ</a>
+                    <a href="{{ url_for('register') }}" class="nav-link-primary">สมัครสมาชิก</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-eyebrow">
+                <i class="bi bi-bullseye"></i>
+                <span>ศูนย์ช่วยเหลือชมรมกีฬายิงปืน มข.</span>
+            </div>
+            <h1>มีอะไรให้ช่วยไหมครับ?</h1>
+            <p>ค้นหาคำตอบจากคำถามที่พบบ่อย หรือคุยกับผู้ช่วย AI ของชมรมได้ทันที</p>
+
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="faqSearchInput" class="search-input" placeholder="ค้นหาคำถาม เช่น สมัครสมาชิก, .22 LR, PromptPay, OTP...">
+                <button type="button" id="faqSearchClear" class="search-clear" title="ล้างคำค้นหา">
+                    <i class="bi bi-x-circle-fill"></i>
+                </button>
+            </div>
+
+            <div class="mode-switch">
+                <button type="button" class="mode-btn active" id="modeFaqBtn">
+                    <i class="bi bi-journal-text"></i>
+                    <span>คำถามที่พบบ่อย</span>
+                </button>
+                <button type="button" class="mode-btn" id="modeAiBtn">
+                    <i class="bi bi-stars"></i>
+                    <span>คุยกับผู้ช่วย AI</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- View 1: Fixed FAQ -->
+        <section id="faqSection">
+            <div class="cat-bar">
+                <div class="cat-pills" id="categoryPills">
+                    <button type="button" class="cat-pill active" data-cat="all">ทั้งหมด (<span id="faqCountBadge">10</span>)</button>
+                    <button type="button" class="cat-pill" data-cat="membership">สมาชิก &amp; บัตร</button>
+                    <button type="button" class="cat-pill" data-cat="safety">ความปลอดภัย</button>
+                    <button type="button" class="cat-pill" data-cat="ammo">กระสุน &amp; การเงิน</button>
+                    <button type="button" class="cat-pill" data-cat="system">ระบบ &amp; กรรมการ</button>
+                </div>
+                <button type="button" id="toggleAllBtn" class="toggle-all-btn">เปิดทั้งหมด</button>
+            </div>
+
+            <div id="faqListContainer">
+                <div class="faq-item open" data-cat="membership" data-search="สมัครสมาชิก อีเมล kkumail ลงทะเบียน เงื่อนไข รหัสนักศึกษา คณะ">
+                    <button type="button" class="faq-trigger">
+                        <span>สมัครสมาชิกชมรมต้องใช้อะไรบ้าง?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <ul>
+                            <li>ใช้อีเมลสถาบัน <code>@kkumail.com</code> เท่านั้นในการลงทะเบียน</li>
+                            <li>กรอกข้อมูลนักศึกษา (รหัสนักศึกษา คณะ ชั้นปี เบอร์โทร) และอัปโหลดรูปโปรไฟล์</li>
+                            <li>อ่านและยอมรับ <strong>กฎความปลอดภัย 4 ประการ</strong> ก่อนยืนยันการสมัคร</li>
+                        </ul>
+                        <button type="button" class="ask-ai-link" onclick="askAi('สมัครสมาชิกต้องทำยังไง?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-cat="safety" data-search="กฎ ความปลอดภัย 4 ข้อ ปืน อันตราย นิ้ว ลำกล้อง ไกปืน แว่นตา หู">
+                    <button type="button" class="faq-trigger">
+                        <span>กฎความปลอดภัย 4 ประการในการยิงปืนมีอะไรบ้าง?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <ol>
+                            <li><strong>คิดเสมอว่าปืนทุกกระบอกมีกระสุนบรรจุอยู่</strong></li>
+                            <li><strong>ห้ามหันปากลำกล้องไปในทิศทางที่ไม่อยากทำลาย</strong></li>
+                            <li><strong>อย่านำนิ้วเข้าโกร่งไกจนกว่าจะเล็งเป้าหมายพร้อมยิง</strong></li>
+                            <li><strong>ต้องมั่นใจในเป้าหมายและสิ่งที่อยู่ด้านหลังเป้าหมายเสมอ</strong></li>
+                        </ol>
+                        <p style="margin-bottom: 10px;">ควรสวมแว่นตานิรภัยและที่ครอบหูทุกครั้งเมื่ออยู่ในแนวยิง</p>
+                        <button type="button" class="ask-ai-link" onclick="askAi('กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-cat="ammo" data-search="กระสุน .177 .22 lr cci rws เป้า อัดลม ลูกกรด ชนิด">
+                    <button type="button" class="faq-trigger">
+                        <span>ชมรมมีกระสุนและเป้าซ้อมชนิดไหนให้บริการบ้าง?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <ul>
+                            <li><strong>.177 นิ้ว (ลูกเบอร์ 1)</strong> — สำหรับปืนสั้นและปืนยาวอัดลม</li>
+                            <li><strong>.22 LR (CCI Standard Velocity)</strong> — ลูกกรดมาตรฐาน</li>
+                            <li><strong>.22 LR (RWS Target Rifle)</strong> — ลูกกรดสำหรับฝึกซ้อม/แข่งขัน</li>
+                            <li><strong>เป้าปืนสั้นมาตรฐาน</strong> และ <strong>เป้าปืนยาวมาตรฐาน</strong></li>
+                        </ul>
+                        <button type="button" class="ask-ai-link" onclick="askAi('มีกระสุนชนิดไหนให้ซ้อมบ้าง?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-cat="ammo" data-search="สั่งซื้อ กระสุน จ่ายเงิน โอนเงิน promptpay พร้อมเพย์ สลิป ครอป อนุมัติ">
+                    <button type="button" class="faq-trigger">
+                        <span>ขั้นตอนการสั่งซื้อกระสุนและชำระเงินผ่าน PromptPay ทำอย่างไร?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <ol>
+                            <li>เข้าสู่ระบบหน้าสมาชิก (<code>/member</code>) เลือกชนิดและจำนวนกระสุน/เป้าซ้อม</li>
+                            <li>สแกน <strong>QR Code PromptPay</strong> ของชมรมเพื่อชำระเงินตามยอดสุทธิ</li>
+                            <li>อัปโหลดสลิปและครอปตัดภาพให้เห็นยอดและเวลาโอนชัดเจน</li>
+                            <li>เมื่อคณะกรรมการอนุมัติ ยอดอุปกรณ์จะเข้ากระเป๋าของคุณทันที</li>
+                        </ol>
+                        <button type="button" class="ask-ai-link" onclick="askAi('สั่งซื้อกระสุนและจ่ายเงินยังไง?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-cat="membership" data-search="บัตรสมาชิก ดิจิทัล qr code สแกน หน้าสนาม">
+                    <button type="button" class="faq-trigger">
+                        <span>บัตรสมาชิกดิจิทัล (QR Code) ใช้ทำอะไรได้บ้าง?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <p style="margin-bottom: 10px;">
+                            ใช้แสดงให้คณะกรรมการสแกน ณ สนามยิงปืนเพื่อตัดเบิกจ่ายกระสุนและเป้าซ้อมลงช่องยิงแบบเรียลไทม์ (<code>/member/card</code>) หากไม่สะดวกสแกน กรรมการสามารถค้นหาด้วยชื่อหรือรหัสนักศึกษาได้เช่นกัน
+                        </p>
+                        <button type="button" class="ask-ai-link" onclick="askAi('บัตรสมาชิกดิจิทัลใช้งานยังไง?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-cat="ammo" data-search="เบิก กระสุน คืน อุปกรณ์ สนาม ช่องยิง สแกนเนอร์">
+                    <button type="button" class="faq-trigger">
+                        <span>เมื่อซื้อกระสุนแล้ว จะเบิกใช้งานที่สนามยิงปืนอย่างไร?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <p style="margin-bottom: 10px;">
+                            เปิดบัตรสมาชิกดิจิทัลให้คณะกรรมการประจำสนามสแกน QR Code ระบบจะตัดยอดจากกระเป๋าของคุณลงช่องยิงทันที พร้อมบันทึกประวัติการเบิกจ่ายย้อนหลังให้ตรวจสอบได้ตลอดเวลา
+                        </p>
+                        <button type="button" class="ask-ai-link" onclick="askAi('เบิกกระสุนที่สนามยังไง?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-cat="membership" data-search="ลืมรหัสผ่าน password otp รีเซ็ต อีเมล 5 นาที">
+                    <button type="button" class="faq-trigger">
+                        <span>ลืมรหัสผ่านต้องทำอย่างไร?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <p style="margin-bottom: 10px;">
+                            กดที่ลิงก์ <strong>ลืมรหัสผ่าน?</strong> ในหน้าเข้าสู่ระบบ กรอกอีเมล <code>@kkumail.com</code> เพื่อรับรหัส OTP 6 หลัก (มีอายุ 5 นาที) แล้วตั้งรหัสผ่านใหม่ได้ทันที
+                        </p>
+                        <button type="button" class="ask-ai-link" onclick="askAi('ลืมรหัสผ่านทำไง?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-cat="system" data-search="กรรมการ operator เจ้าหน้าที่ ลงทะเบียน อนุมัติ สิทธิ์">
+                    <button type="button" class="faq-trigger">
+                        <span>คณะกรรมการชมรม (Operator) ลงทะเบียนเข้าใช้งานอย่างไร?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <p style="margin-bottom: 10px;">
+                            ในหน้าเข้าสู่ระบบ ให้สลับเป็นโหมดกรรมการ แล้วเลือก <strong>ลงทะเบียนส่งคำขออนุมัติที่นี่</strong> (<code>/register_operator</code>) เมื่อผู้ดูแลระบบสูงสุดอนุมัติแล้วจึงจะเข้าใช้งานหน้า <code>/operator</code> ได้
+                        </p>
+                        <button type="button" class="ask-ai-link" onclick="askAi('กรรมการชมรมสมัครยังไง?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-cat="system" data-search="แอป pwa มือถือ ios android safari chrome ติดตั้ง หน้าจอหลัก">
+                    <button type="button" class="faq-trigger">
+                        <span>สามารถติดตั้งเว็บเป็นแอปบนมือถือได้หรือไม่?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <p style="margin-bottom: 10px;">
+                            ได้ครับ เว็บชมรมรองรับ <strong>PWA</strong> สามารถกด <em>Add to Home Screen</em> (iOS Safari) หรือ <em>Install App</em> (Android Chrome) เพื่อเปิดใช้งานได้เหมือนแอปพลิเคชันจริง
+                        </p>
+                        <button type="button" class="ask-ai-link" onclick="askAi('ติดตั้งเป็นแอปบนมือถือได้ไหม?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-cat="system" data-search="ปลอดภัย ข้อมูล รหัสผ่าน scrypt privacy">
+                    <button type="button" class="faq-trigger">
+                        <span>ข้อมูลส่วนตัวและรหัสผ่านในระบบปลอดภัยแค่ไหน?</span>
+                        <span class="faq-plus">+</span>
+                    </button>
+                    <div class="faq-panel">
+                        <p style="margin-bottom: 10px;">
+                            รหัสผ่านถูกเข้ารหัสทางเดียวด้วยมาตรฐาน <strong>Scrypt</strong> และจำกัดเฉพาะบัญชี <code>@kkumail.com</code> พร้อมใช้ Session แบบ <code>HttpOnly</code> เพื่อป้องกันการเข้าถึงโดยไม่ได้รับอนุญาต
+                        </p>
+                        <button type="button" class="ask-ai-link" onclick="askAi('ข้อมูลส่วนตัวปลอดภัยไหม?')">
+                            ถาม AI เพิ่มเติม <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" id="faqEmptyState">
+                <p>ไม่พบหัวข้อที่ตรงกับคำค้นหา</p>
+                <button type="button" class="btn-accent" id="askAiFromEmptyBtn">
+                    <i class="bi bi-stars"></i>
+                    <span>ถาม AI เกี่ยวกับคำค้นหานี้</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- View 2: AI Chatbot -->
+        <section id="aiSection" class="hidden">
+            <div class="chat-shell">
+                <div class="chat-top">
+                    <div class="chat-identity">
+                        <div class="ai-badge"><i class="bi bi-stars"></i></div>
+                        <div>
+                            <div class="chat-title">
+                                <span>KKU Shoot AI</span>
+                                <span class="online-dot"></span>
+                            </div>
+                            <div class="chat-sub">ผู้ช่วยตอบคำถามชมรมอัตโนมัติ</div>
+                        </div>
+                    </div>
+                    <button type="button" id="clearChatBtn" class="toggle-all-btn">
+                        <i class="bi bi-arrow-clockwise"></i> เริ่มใหม่
+                    </button>
+                </div>
+
+                <div class="chat-log" id="chatMessages"></div>
+
+                <form class="chat-form" id="chatForm">
+                    <input type="text" id="chatInput" class="chat-input" placeholder="พิมพ์คำถามของคุณที่นี่..." autocomplete="off">
+                    <button type="submit" id="chatSendBtn" class="send-btn" title="ส่ง">
+                        <i class="bi bi-arrow-up"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Quick AI Button (shown in FAQ view) -->
+    <button type="button" class="floating-ai-btn" id="floatingAiBtn">
+        <i class="bi bi-stars"></i>
+        <span>ถาม AI</span>
+    </button>
+
+    <script>
+        // Theme toggle (Dark / Light)
+        const htmlEl = document.documentElement;
+        const themeBtn = document.getElementById('themeToggleBtn');
+        const savedTheme = localStorage.getItem('kku_faq_theme') || 'dark';
+        setTheme(savedTheme);
+
+        function setTheme(theme) {
+            htmlEl.setAttribute('data-theme', theme);
+            localStorage.setItem('kku_faq_theme', theme);
+            themeBtn.innerHTML = theme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon"></i>';
+        }
+
+        themeBtn.addEventListener('click', () => {
+            const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        });
+
+        // Mode Switcher (FAQ vs AI)
+        const modeFaqBtn = document.getElementById('modeFaqBtn');
+        const modeAiBtn = document.getElementById('modeAiBtn');
+        const faqSection = document.getElementById('faqSection');
+        const aiSection = document.getElementById('aiSection');
+        const floatingAiBtn = document.getElementById('floatingAiBtn');
+
+        function setMode(mode) {
+            const isAi = mode === 'ai';
+            modeFaqBtn.classList.toggle('active', !isAi);
+            modeAiBtn.classList.toggle('active', isAi);
+            faqSection.classList.toggle('hidden', isAi);
+            aiSection.classList.toggle('hidden', !isAi);
+            floatingAiBtn.classList.toggle('hidden', isAi);
+            if (isAi) {
+                setTimeout(() => document.getElementById('chatInput').focus(), 100);
+            }
+        }
+
+        modeFaqBtn.addEventListener('click', () => setMode('faq'));
+        modeAiBtn.addEventListener('click', () => setMode('ai'));
+        floatingAiBtn.addEventListener('click', () => setMode('ai'));
+
+        // FAQ Filter & Accordion
+        const faqItems = Array.from(document.querySelectorAll('.faq-item'));
+        const searchInput = document.getElementById('faqSearchInput');
+        const searchClear = document.getElementById('faqSearchClear');
+        const catPills = document.querySelectorAll('.cat-pill');
+        const faqEmptyState = document.getElementById('faqEmptyState');
+        const toggleAllBtn = document.getElementById('toggleAllBtn');
+        const faqCountBadge = document.getElementById('faqCountBadge');
+
+        let activeCat = 'all';
+        let allOpen = false;
+
+        faqItems.forEach(item => {
+            item.querySelector('.faq-trigger').addEventListener('click', () => {
+                item.classList.toggle('open');
+            });
+        });
+
+        function filterFaqs() {
+            const q = searchInput.value.trim().toLowerCase();
+            searchClear.style.display = q ? 'block' : 'none';
+
+            let count = 0;
+            faqItems.forEach(item => {
+                const matchCat = activeCat === 'all' || item.dataset.cat === activeCat;
+                const haystack = (item.innerText + ' ' + (item.dataset.search || '')).toLowerCase();
+                const matchQ = !q || haystack.includes(q);
+                if (matchCat && matchQ) {
+                    item.style.display = '';
+                    count++;
+                    if (q) item.classList.add('open');
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            faqCountBadge.textContent = count;
+            faqEmptyState.style.display = count === 0 ? 'block' : 'none';
+        }
+
+        searchInput.addEventListener('input', () => {
+            if (faqSection.classList.contains('hidden')) setMode('faq');
+            filterFaqs();
+        });
+
+        searchClear.addEventListener('click', () => {
+            searchInput.value = '';
+            filterFaqs();
+            searchInput.focus();
+        });
+
+        catPills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                catPills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                activeCat = pill.dataset.cat;
+                filterFaqs();
+            });
+        });
+
+        toggleAllBtn.addEventListener('click', () => {
+            allOpen = !allOpen;
+            faqItems.forEach(item => {
+                if (item.style.display !== 'none') item.classList.toggle('open', allOpen);
+            });
+            toggleAllBtn.textContent = allOpen ? 'ย่อทั้งหมด' : 'เปิดทั้งหมด';
+        });
+
+        document.getElementById('askAiFromEmptyBtn').addEventListener('click', () => {
+            const q = searchInput.value.trim();
+            if (q) askAi(q);
+        });
+
+        // AI Chatbot
+        const chatMessages = document.getElementById('chatMessages');
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+
+        function appendMsg(role, html, meta = {}) {
+            const row = document.createElement('div');
+            row.className = `msg ${role}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            if (role === 'user') bubble.textContent = html;
+            else bubble.innerHTML = html;
+            row.appendChild(bubble);
+
+            if (role === 'bot' && meta.action && meta.action.url) {
+                const a = document.createElement('a');
+                a.href = meta.action.url;
+                a.className = 'chat-action';
+                a.innerHTML = `${meta.action.label} <i class="bi bi-arrow-right-short"></i>`;
+                row.appendChild(a);
+            }
+
+            if (role === 'bot' && meta.source) {
+                const m = document.createElement('div');
+                m.className = 'msg-meta';
+                m.textContent = meta.source;
+                row.appendChild(m);
+            }
+
+            if (role === 'bot' && Array.isArray(meta.follow_ups) && meta.follow_ups.length) {
+                const chips = document.createElement('div');
+                chips.className = 'chips';
+                meta.follow_ups.forEach(t => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'chip';
+                    b.textContent = t;
+                    b.addEventListener('click', () => sendQuery(t));
+                    chips.appendChild(b);
+                });
+                row.appendChild(chips);
+            }
+
+            chatMessages.appendChild(row);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            const row = document.createElement('div');
+            row.className = 'msg bot';
+            row.id = 'typingRow';
+            row.innerHTML = '<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+            chatMessages.appendChild(row);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            const el = document.getElementById('typingRow');
+            if (el) el.remove();
+        }
+
+        function initChat() {
+            chatMessages.innerHTML = '';
+            appendMsg(
+                'bot',
+                'สวัสดีครับ! ผมคือ <strong>KKU Shoot AI</strong> 🎯<br>สอบถามเรื่องการสมัครสมาชิก กฎความปลอดภัย กระสุน หรือการชำระเงินได้เลยครับ',
+                {
+                    follow_ups: [
+                        'สมัครสมาชิกต้องทำยังไง?',
+                        'กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?',
+                        'มีกระสุนชนิดไหนให้ซ้อมบ้าง?',
+                        'สั่งซื้อกระสุนและจ่ายเงินยังไง?'
+                    ]
+                }
+            );
+        }
+
+        async function sendQuery(text) {
+            const msg = (text || '').trim();
+            if (!msg) return;
+
+            appendMsg('user', msg);
+            chatInput.value = '';
+            chatSendBtn.disabled = true;
+            showTyping();
+
+            try {
+                const res = await fetch('/api/faq_chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await res.json();
+                setTimeout(() => {
+                    hideTyping();
+                    appendMsg('bot', data.reply || 'ขออภัย เกิดข้อผิดพลาด', {
+                        source: data.source,
+                        follow_ups: data.follow_ups,
+                        action: data.action
+                    });
+                    chatSendBtn.disabled = false;
+                }, 280);
+            } catch {
+                hideTyping();
+                appendMsg('bot', 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้งครับ');
+                chatSendBtn.disabled = false;
+            }
+        }
+
+        function askAi(question) {
+            setMode('ai');
+            sendQuery(question);
+        }
+
+        chatForm.addEventListener('submit', e => {
+            e.preventDefault();
+            sendQuery(chatInput.value);
+        });
+
+        clearChatBtn.addEventListener('click', initChat);
+        initChat();
+    </script>
+</body>
+</html>

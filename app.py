@@ -8,8 +8,10 @@ import io
 from datetime import datetime, timedelta
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 # ความปลอดภัยระดับ Production: จัดการ Secret Key แบบคงทนและปลอดภัย
 def load_or_create_secret_key():
@@ -40,7 +42,19 @@ app.secret_key = load_or_create_secret_key()
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # สูงสุด 16MB ต่อคำขอ ป้องกัน Memory Overflow / DoS
 app.config['SESSION_COOKIE_HTTPONLY'] = True          # ป้องกัน XSS อ่าน Cookie
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'         # ป้องกัน CSRF
+app.config['SESSION_COOKIE_SECURE'] = (os.environ.get('SESSION_COOKIE_SECURE', '0') == '1')
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=7) # คงสถานะเข้าสู่ระบบบนมือถือ/แท็บเล็ต 7 วัน
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    return response
+
+@app.route('/health')
+def health_check():
+    return jsonify({'status': 'ok'}), 200
 
 # โฟลเดอร์เก็บสลิป
 UPLOAD_FOLDER = os.path.join('static', 'slips')
@@ -51,6 +65,20 @@ app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 PROFILE_FOLDER = os.path.join('static', 'profiles')
 os.makedirs(PROFILE_FOLDER, exist_ok=True)
 app.config['PROFILE_FOLDER'] = PROFILE_FOLDER
+
+# โฟลเดอร์เก็บเอกสารยืนยันตัวตนและสลิปสมัคร Premium
+DOCS_FOLDER = os.path.join('static', 'docs')
+os.makedirs(DOCS_FOLDER, exist_ok=True)
+app.config['DOCS_FOLDER'] = DOCS_FOLDER
+
+def save_uploaded_doc(file_storage, prefix):
+    """Save an uploaded document/slip safely into DOCS_FOLDER and return its filename."""
+    if not file_storage or not file_storage.filename:
+        return None
+    ext = file_storage.filename.rsplit('.', 1)[1].lower() if '.' in file_storage.filename else 'jpg'
+    filename = secure_filename(f"{prefix}_{datetime.now().strftime('%Y%m%d%H%M%S%f')}.{ext}")
+    file_storage.save(os.path.join(app.config['DOCS_FOLDER'], filename))
+    return filename
 
 # โฟลเดอร์สำรองข้อมูลฐานข้อมูล
 BACKUP_FOLDER = os.path.join(os.path.dirname(__file__), 'backups')
@@ -173,14 +201,22 @@ def init_db():
         profile_pic TEXT
     )''')
     
-    for col in ['prefix', 'first_name', 'last_name', 'faculty', 'academic_year', 'kku_mail', 'student_id', 'phone', 'profile_pic', 'position', 'status', 'created_at']:
+    for col in ['prefix', 'first_name', 'last_name', 'faculty', 'academic_year', 'kku_mail', 'student_id', 'phone', 'profile_pic', 'position', 'status', 'created_at', 'user_type', 'premium_status', 'premium_expires_at', 'doc_student_card', 'doc_id_card', 'doc_house_reg', 'premium_slip']:
         try:
             c.execute(f"ALTER TABLE users ADD COLUMN {col} TEXT")
         except sqlite3.OperationalError:
             pass
 
-    # อัปเดตผู้ใช้เดิมที่ไม่มี status ให้เป็น 'approved'
+    try:
+        c.execute("ALTER TABLE users ADD COLUMN is_premium INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+
+    # อัปเดตผู้ใช้เดิมที่ไม่มี status / user_type / premium_status
     c.execute("UPDATE users SET status='approved' WHERE status IS NULL OR status=''")
+    c.execute("UPDATE users SET user_type='internal' WHERE user_type IS NULL OR user_type=''")
+    c.execute("UPDATE users SET is_premium=0 WHERE is_premium IS NULL")
+    c.execute("UPDATE users SET premium_status='none' WHERE premium_status IS NULL OR premium_status=''")
 
     c.execute('''CREATE TABLE IF NOT EXISTS club_inventory (ammo_type TEXT PRIMARY KEY, quantity INTEGER)''')
     c.execute('''CREATE TABLE IF NOT EXISTS user_ammo (user_id INTEGER, ammo_type TEXT, quantity INTEGER, PRIMARY KEY(user_id, ammo_type))''')
@@ -410,6 +446,9 @@ def login():
 def register():
     if request.method == 'POST':
         is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', '')
+        user_type = request.form.get('user_type', 'internal').strip()
+        if user_type not in ('internal', 'external'):
+            user_type = 'internal'
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '').strip()
         prefix = request.form.get('prefix')
@@ -420,29 +459,46 @@ def register():
         kku_mail = request.form.get('kku_mail', '').strip()
         student_id = request.form.get('student_id', '').strip()
         phone = request.form.get('phone', '').strip()
-        
+        want_premium = (user_type == 'external') or (request.form.get('want_premium') == '1')
+
+        def fail_reg(msg, field=None):
+            if is_ajax:
+                return jsonify({'success': False, 'message': msg, 'field': field})
+            flash(msg)
+            return render_template('register.html', form_data=request.form)
+
         if not username or not password:
-            msg = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน'
-            if is_ajax:
-                return jsonify({'success': False, 'message': msg, 'field': 'username' if not username else 'password'})
-            flash(msg)
-            return render_template('register.html', form_data=request.form)
+            return fail_reg('กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน', 'username' if not username else 'password')
 
-        if '-' not in student_id:
-            msg = 'กรุณากรอกรหัสนักศึกษาให้อยู่ในรูปแบบที่มีขีด เช่น 663050123-4'
-            if is_ajax:
-                return jsonify({'success': False, 'message': msg, 'field': 'student_id'})
-            flash(msg)
-            return render_template('register.html', form_data=request.form)
+        if user_type == 'internal':
+            if not student_id:
+                return fail_reg('กรุณากรอกรหัสนักศึกษา หรือรหัสบุคลากร มข.', 'student_id')
+            if not (kku_mail.lower().endswith('@kkumail.com') or kku_mail.lower().endswith('@kku.ac.th')):
+                return fail_reg('บุคคลภายใน มข. ต้องใช้อีเมล @kkumail.com หรือ @kku.ac.th เท่านั้น', 'kku_mail')
+        else:
+            if '@' not in kku_mail:
+                return fail_reg('กรุณากรอกอีเมลติดต่อให้ถูกต้อง', 'kku_mail')
+            faculty = faculty or 'บุคคลภายนอก'
+            academic_year = academic_year or 'บุคคลภายนอก'
+            student_id = student_id or '-'
 
-        if not kku_mail.lower().endswith('@kkumail.com'):
-            msg = 'อีเมลต้องลงท้ายด้วย @kkumail.com เท่านั้น (KKU Mail)'
-            if is_ajax:
-                return jsonify({'success': False, 'message': msg, 'field': 'kku_mail'})
-            flash(msg)
-            return render_template('register.html', form_data=request.form)
-            
-        # จัดการไฟล์รูปโปรไฟล์
+        # ตรวจสอบเอกสารประกอบการสมัครตามประเภทผู้สมัคร
+        doc_student_file = request.files.get('doc_student_card')
+        doc_id_file = request.files.get('doc_id_card')
+        doc_house_file = request.files.get('doc_house_reg')
+        premium_slip_file = request.files.get('premium_slip')
+
+        if not doc_id_file or not doc_id_file.filename:
+            return fail_reg('กรุณาแนบสำเนาบัตรประชาชน', 'doc_id_card')
+        if user_type == 'internal' and (not doc_student_file or not doc_student_file.filename):
+            return fail_reg('กรุณาแนบสำเนาบัตรนักศึกษา / หน้าบัตรนักศึกษาตัวจริง (หรือบัตรบุคลากร)', 'doc_student_card')
+        if user_type == 'external' and (not doc_house_file or not doc_house_file.filename):
+            return fail_reg('บุคคลภายนอกกรุณาแนบสำเนาทะเบียนบ้าน', 'doc_house_reg')
+        if want_premium and (not premium_slip_file or not premium_slip_file.filename):
+            fee_txt = '300 บาท/ปี' if user_type == 'external' else '100 บาท'
+            return fail_reg(f'กรุณาแนบสลิปชำระค่าสมัคร Premium ({fee_txt})', 'premium_slip')
+
+        # จัดการไฟล์รูปโปรไฟล์และเอกสาร
         profile_file = request.files.get('profile_image')
         profile_filename = 'default_avatar.png'
 
@@ -450,31 +506,37 @@ def register():
             ext = profile_file.filename.rsplit('.', 1)[1].lower() if '.' in profile_file.filename else 'jpg'
             profile_filename = secure_filename(f"{username}_{datetime.now().strftime('%Y%m%d%H%M%S')}.{ext}")
             profile_file.save(os.path.join(app.config['PROFILE_FOLDER'], profile_filename))
-        
+
+        doc_student_name = save_uploaded_doc(doc_student_file, f"std_{username}") if user_type == 'internal' else None
+        doc_id_name = save_uploaded_doc(doc_id_file, f"id_{username}")
+        doc_house_name = save_uploaded_doc(doc_house_file, f"house_{username}") if user_type == 'external' else None
+        premium_slip_name = save_uploaded_doc(premium_slip_file, f"prem_{username}") if want_premium else None
+        premium_status = 'pending' if want_premium else 'none'
+
         conn = get_db()
         c = conn.cursor()
         try:
             hashed_pwd = generate_password_hash(password)
             c.execute('''INSERT INTO users (
-                username, password, role, prefix, first_name, last_name, 
-                faculty, academic_year, kku_mail, student_id, phone, profile_pic, status, created_at
-            ) VALUES (?, ?, 'member', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?)''', 
-            (username, hashed_pwd, prefix, first_name, last_name, faculty, academic_year, kku_mail, student_id, phone, profile_filename, datetime.now().strftime('%Y-%m-%d %H:%M:%S')))
-            
+                username, password, role, prefix, first_name, last_name,
+                faculty, academic_year, kku_mail, student_id, phone, profile_pic, status, created_at,
+                user_type, is_premium, premium_status, doc_student_card, doc_id_card, doc_house_reg, premium_slip
+            ) VALUES (?, ?, 'member', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?, 0, ?, ?, ?, ?, ?)''',
+            (username, hashed_pwd, prefix, first_name, last_name, faculty, academic_year, kku_mail, student_id, phone,
+             profile_filename, datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+             user_type, premium_status, doc_student_name, doc_id_name, doc_house_name, premium_slip_name))
+
             conn.commit()
-            flash('สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ')
+            ok_msg = 'สมัครสมาชิกสำเร็จ! (คำขอ Premium รอการอนุมัติจากกรรมการ)' if want_premium else 'สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ'
+            flash(ok_msg)
             if is_ajax:
-                return jsonify({'success': True, 'redirect': url_for('login'), 'message': 'สมัครสมาชิกสำเร็จ! กำลังนำทางไปหน้าเข้าสู่ระบบ'})
+                return jsonify({'success': True, 'redirect': url_for('login'), 'message': ok_msg})
             return redirect(url_for('login'))
         except sqlite3.IntegrityError:
-            msg = 'Username หรือชื่อผู้ใช้นี้มีอยู่ในระบบแล้ว กรุณาเลือกชื่ออื่น'
-            if is_ajax:
-                return jsonify({'success': False, 'message': msg, 'field': 'username'})
-            flash(msg)
-            return render_template('register.html', form_data=request.form)
+            return fail_reg('Username หรือชื่อผู้ใช้นี้มีอยู่ในระบบแล้ว กรุณาเลือกชื่ออื่น', 'username')
         finally:
             conn.close()
-            
+
     return render_template('register.html')
 
 # ================= Register Operator (สำหรับกรรมการเข้าใช้งานครั้งแรก) =================
@@ -715,19 +777,44 @@ def resend_otp():
 # ================= Member Dashboard =================
 @app.route('/member', methods=['GET', 'POST'])
 def member():
-    if 'user_id' not in session or session.get('role') != 'member':
+    if 'user_id' not in session or session.get('role') not in ('member', 'operator', 'god'):
         return redirect(url_for('login'))
         
     conn = get_db()
     c = conn.cursor()
     user_id = session['user_id']
     receipt_data = None
+
+    c.execute("SELECT * FROM users WHERE id=?", (user_id,))
+    curr_user = c.fetchone()
+    # ตรวจสอบหมดอายุสำหรับบุคคลภายนอก
+    if curr_user and curr_user['user_type'] == 'external' and curr_user['is_premium'] == 1 and curr_user['premium_expires_at']:
+        if datetime.now().strftime('%Y-%m-%d') > curr_user['premium_expires_at']:
+            c.execute("UPDATE users SET is_premium=0, premium_status='expired' WHERE id=?", (user_id,))
+            conn.commit()
+            c.execute("SELECT * FROM users WHERE id=?", (user_id,))
+            curr_user = c.fetchone()
+    is_internal_premium = bool(curr_user and curr_user['user_type'] == 'internal' and curr_user['is_premium'] == 1)
+    can_use_range = bool(curr_user and (curr_user['user_type'] == 'internal' or curr_user['is_premium'] == 1 or curr_user['role'] in ('operator', 'god')))
     
     if request.method == 'POST':
         action = request.form.get('action')
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+        if action == 'apply_premium':
+            prem_slip = save_uploaded_doc(request.files.get('premium_slip'), f"prem_{session.get('username', user_id)}")
+            if not prem_slip:
+                flash('กรุณาแนบสลิปการโอนเงินค่าสมัคร/ต่ออายุสมาชิก Premium')
+            else:
+                c.execute("UPDATE users SET premium_status='pending', premium_slip=? WHERE id=?", (prem_slip, user_id))
+                conn.commit()
+                flash('ส่งคำขอสมัคร/ต่ออายุสมาชิก Premium เรียบร้อยแล้ว! รอกรรมการตรวจสอบอนุมัติ')
+            return redirect(url_for('member'))
+
         if action == 'buy_cart':
+            if not can_use_range:
+                flash('บัญชีบุคคลภายนอกต้องได้รับการอนุมัติสมาชิก Premium (300 บาท/ปี) ก่อนสั่งซื้อและเข้าใช้สนาม')
+                return redirect(url_for('member'))
             payload_str = request.form.get('cart_payload')
             slip_file = request.files.get('slip_image')
             slip_filename = None
@@ -749,7 +836,10 @@ def member():
                 for item in cart_items:
                     backend_stock_key = item['stockKey']
                     pkg_name = item['pkgName']
-                    price = item['price'] * item['qty']
+                    unit_price = item['price']
+                    if is_internal_premium and item['bullets'] > 0:
+                        unit_price = max(1, round(unit_price * 0.9))
+                    price = unit_price * item['qty']
                     bullet_amount = item['bullets'] * item['qty']
                     target_amount = item.get('targets', 0) * item['qty']
 
@@ -866,7 +956,7 @@ def member():
         session['profile_pic'] = user_info['profile_pic']
     conn.close()
     
-    return render_template('member.html', user_info=user_info, my_ammo=my_ammo, history=history, my_orders=my_orders, pending_orders_count=pending_orders_count, receipt_data=receipt_data)
+    return render_template('member.html', user_info=user_info, my_ammo=my_ammo, history=history, my_orders=my_orders, pending_orders_count=pending_orders_count, receipt_data=receipt_data, is_internal_premium=is_internal_premium, can_use_range=can_use_range)
 
 # ================= Shortcut Profile Route =================
 @app.route('/profile')
@@ -944,11 +1034,11 @@ def api_member_lookup():
         user_id_target = int(query)
         
     if user_id_target:
-        c.execute("SELECT * FROM users WHERE id=? AND role='member'", (user_id_target,))
+        c.execute("SELECT * FROM users WHERE id=? AND role IN ('member', 'operator', 'god')", (user_id_target,))
         user = c.fetchone()
     else:
         # ค้นหาด้วยรหัสนักศึกษา, username, หรืออีเมล
-        c.execute("SELECT * FROM users WHERE (student_id=? OR username=? OR kku_mail=?) AND role='member'", (query, query, query))
+        c.execute("SELECT * FROM users WHERE (student_id=? OR username=? OR kku_mail=?) AND role IN ('member', 'operator', 'god')", (query, query, query))
         user = c.fetchone()
         
     if not user:
@@ -1131,6 +1221,23 @@ def pwa_manifest():
 def pwa_sw():
     return send_from_directory('static', 'sw.js', mimetype='application/javascript')
 
+def process_premium_action(conn, c, action, target_uid):
+    """Handle approve_premium / reject_premium for both Operator and God dashboards."""
+    c.execute("SELECT id, username, user_type FROM users WHERE id=?", (target_uid,))
+    u = c.fetchone()
+    if not u:
+        flash('ไม่พบบัญชีสมาชิกที่ต้องการตรวจสอบ')
+        return
+    if action == 'approve_premium':
+        exp = (datetime.now() + timedelta(days=365)).strftime('%Y-%m-%d') if u['user_type'] == 'external' else 'ตลอดสถานภาพ มข.'
+        c.execute("UPDATE users SET is_premium=1, premium_status='approved', premium_expires_at=? WHERE id=?", (exp, target_uid))
+        conn.commit()
+        flash(f"อนุมัติสมาชิก Premium ของ {u['username']} เรียบร้อย! (สิทธิ์ถึง: {exp})")
+    elif action == 'reject_premium':
+        c.execute("UPDATE users SET is_premium=0, premium_status='rejected' WHERE id=?", (target_uid,))
+        conn.commit()
+        flash(f"ปฏิเสธคำขอ Premium ของ {u['username']} แล้ว")
+
 # ================= Operator Dashboard =================
 @app.route('/operator', methods=['GET', 'POST'])
 def operator_dashboard():
@@ -1307,6 +1414,9 @@ def operator_dashboard():
                 conn.commit()
                 flash(f'ปรับยอดสต็อก {ammo_type} เป็น {amount:,} เรียบร้อย!')
 
+        elif action in ('approve_premium', 'reject_premium'):
+            process_premium_action(conn, c, action, request.form.get('user_id'))
+
     c.execute("SELECT * FROM club_inventory")
     inventory = c.fetchall()
     
@@ -1334,13 +1444,18 @@ def operator_dashboard():
     # ดึงประวัติรายการธุรกรรมทั้งหมด
     c.execute("SELECT t.*, u.username FROM transactions t JOIN users u ON t.user_id = u.id ORDER BY t.timestamp DESC")
     all_history = c.fetchall()
+
+    # ดึงคำขอสมัคร/ต่ออายุสมาชิก Premium ที่รอตรวจสอบ
+    c.execute("SELECT * FROM users WHERE premium_status='pending' ORDER BY id DESC")
+    pending_premium = c.fetchall()
     conn.close()
     
     return render_template('operator.html', 
                            inventory=inventory, 
                            history=all_history, 
                            pending_orders=pending_orders, 
-                           past_orders=past_orders)
+                           past_orders=past_orders,
+                           pending_premium=pending_premium)
 
 # ================= God Admin =================
 @app.route('/god', methods=['GET', 'POST'])
@@ -1418,6 +1533,9 @@ def god_admin():
             conn.commit()
             flash('ลบข้อมูล Member และกระเป๋าเรียบร้อยแล้ว')
 
+        elif action in ('approve_premium', 'reject_premium'):
+            process_premium_action(conn, c, action, request.form.get('user_id'))
+
     # 1. ข้อมูลสถิติภาพรวมสำคัญ (Executive KPIs)
     c.execute("SELECT COUNT(*) FROM users WHERE role='member'")
     total_members = c.fetchone()[0]
@@ -1492,10 +1610,14 @@ def god_admin():
     """)
     recent_transactions = c.fetchall()
 
+    c.execute("SELECT * FROM users WHERE premium_status='pending' ORDER BY id DESC")
+    pending_premium = c.fetchall()
+
     stats = {
         'total_members': total_members,
         'total_operators': total_operators,
         'pending_operators_count': len(pending_operators),
+        'pending_premium_count': len(pending_premium),
         'total_revenue': total_revenue,
         'total_bullets_sold': total_bullets_sold,
         'total_targets_sold': total_targets_sold,
@@ -1510,6 +1632,7 @@ def god_admin():
                            inventory=inventory,
                            operators=operators, 
                            pending_operators=pending_operators, 
+                           pending_premium=pending_premium,
                            members=members,
                            recent_orders=recent_orders,
                            recent_transactions=recent_transactions)

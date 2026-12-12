@@ -108,23 +108,37 @@
 
         .top-navbar {
             position: fixed;
-            top: 0; left: 0; width: 100vw; height: 70px;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(2, 6, 18, 0.4) 80%, rgba(0, 0, 0, 0) 100%);
+            top: 0; left: 0; width: 100vw; height: 68px;
+            background: rgba(9, 12, 18, 0.82);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 clamp(12px, 2.2vw, 45px);
+            padding: 0 clamp(14px, 2.2vw, 40px);
             z-index: 1000;
             box-sizing: border-box;
         }
 
+        .brand-logo {
+            height: clamp(24px, 1.38vw, 30px);
+            width: clamp(24px, 1.38vw, 30px);
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
         .brand-text {
             font-family: 'Teko', sans-serif;
-            font-size: clamp(1.35rem, 1.7vw, 2.3rem);
-            letter-spacing: 1.5px;
-            color: #ffffff;
-            text-shadow: 0 0 14px rgba(0, 150, 255, 0.7);
+            font-size: clamp(1.5rem, 1.88vw, 2.25rem);
+            line-height: 0.85;
+            letter-spacing: 1.2px;
+            color: #f8fafc;
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            transform: translateY(3px);
         }
 
         .nav-center-menu {
@@ -133,7 +147,7 @@
             background: transparent;
             border: none;
             box-shadow: none;
-            gap: clamp(2px, 0.35vw, 6px);
+            gap: clamp(4px, 0.6vw, 14px);
             white-space: nowrap;
             flex-shrink: 0;
         }
@@ -141,14 +155,17 @@
         .nav-btn {
             background: transparent;
             border: none;
-            color: #8da4c4;
-            font-size: clamp(0.82rem, 0.88vw, 1.1rem);
+            color: #94a3b8;
+            font-size: clamp(0.82rem, 0.86vw, 0.98rem);
             font-weight: 500;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.2px;
             cursor: pointer;
             position: relative;
-            padding: 7px clamp(6px, 0.8vw, 18px);
-            transition: color 0.25s ease;
+            padding: 7px clamp(16px, 1.3vw, 24px);
+            transform: scale(1);
+            transform-origin: center center;
+            will-change: transform;
+            transition: color 0.22s ease, text-shadow 0.22s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -156,79 +173,130 @@
             text-decoration: none;
         }
 
-        .nav-btn:hover { color: #ffffff; }
+        .nav-btn::before,
+        .nav-btn::after {
+            position: absolute;
+            top: 50%;
+            font-size: 0.82em;
+            line-height: 1;
+            color: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .nav-btn::before {
+            content: '◂';
+            left: 2px;
+            transform: translate(5px, -50%);
+        }
+
+        .nav-btn::after {
+            content: '▸';
+            right: 2px;
+            transform: translate(-5px, -50%);
+        }
+
+        .nav-btn:hover {
+            color: #f8fafc;
+            background: transparent;
+            transform: scale(1.06);
+        }
+
+        .nav-btn:hover::before,
+        .nav-btn:hover::after {
+            opacity: 0.45;
+            transform: translate(0, -50%);
+        }
+
+        .nav-btn.active {
+            color: #ffffff;
+            font-weight: 600;
+            background: transparent;
+            transform: scale(1.16);
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+        }
+
+        .nav-btn.active::before,
+        .nav-btn.active::after {
+            opacity: 1;
+            transform: translate(0, -50%);
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 18px rgba(255, 255, 255, 0.75);
+        }
 
         .nav-divider {
-            width: 1.5px;
-            height: 18px;
-            background: rgba(255, 255, 255, 0.15);
-            margin: 0 clamp(1px, 0.25vw, 6px);
+            width: 1px;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.12);
+            margin: 0 clamp(4px, 0.45vw, 10px);
             flex-shrink: 0;
         }
 
         .cart-count-pill {
-            background: #e63946;
+            background: #ef4444;
             color: #ffffff;
-            font-size: 0.82rem;
+            font-size: 0.74rem;
             font-weight: 700;
             padding: 1px 7px;
-            border-radius: 12px;
-            box-shadow: 0 0 8px rgba(230, 57, 70, 0.6);
+            border-radius: 999px;
             letter-spacing: 0;
             white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
 
         .user-tier-pill {
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            background: rgba(0, 0, 0, 0.65);
-            padding: 5px clamp(6px, 0.8vw, 16px);
-            border-radius: 4px;
-            font-size: clamp(0.75rem, 0.8vw, 0.95rem);
-            color: #38bdf8;
-            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px clamp(10px, 0.9vw, 14px);
+            border-radius: 999px;
+            font-size: clamp(0.74rem, 0.78vw, 0.85rem);
+            color: #cbd5e1;
+            letter-spacing: 0.2px;
             white-space: nowrap;
             flex-shrink: 0;
         }
 
         .btn-exit {
-            border: 1.5px solid #991b1b;
-            background: rgba(20, 5, 5, 0.6);
-            color: #ef4444;
-            font-size: clamp(0.78rem, 0.8vw, 0.92rem);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.08);
+            color: #f87171;
+            font-size: clamp(0.76rem, 0.78vw, 0.86rem);
             font-weight: 600;
-            padding: 4px clamp(8px, 0.75vw, 16px);
+            padding: 5px clamp(10px, 0.85vw, 15px);
             text-decoration: none;
-            transition: all 0.2s;
-            border-radius: 4px;
+            transition: all 0.2s ease;
+            border-radius: 8px;
             white-space: nowrap;
             flex-shrink: 0;
         }
         .btn-exit:hover {
             background: #ef4444;
+            border-color: #ef4444;
             color: #ffffff;
-            box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
         }
 
-        /* ---------------- 2. VERTICAL SNAP CONTAINER ---------------- */
+        /* ---------------- 2. INFINITE VERTICAL STAGE CONTAINER ---------------- */
         .viewport-slider {
+            position: relative;
             width: 100vw;
             height: 100vh;
-            overflow-y: scroll;
-            scroll-snap-type: y mandatory;
-            scroll-behavior: smooth;
+            overflow: hidden;
         }
         .viewport-slider::-webkit-scrollbar { display: none; }
 
         .stage-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100vw;
             height: 100vh;
-            scroll-snap-align: start;
-            position: relative;
             display: flex;
             overflow: hidden;
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            will-change: transform;
         }
 
         #stageRifleAir { background-image: url("{{ url_for('static', filename='bg_rifle_air.png') }}"); }
@@ -239,7 +307,7 @@
             background-image: url("{{ url_for('static', filename='bg_pistol_air.png') }}");
         }
 
-        /* สวิตช์สลับโหมดวงล้อ (มาตรฐาน vs IPSC Action Air) */
+        /* สวิตช์สลับโหมดวงล้อ (ปืนมาตรฐาน vs IPSC Action Air) — Apple Segmented Control */
         .hud-mode-switcher {
             position: fixed;
             top: 80px;
@@ -247,38 +315,66 @@
             z-index: 950;
             display: inline-flex;
             align-items: center;
-            gap: 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-            padding-bottom: 2px;
+        }
+
+        .hud-mode-track {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 999px;
+            padding: 4px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .mode-slider-thumb {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 0;
+            border-radius: 999px;
+            background: #f8fafc;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+            pointer-events: none;
+            will-change: transform, width;
+            transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+                        width 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+                        background-color 0.32s ease;
+        }
+
+        .mode-slider-thumb.is-ipsc {
+            background: #fbbf24;
         }
 
         .mode-switch-btn {
+            position: relative;
+            z-index: 2;
             background: transparent;
             border: none;
-            border-bottom: 2px solid transparent;
-            color: #64748b;
-            font-size: 0.92rem;
+            border-radius: 999px;
+            color: #94a3b8;
+            font-size: 0.85rem;
             font-weight: 500;
-            letter-spacing: 0.8px;
-            padding: 6px 2px 8px 2px;
-            margin-bottom: -3px;
+            letter-spacing: 0.2px;
+            padding: 6px 18px;
             cursor: pointer;
-            transition: color 0.2s ease, border-color 0.2s ease;
+            transition: color 0.28s ease;
             white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .mode-switch-btn:hover {
-            color: #cbd5e1;
+            color: #e2e8f0;
         }
 
-        .mode-switch-btn.active-std {
-            color: #ffffff;
-            border-bottom-color: #00e5ff;
-        }
-
+        .mode-switch-btn.active-std,
         .mode-switch-btn.active-ipsc {
-            color: #ffffff;
-            border-bottom-color: #f59e0b;
+            color: #090d16;
+            font-weight: 600;
         }
 
         /* ---------------- 3. ฝั่งซ้าย: พื้นหลังดำขุ่น ---------------- */
@@ -347,19 +443,18 @@
         }
 
         .gun-headline {
-            font-size: clamp(1.65rem, 2.2vw, 2.8rem);
+            font-size: clamp(1.65rem, 2.2vw, 2.65rem);
             font-weight: 700;
-            letter-spacing: 1.2px;
-            color: #ffffff;
+            letter-spacing: -0.3px;
+            color: #f8fafc;
             line-height: 1.15;
             margin-bottom: 6px;
-            text-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
             white-space: nowrap;
         }
 
         .gun-sub-caliber {
-            font-size: clamp(0.95rem, 1.1vw, 1.25rem);
-            color: #9cb3d5;
+            font-size: clamp(0.92rem, 1.05vw, 1.15rem);
+            color: #94a3b8;
             margin-bottom: clamp(10px, 1.8vh, 22px);
             font-weight: 400;
         }
@@ -370,84 +465,86 @@
         }
 
         .selector-label {
-            font-size: 0.82rem;
-            color: #94a3b8;
-            letter-spacing: 0.5px;
+            font-size: 0.78rem;
+            color: #64748b;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
             font-weight: 600;
         }
 
         .gun-model-btn {
-            background: rgba(10, 20, 35, 0.85);
-            border: 1.5px solid rgba(255, 255, 255, 0.22);
-            color: #9cb3d5;
-            padding: 7px 18px;
-            font-size: 0.96rem;
-            font-weight: 600;
+            background: rgba(17, 24, 39, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #94a3b8;
+            padding: 7px 16px;
+            font-size: 0.92rem;
+            font-weight: 500;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            border-radius: 4px;
+            border-radius: 10px;
         }
 
         .gun-model-btn:hover {
-            border-color: #fbbf24;
-            color: #ffffff;
-            box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+            border-color: rgba(251, 191, 36, 0.5);
+            color: #f8fafc;
+            background: rgba(30, 41, 59, 0.85);
         }
 
         .gun-model-btn.active {
-            border-color: #fbbf24;
-            background: rgba(251, 191, 36, 0.16);
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.14);
             color: #fbbf24;
-            box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+            font-weight: 600;
         }
 
         .gun-model-btn.active .dot-indicator {
-            background: #fbbf24;
-            box-shadow: 0 0 8px #fbbf24;
+            background: #f59e0b;
         }
 
         .ammo-tab-bar {
             display: flex;
-            gap: 12px;
-            margin-bottom: 20px;
+            gap: 10px;
+            margin-bottom: 18px;
         }
 
         .ammo-choice-btn {
-            background: rgba(10, 20, 35, 0.85);
-            border: 1.5px solid rgba(255, 255, 255, 0.25);
-            color: #9cb3d5;
-            padding: 8px 22px;
-            font-size: 1.05rem;
-            font-weight: 600;
+            background: rgba(17, 24, 39, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #94a3b8;
+            padding: 8px 18px;
+            font-size: 0.96rem;
+            font-weight: 500;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
             align-items: center;
-            gap: 10px;
-            border-radius: 4px;
+            gap: 8px;
+            border-radius: 10px;
         }
 
-        .ammo-choice-btn:hover { border-color: #00e5ff; color: #ffffff; }
+        .ammo-choice-btn:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            color: #f8fafc;
+            background: rgba(30, 41, 59, 0.85);
+        }
         .ammo-choice-btn.active {
-            border-color: #00e5ff;
-            background: rgba(0, 229, 255, 0.18);
-            color: #ffffff;
-            box-shadow: 0 0 16px rgba(0, 229, 255, 0.4);
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.14);
+            color: #f8fafc;
+            font-weight: 600;
         }
 
         .dot-indicator {
-            width: 10px;
-            height: 10px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            background: #64748b;
+            background: #475569;
         }
         .ammo-choice-btn.active .dot-indicator {
-            background: #00e5ff;
-            box-shadow: 0 0 8px #00e5ff;
+            background: #38bdf8;
         }
 
         .package-mini-table {
@@ -455,87 +552,98 @@
             max-width: 650px;
             border-collapse: separate;
             border-spacing: 0;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
         }
 
         .package-mini-table th {
-            color: #718096;
-            font-size: 0.95rem;
-            font-weight: 400;
-            padding-bottom: 12px;
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+            color: #64748b;
+            font-size: 0.84rem;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .package-mini-table tbody tr {
+            transition: background 0.15s ease;
+        }
+
+        .package-mini-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.025);
         }
 
         .package-mini-table td {
-            padding: 16px 0;
+            padding: 14px 4px;
             vertical-align: middle;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
         }
 
-        .pkg-title { font-size: 1.25rem; font-weight: 500; color: #ffffff; }
-        .pkg-tagline { font-size: 0.88rem; color: #64748b; }
+        .pkg-title { font-size: 1.12rem; font-weight: 500; color: #f8fafc; }
+        .pkg-tagline { font-size: 0.82rem; color: #64748b; margin-top: 1px; }
         .pkg-price {
-            font-size: 1.6rem;
+            font-size: 1.48rem;
             font-weight: 700;
-            color: #facc15;
-            text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+            color: #fbbf24;
+            font-variant-numeric: tabular-nums;
         }
 
         .stepper-unit {
             display: inline-flex;
             align-items: center;
-            background: rgba(0, 0, 0, 0.65);
-            border: 1.5px solid rgba(255, 255, 255, 0.3);
-            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            overflow: hidden;
         }
 
         .stepper-btn {
-            width: 32px;
+            width: 34px;
             height: 34px;
             background: transparent;
             border: none;
-            color: #ffffff;
+            color: #e2e8f0;
             cursor: pointer;
-            font-weight: 700;
-            font-size: 1.15rem;
+            font-weight: 600;
+            font-size: 1.1rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.15s;
+            transition: background 0.15s ease, color 0.15s ease;
         }
-        .stepper-btn:hover { background: rgba(255, 255, 255, 0.25); }
+        .stepper-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
 
         .stepper-val {
-            width: 42px;
+            width: 40px;
             height: 34px;
             background: transparent;
             border: none;
             color: #ffffff;
             text-align: center;
-            font-weight: 700;
-            font-size: 1.15rem;
+            font-weight: 600;
+            font-size: 1.05rem;
+            font-variant-numeric: tabular-nums;
             outline: none;
         }
 
         .btn-add-cart-action {
-            background: rgba(10, 18, 32, 0.88);
-            border: 2px solid rgba(255, 255, 255, 0.5);
-            color: #ffffff;
-            font-size: 1.25rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border: none;
+            color: #090d16;
+            font-size: 1.08rem;
             font-weight: 600;
-            padding: 10px 42px;
+            padding: 11px 36px;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
             align-self: flex-start;
-            border-radius: 4px;
-            letter-spacing: 1px;
+            border-radius: 10px;
+            letter-spacing: 0.4px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
         }
         .btn-add-cart-action:hover {
-            border-color: #00e5ff;
-            color: #00e5ff;
-            background: rgba(0, 229, 255, 0.15);
-            box-shadow: 0 0 22px rgba(0, 229, 255, 0.5);
-            transform: translateY(-2px);
+            background: #ffffff;
+            color: #020617;
+            box-shadow: 0 10px 28px rgba(56, 189, 248, 0.22);
+            transform: translateY(-1px);
         }
 
         /* ---------------- 4. ฝั่งขวา: ปืน + กล่องกระสุน ---------------- */
@@ -807,88 +915,94 @@
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0, 0, 15, 0.88);
-            backdrop-filter: blur(8px);
+            background: rgba(4, 7, 15, 0.82);
+            backdrop-filter: blur(10px);
             z-index: 99998;
             align-items: center;
             justify-content: center;
         }
 
         .pay-modal-card {
-            width: 480px;
-            background: #020917;
-            border: 2px solid #00e5ff;
-            outline: 1px solid #1a3865;
-            outline-offset: -5px;
-            padding: 28px;
-            box-shadow: 0 0 40px rgba(0, 229, 255, 0.4);
+            width: 460px;
+            background: #0f1623;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 26px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
             animation: modalFade 0.2s ease-out;
-            border-radius: 6px;
+            border-radius: 18px;
         }
-        @keyframes modalFade { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes modalFade { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
         .qr-frame {
             background: #ffffff;
             padding: 14px;
-            border-radius: 8px;
-            width: 240px;
-            margin: 0 auto 16px auto;
+            border-radius: 14px;
+            width: 224px;
+            margin: 0 auto 14px auto;
             text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
         }
         .qr-frame img { width: 100%; height: auto; display: block; }
 
         .file-upload-box {
-            border: 1.5px dashed #3b82f6;
-            background: rgba(10, 25, 55, 0.5);
-            padding: 14px;
-            border-radius: 4px;
+            border: 1.5px dashed rgba(148, 163, 184, 0.35);
+            background: rgba(255, 255, 255, 0.03);
+            padding: 16px;
+            border-radius: 12px;
             text-align: center;
             cursor: pointer;
             margin-bottom: 16px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .file-upload-box:hover {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.06);
         }
 
         /* ---------------- 7. MODAL ใบเสร็จ ---------------- */
         .receipt-overlay {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(8px);
+            background: rgba(4, 7, 15, 0.84);
+            backdrop-filter: blur(10px);
             z-index: 99999;
             align-items: center;
             justify-content: center;
         }
 
         .receipt-ticket {
-            width: 460px;
-            background: #020917;
-            border: 2px dashed #00e5ff;
-            padding: 28px 30px;
+            width: 450px;
+            background: #0f1623;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-top: 4px solid #38bdf8;
+            padding: 26px 28px;
             color: #e2e8f0;
-            box-shadow: 0 0 40px rgba(0, 229, 255, 0.4);
-            font-family: 'Kanit', monospace;
-            animation: ticketSlide 0.25s ease-out;
-            border-radius: 4px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+            font-family: 'Kanit', sans-serif;
+            animation: ticketSlide 0.22s ease-out;
+            border-radius: 16px;
         }
-        @keyframes ticketSlide { from { transform: translateY(-20px) scale(0.95); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+        @keyframes ticketSlide { from { transform: translateY(-14px) scale(0.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
 
         .receipt-header { text-align: center; }
-        .receipt-title { font-size: 1.7rem; font-weight: 700; letter-spacing: 2px; color: #fff; }
-        .receipt-sub { font-size: 0.9rem; color: #38bdf8; letter-spacing: 1px; }
-        .receipt-id { font-size: 0.8rem; color: #94a3b8; margin-top: 3px; }
-        .receipt-divider { text-align: center; color: #334155; margin: 10px 0; overflow: hidden; white-space: nowrap; }
-        .receipt-row { display: flex; justify-content: space-between; font-size: 1rem; margin-bottom: 5px; }
-        .receipt-item-line { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; margin-bottom: 7px; }
+        .receipt-title { font-size: 1.55rem; font-weight: 700; letter-spacing: 1px; color: #f8fafc; }
+        .receipt-sub { font-size: 0.86rem; color: #38bdf8; letter-spacing: 0.5px; }
+        .receipt-id { font-size: 0.78rem; color: #94a3b8; margin-top: 4px; font-variant-numeric: tabular-nums; }
+        .receipt-divider { text-align: center; color: #334155; margin: 12px 0; overflow: hidden; white-space: nowrap; }
+        .receipt-row { display: flex; justify-content: space-between; font-size: 0.96rem; margin-bottom: 6px; }
+        .receipt-item-line { display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; margin-bottom: 7px; }
 
-        .receipt-actions { display: flex; gap: 12px; }
+        .receipt-actions { display: flex; gap: 10px; }
         .btn-receipt-print {
-            flex: 1; background: #0284c7; border: 1px solid #38bdf8; color: #fff;
-            padding: 8px; font-weight: 600; font-size: 1.05rem; cursor: pointer; transition: 0.2s; border-radius: 4px;
+            flex: 1; background: #0ea5e9; border: none; color: #ffffff;
+            padding: 10px; font-weight: 600; font-size: 0.98rem; cursor: pointer; transition: 0.2s; border-radius: 10px;
         }
-        .btn-receipt-print:hover { background: #0369a1; }
+        .btn-receipt-print:hover { background: #0284c7; }
         .btn-receipt-close {
-            flex: 1; background: #1e293b; border: 1px solid #475569; color: #cbd5e1;
-            padding: 8px; font-weight: 600; font-size: 1.05rem; cursor: pointer; border-radius: 4px;
+            flex: 1; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #cbd5e1;
+            padding: 10px; font-weight: 600; font-size: 0.98rem; cursor: pointer; border-radius: 10px; transition: 0.2s;
         }
+        .btn-receipt-close:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
 
         @media print {
             body * { visibility: hidden; }
@@ -897,7 +1011,7 @@
             .btn-receipt-print, .btn-receipt-close { display: none; }
         }
 
-        /* ---------------- 8. ROTARY HUD MENU (วงแหวน 6 ช่อง ไอคอนใหญ่) ---------------- */
+        /* ---------------- 8. ROTARY HUD MENU (โม่ปืนลูกโม่ 8 ช่อง) ---------------- */
         .revolver-menu-wrapper {
             position: fixed;
             top: 50%;
@@ -916,45 +1030,29 @@
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            border: 2px solid rgba(255, 255, 255, 0.5);
+            border: none;
             background: transparent;
             transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-            pointer-events: auto; 
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
+            pointer-events: auto;
         }
 
-        .cylinder-inner-ring {
+        .revolver-svg-body {
             position: absolute;
-            top: 50%; left: 50%;
-            width: 180px; height: 180px; 
-            border-radius: 50%;
-            border: 2px solid rgba(255, 255, 255, 0.5);
-            transform: translate(-50%, -50%);
-            background: #000; 
-            z-index: 2;
-        }
-
-        .sector-divider {
-            position: absolute;
-            top: 50%; left: 50%;
-            width: 500px; 
-            height: 2px;
-            background: rgba(255, 255, 255, 0.3);
-            transform: translate(-50%, -50%);
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
             z-index: 1;
+            overflow: visible;
         }
-        .sector-divider.d1 { transform: translate(-50%, -50%) rotate(22.5deg); }
-        .sector-divider.d2 { transform: translate(-50%, -50%) rotate(67.5deg); }
-        .sector-divider.d3 { transform: translate(-50%, -50%) rotate(112.5deg); }
-        .sector-divider.d4 { transform: translate(-50%, -50%) rotate(157.5deg); }
 
         .chamber {
             position: absolute;
             top: 50%; left: 50%;
-            width: 136px; height: 136px; 
-            margin-top: -68px; margin-left: -68px; 
+            width: 136px; height: 136px;
+            margin-top: -68px; margin-left: -68px;
             border-radius: 50%;
-            transform: rotate(calc(var(--angle) * 1deg)) translateX(170px);
+            transform: rotate(calc(var(--angle) * 1deg)) translateX(166px);
             display: flex; align-items: center; justify-content: center;
             cursor: pointer;
             z-index: 3;
@@ -969,10 +1067,10 @@
         }
 
         .chamber-inner img {
-            width: 100%; height: 100%; 
+            width: 100%; height: 100%;
             object-fit: contain;
-            opacity: 0.32; 
-            transform: scale(0.76);
+            opacity: 0.32;
+            transform: scale(0.72);
             transition: all 0.3s;
             filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
         }
@@ -984,26 +1082,91 @@
 
         .chamber:hover .chamber-inner img {
             opacity: 0.85;
-            transform: scale(1.02);
+            transform: scale(0.95);
         }
 
         .chamber.active .chamber-inner img {
             opacity: 1;
-            transform: scale(1.58); 
+            transform: scale(1.16);
             filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.95));
+        }
+
+        .chamber.active .chamber-inner img.pistol-icon-fit {
+            transform: scale(1.32);
         }
 
         .aim-indicator {
             position: absolute;
-            right: -10px;
+            right: -18px;
             top: 50%;
             transform: translateY(-50%);
-            width: 16px; height: 16px;
-            border-radius: 50%;
-            background: #ffffff;
-            box-shadow: 0 0 15px #ffffff;
-            border: 2px solid #000;
+            width: 0;
+            height: 0;
+            border-top: 9px solid transparent;
+            border-bottom: 9px solid transparent;
+            border-right: 14px solid #f8fafc;
+            background: transparent;
+            border-radius: 0;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
             z-index: 10;
+        }
+
+        /* ทรานซิชั่นสลับโหมด ปืนมาตรฐาน <-> IPSC (Revolver Cylinder Reload + Firearm Rack-In) */
+        @keyframes wheelSwapOut {
+            0% { transform: rotate(var(--current-rotation, 0deg)) scale(1); opacity: 1; filter: blur(0px); }
+            100% { transform: rotate(calc(var(--current-rotation, 0deg) - 105deg)) scale(0.74); opacity: 0; filter: blur(4px); }
+        }
+        @keyframes wheelSwapIn {
+            0% { transform: rotate(105deg) scale(0.76); opacity: 0; filter: blur(3px); }
+            72% { transform: rotate(-6deg) scale(1.03); opacity: 1; filter: blur(0px); }
+            100% { transform: rotate(0deg) scale(1); opacity: 1; filter: blur(0px); }
+        }
+        .revolver-cylinder.wheel-swap-out {
+            animation: wheelSwapOut 0.21s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+        }
+        .revolver-cylinder.wheel-swap-in {
+            animation: wheelSwapIn 0.48s cubic-bezier(0.22, 1.16, 0.36, 1) forwards !important;
+        }
+
+        @keyframes aimPulseStd {
+            0% { transform: translateY(-50%) translateX(8px) scale(1.25); filter: drop-shadow(0 0 14px #38bdf8); }
+            100% { transform: translateY(-50%) translateX(0) scale(1); filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)); }
+        }
+        @keyframes aimPulseIpsc {
+            0% { transform: translateY(-50%) translateX(8px) scale(1.25); filter: drop-shadow(0 0 14px #fbbf24); }
+            100% { transform: translateY(-50%) translateX(0) scale(1); filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)); }
+        }
+        .aim-indicator.pulse-std { animation: aimPulseStd 0.55s ease-out; }
+        .aim-indicator.pulse-ipsc { animation: aimPulseIpsc 0.55s ease-out; }
+
+        @keyframes gunShowcaseOut {
+            0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; filter: blur(0px); }
+            100% { transform: translate3d(70px, -16px, 0) scale(0.92) rotate(3deg); opacity: 0; filter: blur(4px); }
+        }
+        @keyframes gunShowcaseIn {
+            0% { transform: translate3d(110px, 18px, 0) scale(0.88) rotate(-5deg); opacity: 0; filter: blur(5px); }
+            100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; filter: blur(0px); }
+        }
+        .desk-composition.gun-swap-out {
+            animation: gunShowcaseOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+        }
+        .desk-composition.gun-swap-in {
+            animation: gunShowcaseIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes panelContentOut {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-10px); opacity: 0; }
+        }
+        @keyframes panelContentIn {
+            0% { transform: translateY(16px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .panel-left-content.panel-swap-out {
+            animation: panelContentOut 0.19s ease-in forwards;
+        }
+        .panel-left-content.panel-swap-in {
+            animation: panelContentIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         /* แถบเลือกปืนบนมือถือ (ซ่อนบนจอใหญ่เสมอ) */
         .mobile-gun-bar {
@@ -1064,6 +1227,9 @@
                 padding: 4px 2px;
                 gap: 2px;
             }
+            .nav-btn.active {
+                transform: scale(1.07);
+            }
             .cart-count-pill {
                 padding: 1px 6px;
                 font-size: 0.66rem;
@@ -1075,15 +1241,15 @@
                 top: 90px;
                 left: 0;
                 width: 100%;
-                padding: 4px 16px 0 16px;
-                background: rgba(5, 8, 16, 0.92);
+                padding: 6px 14px;
+                background: rgba(9, 12, 18, 0.92);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.07);
                 justify-content: center;
-                gap: 28px;
                 z-index: 998;
             }
             .mode-switch-btn {
-                font-size: 0.84rem;
-                padding: 5px 4px 7px 4px;
+                font-size: 0.82rem;
+                padding: 5px 18px;
             }
             .revolver-menu-wrapper {
                 display: none !important;
@@ -1091,10 +1257,14 @@
             .viewport-slider {
                 height: auto;
                 min-height: 100vh;
-                overflow-y: visible;
-                scroll-snap-type: none;
+                overflow: visible;
             }
             .stage-screen {
+                position: relative;
+                top: auto;
+                left: auto;
+                transform: none !important;
+                transition: none !important;
                 height: auto;
                 min-height: 100vh;
                 flex-direction: column-reverse;
@@ -1240,43 +1410,50 @@
             }
             .side-flyout {
                 top: 0;
+                bottom: 0;
                 width: 100vw;
                 right: -100vw;
                 height: 100vh;
-                padding: 20px 18px;
+                height: 100dvh;
+                max-height: 100dvh;
+                padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)) 18px;
                 z-index: 2000;
                 box-shadow: none !important;
                 border-left: none;
+                overflow: hidden;
             }
             .pay-modal-card, .receipt-ticket {
                 width: 94vw;
                 max-width: 440px;
-                max-height: 92vh;
+                max-height: 90vh;
+                max-height: 90dvh;
                 overflow-y: auto;
                 padding: 18px;
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body>
 
     <!-- 1. NAVBAR -->
     <header class="top-navbar">
-        <div class="d-flex align-items-center gap-3">
-            <img src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club" style="height: 48px; width: 48px; object-fit: contain;">
+        <div class="d-flex align-items-center gap-2" style="margin-right: clamp(12px, 1.2vw, 22px);">
+            <img src="{{ url_for('static', filename='club_logo.png') }}" alt="KKU Shooting Club" class="brand-logo">
             <div class="brand-text">KKU SHOOTING CLUB</div>
         </div>
 
         <nav class="nav-center-menu">
-            <button class="nav-btn active" onclick="scrollToGun(0)">
+            <button class="nav-btn active" id="navBtnShop" onclick="setActiveNav('navBtnShop'); document.querySelectorAll('.side-flyout').forEach(d => d.classList.remove('active')); scrollToGun(0)">
                 <i class="bi bi-crosshair"></i> หน้าซื้อกระสุน
             </button>
             <div class="nav-divider"></div>
-            <button class="nav-btn" onclick="toggleDrawer('cartDrawer')">
+            <button class="nav-btn" id="navBtnCart" onclick="toggleDrawer('cartDrawer')">
                 <i class="bi bi-cart3"></i> ตะกร้าของฉัน <span class="cart-count-pill" id="cartBadge">0</span>
             </button>
             <div class="nav-divider"></div>
-            <button class="nav-btn" onclick="toggleDrawer('ordersDrawer')">
+            <button class="nav-btn" id="navBtnOrders" onclick="toggleDrawer('ordersDrawer')">
                 <i class="bi bi-receipt"></i> คำสั่งซื้อ & สลิป
                 {% if pending_orders_count and pending_orders_count > 0 %}
                 <span class="badge rounded-pill bg-warning text-dark ms-1" style="font-size: 0.75rem;">
@@ -1285,17 +1462,41 @@
                 {% endif %}
             </button>
             <div class="nav-divider"></div>
-            <button class="nav-btn" onclick="toggleDrawer('profileDrawer')" title="เปิดโปรไฟล์และกระเป๋ากระสุน">
+            <button class="nav-btn" id="navBtnProfile" onclick="toggleDrawer('profileDrawer')" title="เปิดโปรไฟล์และกระเป๋ากระสุน">
                 <i class="bi bi-person-circle"></i> โปรไฟล์ & กระเป๋า
             </button>
             <div class="nav-divider"></div>
-            <a href="{{ url_for('member_card') }}" class="nav-btn" style="text-decoration: none; color: #fbbf24; border-color: rgba(245, 158, 11, 0.4);" title="เปิดดูบัตรสมาชิกดิจิทัลและ QR Code ประจำตัว">
+            <a href="{{ url_for('member_card') }}" class="nav-btn" id="navBtnCard" onclick="setActiveNav('navBtnCard')" style="text-decoration: none; color: #fbbf24; border-color: rgba(245, 158, 11, 0.4);" title="เปิดดูบัตรสมาชิกดิจิทัลและ QR Code ประจำตัว">
                 <i class="bi bi-qr-code-scan"></i> บัตรสมาชิกดิจิทัล
             </a>
         </nav>
 
-        <div class="d-flex align-items-center gap-3">
-            <span class="user-tier-pill">TIER: นักศึกษา มข. (สมาชิก)</span>
+        <div class="d-flex align-items-center gap-2">
+            {% if session.get('role') == 'operator' %}
+            <a href="{{ url_for('operator_dashboard') }}" class="btn btn-sm btn-outline-info py-1 px-2" style="font-size: 0.78rem; white-space: nowrap;">
+                <i class="bi bi-sliders"></i> จัดการคลัง
+            </a>
+            {% elif session.get('role') == 'god' %}
+            <a href="{{ url_for('god_admin') }}" class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.78rem; white-space: nowrap;">
+                <i class="bi bi-shield-lock"></i> GOD
+            </a>
+            {% endif %}
+            {% if user_info and user_info.is_premium != 1 and user_info.premium_status != 'pending' %}
+            <button type="button" class="btn btn-sm btn-warning fw-semibold py-1 px-2 text-dark" style="font-size: 0.78rem; border-radius: 999px; white-space: nowrap;" onclick="openPremiumModal()">
+                <i class="bi bi-star-fill me-1"></i>สมัคร Premium
+            </button>
+            {% endif %}
+            <span class="user-tier-pill">
+                {% if user_info and user_info.user_type == 'external' %}
+                    {% if user_info.is_premium == 1 %}บุคคลภายนอก • PREMIUM (ถึง {{ user_info.premium_expires_at }}){% else %}บุคคลภายนอก • รอ/ต่ออายุ PREMIUM{% endif %}
+                {% elif is_internal_premium %}
+                    มข. • PREMIUM (ลด 10%)
+                {% elif session.get('role') == 'operator' %}
+                    กรรมการ • สมาชิกสนาม
+                {% else %}
+                    นักศึกษา/บุคลากร มข.
+                {% endif %}
+            </span>
             
             <!-- รูปโปรไฟล์ผู้ใช้งาน (กดเพื่อเปิดโปรไฟล์) -->
             <div class="user-profile-nav" style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid #00e5ff; box-shadow: 0 0 10px rgba(0, 229, 255, 0.4); cursor: pointer;" onclick="toggleDrawer('profileDrawer')" title="คลิกเพื่อเปิดโปรไฟล์และกระเป๋ากระสุน">
@@ -1304,30 +1505,48 @@
                      onerror="this.onerror=null; this.src='/static/profiles/default_avatar.png';">
             </div>
 
+            <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+                <i class="bi bi-sun-fill"></i>
+            </button>
+
             <a href="/logout" class="btn-exit">LOGOUT</a>
         </div>
     </header>
 
-    <!-- สวิตช์สลับโหมดวงล้อ (มาตรฐาน vs IPSC Action Air) -->
+    <!-- สวิตช์สลับโหมดวงล้อ (ปืนมาตรฐาน vs IPSC Action Air) -->
     <div class="hud-mode-switcher">
-        <button type="button" class="mode-switch-btn active-std" id="btnModeStandard" onclick="switchClubMode('standard')">
-            สนามมาตรฐาน
-        </button>
-        <button type="button" class="mode-switch-btn" id="btnModeIpsc" onclick="switchClubMode('ipsc')">
-            IPSC Action Air
-        </button>
+        <div class="hud-mode-track" id="hudModeTrack">
+            <span class="mode-slider-thumb" id="modeSliderThumb"></span>
+            <button type="button" class="mode-switch-btn active-std" id="btnModeStandard" onclick="switchClubMode('standard')">
+                ปืนมาตรฐาน
+            </button>
+            <button type="button" class="mode-switch-btn" id="btnModeIpsc" onclick="switchClubMode('ipsc')">
+                IPSC Action Air
+            </button>
+        </div>
     </div>
 
-    <!-- 2. เมนูวงแหวนชิดซ้าย (Rotary HUD) -->
+    <!-- 2. เมนูโม่ปืนลูกโม่ชิดซ้าย (Revolver Cylinder HUD) -->
     <div class="revolver-menu-wrapper">
-        <!-- วงล้อ 1: สนามมาตรฐาน -->
+        <!-- โม่ที่ 1: ปืนมาตรฐาน (Minimal Wireframe Revolver Cylinder) -->
         <div class="revolver-cylinder" id="revolverMenu" style="--current-rotation: 0deg;">
-            <div class="cylinder-inner-ring"></div>
-            
-            <div class="sector-divider d1"></div>
-            <div class="sector-divider d2"></div>
-            <div class="sector-divider d3"></div>
-            <div class="sector-divider d4"></div>
+            <svg class="revolver-svg-body" viewBox="0 0 500 500" aria-hidden="true">
+                <!-- เส้นขอบนอกโม่ลูกโม่ 8 ร่อง -->
+                <path class="cyl-body" d="M 488.7 309.5 A 40.7 40.7 0 0 0 460.9 376.7 A 246.0 246.0 0 0 1 376.7 460.9 A 40.7 40.7 0 0 0 309.5 488.7 A 246.0 246.0 0 0 1 190.5 488.7 A 40.7 40.7 0 0 0 123.3 460.9 A 246.0 246.0 0 0 1 39.1 376.7 A 40.7 40.7 0 0 0 11.3 309.5 A 246.0 246.0 0 0 1 11.3 190.5 A 40.7 40.7 0 0 0 39.1 123.3 A 246.0 246.0 0 0 1 123.3 39.1 A 40.7 40.7 0 0 0 190.5 11.3 A 246.0 246.0 0 0 1 309.5 11.3 A 40.7 40.7 0 0 0 376.7 39.1 A 246.0 246.0 0 0 1 460.9 123.3 A 40.7 40.7 0 0 0 488.7 190.5 A 246.0 246.0 0 0 1 488.7 309.5 Z" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="2"/>
+                <!-- เส้นแบ่งช่องแต่ละปืน (เชื่อมต่อวงแกนกลางถึงร่องเว้าทั้ง 8) -->
+                <g class="cyl-dividers" stroke="rgba(255,255,255,0.28)" stroke-width="1.5">
+                    <line class="cyl-divider" x1="331.3" y1="283.7" x2="454.1" y2="334.5"/>
+                    <line class="cyl-divider" x1="283.7" y1="331.3" x2="334.5" y2="454.1"/>
+                    <line class="cyl-divider" x1="216.3" y1="331.3" x2="165.5" y2="454.1"/>
+                    <line class="cyl-divider" x1="168.7" y1="283.7" x2="45.9" y2="334.5"/>
+                    <line class="cyl-divider" x1="168.7" y1="216.3" x2="45.9" y2="165.5"/>
+                    <line class="cyl-divider" x1="216.3" y1="168.7" x2="165.5" y2="45.9"/>
+                    <line class="cyl-divider" x1="283.7" y1="168.7" x2="334.5" y2="45.9"/>
+                    <line class="cyl-divider" x1="331.3" y1="216.3" x2="454.1" y2="165.5"/>
+                </g>
+                <!-- วงกลมแกนกลางเรียบๆ -->
+                <circle class="cyl-hub-well" cx="250" cy="250" r="88" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.8"/>
+            </svg>
             
             <!-- เซ็ตที่ 1 (ครึ่งวงกลมซีกขวา: 4 กระบอก) -->
             <div class="chamber active" data-gun="0" data-angle="0" style="--angle: 0;" onclick="scrollToGun(0)" title="ปืนยาวอัดลม .177">
@@ -1358,14 +1577,23 @@
             </div>
         </div>
 
-        <!-- วงล้อ 2: IPSC Action Air (ปืนแก๊ส 4 กระบอก) -->
-        <div class="revolver-cylinder" id="revolverMenuIpsc" style="--current-rotation: 0deg; display: none; border-color: rgba(245, 158, 11, 0.55);">
-            <div class="cylinder-inner-ring" style="border-color: rgba(245, 158, 11, 0.25);"></div>
-            
-            <div class="sector-divider d1"></div>
-            <div class="sector-divider d2"></div>
-            <div class="sector-divider d3"></div>
-            <div class="sector-divider d4"></div>
+        <!-- โม่ที่ 2: IPSC Action Air (Minimal Wireframe Revolver Cylinder) -->
+        <div class="revolver-cylinder" id="revolverMenuIpsc" style="--current-rotation: 0deg; display: none;">
+            <svg class="revolver-svg-body" viewBox="0 0 500 500" aria-hidden="true">
+                <!-- เส้นขอบนอกโม่ลูกโม่ 8 ร่อง (IPSC) -->
+                <path class="cyl-body cyl-body-ipsc" d="M 488.7 309.5 A 40.7 40.7 0 0 0 460.9 376.7 A 246.0 246.0 0 0 1 376.7 460.9 A 40.7 40.7 0 0 0 309.5 488.7 A 246.0 246.0 0 0 1 190.5 488.7 A 40.7 40.7 0 0 0 123.3 460.9 A 246.0 246.0 0 0 1 39.1 376.7 A 40.7 40.7 0 0 0 11.3 309.5 A 246.0 246.0 0 0 1 11.3 190.5 A 40.7 40.7 0 0 0 39.1 123.3 A 246.0 246.0 0 0 1 123.3 39.1 A 40.7 40.7 0 0 0 190.5 11.3 A 246.0 246.0 0 0 1 309.5 11.3 A 40.7 40.7 0 0 0 376.7 39.1 A 246.0 246.0 0 0 1 460.9 123.3 A 40.7 40.7 0 0 0 488.7 190.5 A 246.0 246.0 0 0 1 488.7 309.5 Z" fill="none" stroke="rgba(245,158,11,0.58)" stroke-width="2"/>
+                <g class="cyl-dividers cyl-dividers-ipsc" stroke="rgba(245,158,11,0.3)" stroke-width="1.5">
+                    <line class="cyl-divider" x1="331.3" y1="283.7" x2="454.1" y2="334.5"/>
+                    <line class="cyl-divider" x1="283.7" y1="331.3" x2="334.5" y2="454.1"/>
+                    <line class="cyl-divider" x1="216.3" y1="331.3" x2="165.5" y2="454.1"/>
+                    <line class="cyl-divider" x1="168.7" y1="283.7" x2="45.9" y2="334.5"/>
+                    <line class="cyl-divider" x1="168.7" y1="216.3" x2="45.9" y2="165.5"/>
+                    <line class="cyl-divider" x1="216.3" y1="168.7" x2="165.5" y2="45.9"/>
+                    <line class="cyl-divider" x1="283.7" y1="168.7" x2="334.5" y2="45.9"/>
+                    <line class="cyl-divider" x1="331.3" y1="216.3" x2="454.1" y2="165.5"/>
+                </g>
+                <circle class="cyl-hub-well" cx="250" cy="250" r="88" fill="none" stroke="rgba(245,158,11,0.45)" stroke-width="1.8"/>
+            </svg>
             
             <!-- เซ็ตที่ 1 -->
             <div class="chamber active" data-gun="0" data-angle="0" style="--angle: 0;" onclick="scrollToGun(0)" title="WE 1911 (Action Air)">
@@ -2213,8 +2441,8 @@
             <h4 class="drawer-title">ตะกร้าของฉัน</h4>
             <button class="btn-close btn-close-white" onclick="toggleDrawer('cartDrawer')"></button>
         </div>
-        <div class="flex-grow-1 overflow-auto pe-1" id="cartBucket"></div>
-        <div class="pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.12);">
+        <div class="flex-grow-1 overflow-auto pe-1" id="cartBucket" style="min-height: 0;"></div>
+        <div class="pt-3 flex-shrink-0" style="border-top: 1px solid rgba(255, 255, 255, 0.12);">
             <div class="d-flex justify-content-between align-items-baseline mb-3">
                 <span style="color: #94a3b8; font-size: 0.95rem;">ยอดรวมสุทธิ</span>
                 <span class="fw-bold fs-4" style="color: #fbbf24;" id="cartTotalSum">0 ฿</span>
@@ -2224,6 +2452,46 @@
             </button>
         </div>
     </aside>
+
+    <!-- ================= MODAL สมัครสมาชิก PREMIUM ================= -->
+    <div id="premiumModalOverlay" class="pay-modal-overlay">
+        <div class="pay-modal-card">
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary">
+                <span class="fw-bold fs-5 text-warning"><i class="bi bi-star-fill me-2"></i>สมัครสมาชิก Premium</span>
+                <button type="button" class="btn-close btn-close-white" onclick="closePremiumModal()"></button>
+            </div>
+            <div class="text-center my-2">
+                <div class="small text-secondary mb-2">
+                    {% if user_info and user_info.user_type == 'external' %}
+                        บุคคลภายนอก • สามารถเข้าใช้สนามของชมรมได้ (ต่ออายุทุกปี)
+                    {% else %}
+                        นักศึกษาและบุคลากร มข. • รับส่วนลดค่ากระสุน 10% (ใช้ได้ตลอดสถานภาพ มข.)
+                    {% endif %}
+                </div>
+                <div class="qr-frame">
+                    <img src="{{ url_for('static', filename='qr_promptpay.png') }}" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KKU_SHOOTING_CLUB_PREMIUM';" alt="PromptPay QR Code">
+                </div>
+                <div class="fs-4 fw-bold text-warning mb-1">
+                    {% if user_info and user_info.user_type == 'external' %}300 บาท / ปี{% else %}100 บาท{% endif %}
+                </div>
+                <div class="small text-secondary mb-3">ชื่อบัญชี: ชมรมยิงปืน มหาวิทยาลัยขอนแก่น</div>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" id="applyPremiumForm">
+                <input type="hidden" name="action" value="apply_premium">
+                <div class="file-upload-box mb-3" onclick="document.getElementById('premSlipFileInput').click()">
+                    <i class="bi bi-cloud-arrow-up fs-3 text-warning"></i>
+                    <div class="small text-white" id="premUploadStatusText">คลิกเพื่อแนบรูปสลิปค่าสมัคร Premium</div>
+                    <div class="text-secondary" style="font-size: 0.75rem;">รองรับไฟล์รูปภาพ .png, .jpg, .jpeg</div>
+                    <img id="premSlipPreviewImg" style="display:none; max-width: 140px; max-height: 140px; margin: 8px auto 0 auto; border: 2px solid #fbbf24; border-radius: 6px; object-fit: contain;">
+                    <input type="file" name="premium_slip" id="premSlipFileInput" accept="image/*" style="display: none;" required onchange="handlePremiumSlipSelected(this)">
+                </div>
+                <button type="submit" class="btn btn-warning w-100 fw-bold text-dark py-2" style="border-radius: 10px;">
+                    ยืนยันส่งสลิปสมัคร Premium
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- ================= MODAL สแกนจ่าย PROMPTPAY ================= -->
     <div id="paymentModalOverlay" class="pay-modal-overlay">
@@ -2443,6 +2711,37 @@
                     <a href="{{ url_for('member_card') }}" class="drawer-card-btn">
                         เปิดบัตร QR
                     </a>
+                </div>
+            </div>
+
+            <!-- สถานะสมาชิก & Premium -->
+            <div class="drawer-section">
+                <div class="drawer-card-bar">
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-semibold text-white" style="font-size: 0.88rem;">สมาชิก Premium</span>
+                            {% if user_info and user_info.is_premium == 1 %}
+                                <span style="font-size: 0.72rem; color: #34d399; font-weight: 600;">เปิดใช้งานอยู่</span>
+                            {% elif user_info and user_info.premium_status == 'pending' %}
+                                <span style="font-size: 0.72rem; color: #fbbf24; font-weight: 600;">รออนุมัติ</span>
+                            {% else %}
+                                <span style="font-size: 0.72rem; color: #94a3b8;">ยังไม่เปิดใช้งาน</span>
+                            {% endif %}
+                        </div>
+                        <div style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">
+                            อายุการใช้งาน:
+                            {% if user_info and user_info.is_premium == 1 %}
+                                {{ user_info.premium_expires_at or 'ตลอดสถานภาพ มข.' }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if not user_info or (user_info.is_premium != 1 and user_info.premium_status != 'pending') %}
+                    <button type="button" class="drawer-card-btn" onclick="openPremiumModal()">
+                        สมัคร
+                    </button>
+                    {% endif %}
                 </div>
             </div>
 
@@ -2668,41 +2967,128 @@
             return (currentMode === 'ipsc') ? revolverMenuIpsc : revolverMenuStd;
         }
 
+        function syncModeSlider(animate = true) {
+            const thumb = document.getElementById('modeSliderThumb');
+            const activeBtn = document.getElementById(currentMode === 'standard' ? 'btnModeStandard' : 'btnModeIpsc');
+            if (!thumb || !activeBtn) return;
+            if (!animate) {
+                thumb.style.transition = 'none';
+            }
+            thumb.style.width = activeBtn.offsetWidth + 'px';
+            thumb.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+            thumb.classList.toggle('is-ipsc', currentMode === 'ipsc');
+            if (!animate) {
+                void thumb.offsetWidth;
+                thumb.style.transition = '';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => syncModeSlider(false));
+        window.addEventListener('resize', () => syncModeSlider(false));
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => syncModeSlider(false));
+        }
+
+        let modeSwitchTimer = null;
+        let modeCleanupTimer = null;
+
         function switchClubMode(mode) {
             if (currentMode === mode) return;
+            const prevMode = currentMode;
             currentMode = mode;
+
+            if (modeSwitchTimer) clearTimeout(modeSwitchTimer);
+            if (modeCleanupTimer) clearTimeout(modeCleanupTimer);
 
             const btnStd = document.getElementById('btnModeStandard');
             const btnIpsc = document.getElementById('btnModeIpsc');
             const mBarStd = document.getElementById('mobileGunBarStd');
             const mBarIpsc = document.getElementById('mobileGunBarIpsc');
+            const aimDot = document.querySelector('.aim-indicator');
 
             if (mode === 'standard') {
                 btnStd.classList.add('active-std');
                 btnIpsc.classList.remove('active-ipsc');
-                revolverMenuStd.style.display = 'block';
-                revolverMenuIpsc.style.display = 'none';
                 if (mBarStd) mBarStd.classList.add('mobile-active-mode');
                 if (mBarIpsc) mBarIpsc.classList.remove('mobile-active-mode');
             } else {
                 btnIpsc.classList.add('active-ipsc');
                 btnStd.classList.remove('active-std');
-                revolverMenuStd.style.display = 'none';
-                revolverMenuIpsc.style.display = 'block';
                 if (mBarStd) mBarStd.classList.remove('mobile-active-mode');
                 if (mBarIpsc) mBarIpsc.classList.add('mobile-active-mode');
             }
+            syncModeSlider(true);
 
-            currentIndex = 0;
-            currentRotation = 0;
-            isAnimating = false;
-            scrollToGun(0, 0);
+            // 1. Outgoing mechanical spin-out (wheel) & showcase rack-out (gun + panel)
+            const outWheel = (prevMode === 'ipsc') ? revolverMenuIpsc : revolverMenuStd;
+            const inWheel = (mode === 'ipsc') ? revolverMenuIpsc : revolverMenuStd;
+            const prevStages = Array.from(document.querySelectorAll(`.stage-screen[data-mode="${prevMode}"]`));
+            const outStage = prevStages[currentIndex] || prevStages[0];
+            const outDesk = outStage ? outStage.querySelector('.desk-composition') : null;
+            const outPanel = outStage ? outStage.querySelector('.panel-left-content') : null;
+
+            [revolverMenuStd, revolverMenuIpsc].forEach(w => w.classList.remove('wheel-swap-out', 'wheel-swap-in'));
+            document.querySelectorAll('.desk-composition').forEach(d => d.classList.remove('gun-swap-out', 'gun-swap-in'));
+            document.querySelectorAll('.panel-left-content').forEach(p => p.classList.remove('panel-swap-out', 'panel-swap-in'));
+
+            if (outWheel) outWheel.classList.add('wheel-swap-out');
+            if (outDesk) outDesk.classList.add('gun-swap-out');
+            if (outPanel) outPanel.classList.add('panel-swap-out');
+
+            // 2. Swap cylinder & stage after 200ms, then whip/rack in the new mode
+            modeSwitchTimer = setTimeout(() => {
+                if (outWheel) {
+                    outWheel.classList.remove('wheel-swap-out');
+                    outWheel.style.display = 'none';
+                }
+                if (outDesk) outDesk.classList.remove('gun-swap-out');
+                if (outPanel) outPanel.classList.remove('panel-swap-out');
+
+                inWheel.style.display = 'block';
+                inWheel.style.setProperty('--current-rotation', '0deg');
+                inWheel.style.transform = 'rotate(0deg)';
+                void inWheel.offsetWidth;
+                inWheel.classList.add('wheel-swap-in');
+
+                if (aimDot) {
+                    aimDot.classList.remove('pulse-std', 'pulse-ipsc');
+                    void aimDot.offsetWidth;
+                    aimDot.classList.add(mode === 'ipsc' ? 'pulse-ipsc' : 'pulse-std');
+                }
+
+                currentIndex = 0;
+                currentRotation = 0;
+                isAnimating = false;
+                scrollToGun(0, 0);
+
+                const newStages = Array.from(document.querySelectorAll(`.stage-screen[data-mode="${mode}"]`));
+                const inStage = newStages[0];
+                const inDesk = inStage ? inStage.querySelector('.desk-composition') : null;
+                const inPanel = inStage ? inStage.querySelector('.panel-left-content') : null;
+                if (inDesk) {
+                    void inDesk.offsetWidth;
+                    inDesk.classList.add('gun-swap-in');
+                }
+                if (inPanel) {
+                    void inPanel.offsetWidth;
+                    inPanel.classList.add('panel-swap-in');
+                }
+
+                modeCleanupTimer = setTimeout(() => {
+                    inWheel.classList.remove('wheel-swap-in');
+                    if (inDesk) inDesk.classList.remove('gun-swap-in');
+                    if (inPanel) inPanel.classList.remove('panel-swap-in');
+                }, 560);
+            }, 200);
         }
+
+        let stageAnimTimer = null;
 
         function scrollToGun(index, forcedStep = null) {
             if (isAnimating && forcedStep !== null) return;
-            
-            let diff = index - currentIndex;
+
+            const prevIndex = currentIndex;
+            let diff = index - prevIndex;
             if (forcedStep !== null) {
                 diff = forcedStep; 
             } else {
@@ -2741,20 +3127,83 @@
             document.querySelectorAll('.stage-screen').forEach(sec => {
                 if (sec.getAttribute('data-mode') !== currentMode) {
                     sec.style.display = 'none';
-                } else if (isMobile) {
-                    sec.style.display = (modeStages.indexOf(sec) === currentIndex) ? 'flex' : 'none';
-                } else {
-                    sec.style.display = 'flex';
+                    sec.style.transition = 'none';
                 }
             });
 
             if (isMobile) {
+                modeStages.forEach((sec, idx) => {
+                    sec.style.transition = 'none';
+                    sec.style.transform = '';
+                    sec.style.display = (idx === currentIndex) ? 'flex' : 'none';
+                });
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                isAnimating = true;
-                slider.scrollTo({ top: currentIndex * window.innerHeight, behavior: 'smooth' });
-                setTimeout(() => { isAnimating = false; }, 650);
+                return;
             }
+
+            // Desktop: Seamless Infinite Vertical Slide (วนลูปต่อเนื่องไม่มีดึงกลับด้านบน)
+            if (stageAnimTimer) {
+                clearTimeout(stageAnimTimer);
+                stageAnimTimer = null;
+            }
+
+            const nextStage = modeStages[currentIndex];
+            const prevStage = modeStages[prevIndex];
+
+            if (forcedStep === 0 || prevIndex === currentIndex || !prevStage || !nextStage) {
+                modeStages.forEach((sec, idx) => {
+                    sec.style.transition = 'none';
+                    if (idx === currentIndex) {
+                        sec.style.display = 'flex';
+                        sec.style.zIndex = '2';
+                        sec.style.transform = 'translate3d(0, 0, 0)';
+                    } else {
+                        sec.style.display = 'none';
+                        sec.style.zIndex = '1';
+                        sec.style.transform = 'translate3d(0, 100%, 0)';
+                    }
+                });
+                isAnimating = false;
+                return;
+            }
+
+            const dir = (diff >= 0) ? 1 : -1;
+            isAnimating = true;
+
+            modeStages.forEach((sec, idx) => {
+                if (idx !== prevIndex && idx !== currentIndex) {
+                    sec.style.transition = 'none';
+                    sec.style.display = 'none';
+                    sec.style.zIndex = '1';
+                }
+            });
+
+            prevStage.style.transition = 'none';
+            prevStage.style.display = 'flex';
+            prevStage.style.zIndex = '1';
+            prevStage.style.transform = 'translate3d(0, 0, 0)';
+
+            nextStage.style.transition = 'none';
+            nextStage.style.display = 'flex';
+            nextStage.style.zIndex = '2';
+            nextStage.style.transform = `translate3d(0, ${dir * 100}%, 0)`;
+
+            // บังคับ reflow ก่อนเริ่มสไลด์พร้อมกันทั้ง 2 จอ
+            void nextStage.offsetHeight;
+
+            const ease = 'transform 0.62s cubic-bezier(0.22, 1, 0.36, 1)';
+            prevStage.style.transition = ease;
+            nextStage.style.transition = ease;
+            prevStage.style.transform = `translate3d(0, ${-dir * 100}%, 0)`;
+            nextStage.style.transform = 'translate3d(0, 0, 0)';
+
+            stageAnimTimer = setTimeout(() => {
+                prevStage.style.transition = 'none';
+                prevStage.style.display = 'none';
+                nextStage.style.transition = 'none';
+                isAnimating = false;
+                stageAnimTimer = null;
+            }, 640);
         }
 
         scrollToGun(0, 0);
@@ -2781,11 +3230,23 @@
         }, { passive: false });
 
         // ---------------- 3. ลิ้นชัก และ Stepper ----------------
+        function setActiveNav(navId) {
+            document.querySelectorAll('.nav-center-menu .nav-btn').forEach(b => b.classList.remove('active'));
+            const target = document.getElementById(navId);
+            if (target) target.classList.add('active');
+        }
+
         function toggleDrawer(id) {
             const el = document.getElementById(id);
             const isOpen = el.classList.contains('active');
             document.querySelectorAll('.side-flyout').forEach(d => d.classList.remove('active'));
-            if (!isOpen) el.classList.add('active');
+            const navMap = { cartDrawer: 'navBtnCart', ordersDrawer: 'navBtnOrders', profileDrawer: 'navBtnProfile' };
+            if (!isOpen) {
+                el.classList.add('active');
+                setActiveNav(navMap[id] || 'navBtnShop');
+            } else {
+                setActiveNav('navBtnShop');
+            }
         }
 
         function tweakStep(id, delta) {
@@ -2796,14 +3257,49 @@
         }
 
         // ---------------- 4. ตะกร้าสินค้า (แยกเป้าปืนยาว/ปืนสั้น) ----------------
+        function openPremiumModal() {
+            document.querySelectorAll('.side-flyout').forEach(d => d.classList.remove('active'));
+            const modal = document.getElementById('premiumModalOverlay');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closePremiumModal() {
+            const modal = document.getElementById('premiumModalOverlay');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function handlePremiumSlipSelected(input) {
+            const txt = document.getElementById('premUploadStatusText');
+            const preview = document.getElementById('premSlipPreviewImg');
+            if (input.files && input.files[0]) {
+                txt.textContent = 'เลือกไฟล์แล้ว: ' + input.files[0].name;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        const IS_INTERNAL_PREMIUM = {{ 'true' if is_internal_premium else 'false' }};
+        const CAN_USE_RANGE = {{ 'true' if can_use_range else 'false' }};
         let myCart = [];
 
         function collectGunPackages(stockKey, pkgConfigs) {
+            if (!CAN_USE_RANGE) {
+                alert('บัญชีบุคคลภายนอกต้องได้รับการอนุมัติสมาชิก Premium (300 บาท/ปี) ก่อนซื้อกระสุน');
+                openPremiumModal();
+                return;
+            }
             let addedCount = 0;
             pkgConfigs.forEach(cfg => {
                 const inp = document.getElementById(cfg.id);
                 const qty = parseInt(inp.value) || 0;
                 if (qty > 0) {
+                    const unitPrice = (IS_INTERNAL_PREMIUM && cfg.bullets > 0)
+                        ? Math.max(1, Math.round(cfg.price * 0.9))
+                        : cfg.price;
                     const existing = myCart.find(x => x.stockKey === stockKey && x.pkgName === cfg.name);
                     if (existing) {
                         existing.qty += qty;
@@ -2811,7 +3307,7 @@
                         myCart.push({
                             stockKey: stockKey,
                             pkgName: cfg.name,
-                            price: cfg.price,
+                            price: unitPrice,
                             bullets: cfg.bullets,
                             targets: cfg.targets || 0,
                             targetType: cfg.targetType || 'เป้าปืนยาว',
