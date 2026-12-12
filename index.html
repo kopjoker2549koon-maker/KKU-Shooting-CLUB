@@ -98,14 +98,29 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 8px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.75);
-      animation: pulseArc 2s ease-in-out infinite;
+      background: #94a3b8;
+      box-shadow: 0 0 6px rgba(148, 163, 184, 0.5);
+      transition: background 0.3s, box-shadow 0.3s;
     }
 
     .arc-dot.online {
-      background: #4ade80;
-      box-shadow: 0 0 10px #4ade80, 0 0 22px rgba(74, 222, 128, 0.85);
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8, 0 0 22px rgba(56, 189, 248, 0.9);
+      animation: pulseArc 2s ease-in-out infinite;
+    }
+
+    .pill-status {
+      font-weight: 700;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+
+    .pill-status.offline {
+      color: #94a3b8;
+    }
+
+    .pill-status.online {
+      color: #38bdf8;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
     }
 
     @keyframes pulseArc {
@@ -208,7 +223,7 @@
     <div class="hud-overlay">
       <div class="top-pill">
         <span id="statusDot" class="arc-dot"></span>
-        <span>KKU SHOOTING CLUB</span>
+        <span>KKU SHOOTING CLUB &nbsp;-&nbsp; <span id="pillStatus" class="pill-status offline">OFFLINE</span></span>
       </div>
 
       <div class="bottom-content">
@@ -232,6 +247,7 @@
 
     const statusText = document.getElementById('statusText');
     const statusDot = document.getElementById('statusDot');
+    const pillStatus = document.getElementById('pillStatus');
     const bgVideo = document.getElementById('bgVideo');
 
     // Ensure autoplay kicks in smoothly on all mobile browsers
@@ -301,6 +317,8 @@
           const alive = await isTunnelAlive(cfg.url);
           if (alive) {
             statusDot.classList.add('online');
+            pillStatus.textContent = 'ONLINE';
+            pillStatus.className = 'pill-status online';
             statusText.textContent = 'Server Online — Entering KKU Shooting Club...';
             const cleanUrl = cfg.url.replace(/\/+$/, '');
             window.location.replace(cleanUrl + window.location.search + window.location.hash);
@@ -308,9 +326,13 @@
           }
         }
         statusDot.classList.remove('online');
+        pillStatus.textContent = 'OFFLINE';
+        pillStatus.className = 'pill-status offline';
         statusText.textContent = 'Server Standby — Auto-connecting when online';
       } catch (_) {
         statusDot.classList.remove('online');
+        pillStatus.textContent = 'OFFLINE';
+        pillStatus.className = 'pill-status offline';
         statusText.textContent = 'Server Standby — Auto-connecting when online';
       } finally {
         checking = false;
