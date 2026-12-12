@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>KoldP is developing — KKU Shooting Club</title>
+  <title>KoldP — KKU Shooting Club</title>
   <meta name="theme-color" content="#05080d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -152,6 +152,16 @@
       color: #7dd3fc;
     }
 
+    .verb-swap {
+      display: inline-block;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .verb-swap.fading {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
     .dots::after {
       content: '';
       display: inline-block;
@@ -228,7 +238,7 @@
 
       <div class="bottom-content">
         <h1 class="headline">
-          <span class="accent">KoldP</span> is developing<span class="dots"></span>
+          <span class="accent">KoldP</span> is <span id="verbWord" class="verb-swap">building</span><span class="dots"></span>
         </h1>
         <p id="statusText" class="status-line">Checking server status...</p>
         <button id="retryBtn" class="retry-btn" type="button" onclick="checkServer(true)">
@@ -254,6 +264,25 @@
     if (bgVideo) {
       bgVideo.muted = true;
       bgVideo.play().catch(() => {});
+    }
+
+    // Randomly cycle verbs: building, cooking, crafting, developing
+    const VERBS = ['building', 'cooking', 'crafting', 'developing'];
+    const verbEl = document.getElementById('verbWord');
+    let currentVerb = VERBS[Math.floor(Math.random() * VERBS.length)];
+    if (verbEl) {
+      verbEl.textContent = currentVerb;
+      setInterval(() => {
+        if (document.hidden) return;
+        const candidates = VERBS.filter(v => v !== currentVerb);
+        const nextVerb = candidates[Math.floor(Math.random() * candidates.length)];
+        verbEl.classList.add('fading');
+        setTimeout(() => {
+          currentVerb = nextVerb;
+          verbEl.textContent = currentVerb;
+          verbEl.classList.remove('fading');
+        }, 350);
+      }, 3600);
     }
 
     async function fetchTunnelConfig() {
