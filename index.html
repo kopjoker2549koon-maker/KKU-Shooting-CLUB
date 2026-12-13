@@ -218,15 +218,17 @@
     <video
       id="bgVideo"
       class="bg-video"
+      src="developing.mp4"
       autoplay
       loop
       muted
       playsinline
+      webkit-playsinline
+      x5-playsinline
       preload="auto"
+      disableRemotePlayback
       poster="poster.jpg"
-    >
-      <source src="developing.mp4" type="video/mp4" />
-    </video>
+    ></video>
 
     <div class="vignette"></div>
 
@@ -260,10 +262,33 @@
     const pillStatus = document.getElementById('pillStatus');
     const bgVideo = document.getElementById('bgVideo');
 
-    // Ensure autoplay kicks in smoothly on all mobile browsers
+    // Ensure autoplay kicks in reliably on iOS Safari, Android Chrome, and LINE/IG in-app browsers
     if (bgVideo) {
       bgVideo.muted = true;
-      bgVideo.play().catch(() => {});
+      bgVideo.defaultMuted = true;
+      bgVideo.setAttribute('muted', '');
+      bgVideo.setAttribute('playsinline', '');
+      bgVideo.setAttribute('webkit-playsinline', '');
+
+      const tryPlayVideo = () => {
+        if (!bgVideo || !bgVideo.paused) return;
+        bgVideo.muted = true;
+        const p = bgVideo.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {});
+        }
+      };
+
+      tryPlayVideo();
+      bgVideo.addEventListener('loadedmetadata', tryPlayVideo);
+      bgVideo.addEventListener('canplay', tryPlayVideo);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) tryPlayVideo();
+      });
+      // Fallback for iOS Low Power Mode (starts immediately on first touch)
+      ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+        window.addEventListener(evt, tryPlayVideo, { passive: true, once: false });
+      });
     }
 
     // Randomly cycle verbs: building, cooking, crafting, developing
