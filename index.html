@@ -34,8 +34,9 @@
       background: #05080d;
     }
 
-    /* Full-bleed looping background video */
-    .bg-video {
+    /* Full-bleed looping background video (Desktop) & Animated WebP (Mobile - immune to iOS Low Power Mode autoplay block) */
+    .bg-video,
+    .bg-mobile-anim {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -46,10 +47,17 @@
       transform: scale(1.01);
     }
 
-    /* On portrait / mobile screens, keep Tony Stark centered (he sits ~32% from left in the widescreen frame) */
+    .bg-mobile-anim {
+      display: none;
+    }
+
+    /* On portrait / mobile screens, use animated WebP centered on Tony Stark so it ALWAYS plays automatically (even in iOS Low Power Mode / LINE / IG) */
     @media (max-aspect-ratio: 1/1), (max-width: 768px) {
       .bg-video {
-        object-position: 32% 50%;
+        display: none;
+      }
+      .bg-mobile-anim {
+        display: block;
       }
     }
 
@@ -229,6 +237,12 @@
       disableRemotePlayback
       poster="poster.jpg"
     ></video>
+    <img
+      class="bg-mobile-anim"
+      src="developing_mobile.webp"
+      alt="KoldP is building"
+      decoding="async"
+    />
 
     <div class="vignette"></div>
 
