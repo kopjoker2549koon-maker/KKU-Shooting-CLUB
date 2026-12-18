@@ -3,9 +3,16 @@ import sys
 import socket
 from datetime import datetime
 
-# Windows terminal UTF-8 encoding
-if sys.platform == 'win32':
-    sys.stdout.reconfigure(encoding='utf-8')
+# Safe stdout/stderr when launched silently via pythonw.exe (Windows Startup)
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, 'w', encoding='utf-8')
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, 'w', encoding='utf-8')
+if sys.platform == 'win32' and hasattr(sys.stdout, 'reconfigure'):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
 
 from app import app, init_db
 

@@ -774,7 +774,12 @@
                                                          alt="{{ op.username }}"
                                                          style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(56, 189, 248, 0.5); flex-shrink: 0;">
                                                     <div>
-                                                        <div class="fw-bold text-white">{{ op.username }}</div>
+                                                        <div class="fw-bold text-white d-flex align-items-center gap-2">
+                                                            <span>{{ op.username }}</span>
+                                                            {% if op.role == 'god' %}
+                                                            <span class="badge bg-warning text-dark" style="font-size: 0.68rem;">GOD</span>
+                                                            {% endif %}
+                                                        </div>
                                                         {% if op.first_name %}
                                                         <div class="small text-secondary">{{ op.prefix or '' }}{{ op.first_name }} {{ op.last_name or '' }}</div>
                                                         {% endif %}
@@ -798,7 +803,14 @@
                                                 </form>
                                             </td>
                                             <td class="text-end">
-                                                <div class="d-flex justify-content-end gap-1">
+                                                <div class="d-flex justify-content-end gap-1 flex-wrap">
+                                                    <button type="button" class="btn btn-sm btn-outline-success"
+                                                            data-op-id="{{ op.id }}"
+                                                            data-username="{{ op.username }}"
+                                                            data-fullname="{{ (op.prefix or '') ~ (op.first_name or '') ~ ' ' ~ (op.last_name or '') }}"
+                                                            onclick="openOperatorWalletModal(this)">
+                                                        กระเป๋า
+                                                    </button>
                                                     <button type="button" class="btn btn-sm btn-outline-info"
                                                             data-username="{{ op.username }}"
                                                             data-fullname="{{ (op.prefix or '') ~ (op.first_name or '-') ~ ' ' ~ (op.last_name or '') }}"
@@ -813,11 +825,24 @@
                                                             onclick="openOperatorProfileModal(this)">
                                                         โปรไฟล์
                                                     </button>
+                                                    {% if op.role == 'operator' %}
+                                                    <form method="POST" class="d-inline" onsubmit="return confirm('ยืนยันแต่งตั้งกรรมการ {{ op.username }} เป็น GOD Admin หรือไม่?');">
+                                                        <input type="hidden" name="action" value="promote_to_god">
+                                                        <input type="hidden" name="user_id" value="{{ op.id }}">
+                                                        <button type="submit" class="btn btn-sm btn-warning text-dark fw-semibold">ตั้งเป็น GOD</button>
+                                                    </form>
                                                     <form method="POST" class="d-inline" onsubmit="return confirm('ยืนยันเพิกถอนสิทธิ์กรรมการ {{ op.username }} หรือไม่?');">
                                                         <input type="hidden" name="action" value="delete_operator">
                                                         <input type="hidden" name="user_id" value="{{ op.id }}">
                                                         <button type="submit" class="btn btn-sm btn-outline-danger">เพิกถอน</button>
                                                     </form>
+                                                    {% elif op.role == 'god' and op.id != session.get('user_id') %}
+                                                    <form method="POST" class="d-inline" onsubmit="return confirm('ยืนยันปรับสิทธิ์ {{ op.username }} จาก GOD กลับเป็นกรรมการ (Operator) หรือไม่?');">
+                                                        <input type="hidden" name="action" value="demote_to_operator">
+                                                        <input type="hidden" name="user_id" value="{{ op.id }}">
+                                                        <button type="submit" class="btn btn-sm btn-outline-secondary">ลดเป็นกรรมการ</button>
+                                                    </form>
+                                                    {% endif %}
                                                 </div>
                                             </td>
                                         </tr>
@@ -1073,7 +1098,12 @@
                 </div>
                 <div class="modal-body p-4">
                     <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-secondary">
-                        <img loading="lazy" decoding="async" id="opProfPic" src="" alt="Profile" style="width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8;">
+                        <img loading="lazy" decoding="async" id="opProfPic" src="" alt="Profile"
+                             onclick="openFullscreenImage(this.src, document.getElementById('opProfName').textContent)"
+                             title="คลิกเพื่อดูภาพเต็มจอ"
+                             style="width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8; cursor: zoom-in; transition: transform 0.2s, box-shadow 0.2s;"
+                             onmouseover="this.style.transform='scale(1.07)'; this.style.boxShadow='0 0 18px rgba(56,189,248,0.65)';"
+                             onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='none';">
                         <div>
                             <h5 class="mb-1 fw-bold text-white" id="opProfName">-</h5>
                             <div class="small text-info font-monospace mb-1" id="opProfUser">-</div>
@@ -1111,9 +1141,78 @@
         </div>
     </div>
 
+    <!-- Modal ดูกระเป๋ากระสุนส่วนตัวของกรรมการ -->
+    <div class="modal fade" id="opWalletModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: #0f1623; border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 16px;">
+                <div class="modal-header border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <h5 class="modal-title text-white fw-bold mb-0">กระเป๋ากระสุน &amp; เป้า</h5>
+                        <div class="small text-info" id="opWalletOwner">-</div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="opWalletBody">
+                    <div class="text-center text-secondary py-3">ไม่มีกระสุนหรือเป้าคงเหลือในกระเป๋า</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Image Lightbox -->
+    <div id="godImageLightbox" onclick="closeFullscreenImage()"
+         style="display:none; position:fixed; inset:0; z-index:100200; background:rgba(3,6,14,0.92); backdrop-filter:blur(10px); align-items:center; justify-content:center; flex-direction:column; gap:14px; padding:24px; cursor:zoom-out;">
+        <button type="button" class="btn-close btn-close-white" onclick="closeFullscreenImage()"
+                style="position:fixed; top:22px; right:26px; transform:scale(1.3); opacity:0.9;"></button>
+        <img id="godLightboxImg" src="" alt="Full Profile"
+             onclick="event.stopPropagation()"
+             style="max-width:92vw; max-height:84vh; object-fit:contain; border-radius:14px; border:2px solid rgba(56,189,248,0.45); box-shadow:0 24px 64px rgba(0,0,0,0.85); cursor:default;">
+        <div id="godLightboxCaption" class="text-light fw-semibold" style="font-size:0.95rem; letter-spacing:0.3px;"></div>
+    </div>
+
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        function openFullscreenImage(src, caption) {
+            if (!src) return;
+            const lb = document.getElementById('godImageLightbox');
+            document.getElementById('godLightboxImg').src = src;
+            document.getElementById('godLightboxCaption').textContent = caption || '';
+            lb.style.display = 'flex';
+        }
+        function closeFullscreenImage() {
+            const lb = document.getElementById('godImageLightbox');
+            if (lb) lb.style.display = 'none';
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeFullscreenImage();
+        });
+        const OPERATOR_WALLETS = {{ operator_wallets|tojson }};
+
+        function openOperatorWalletModal(btn) {
+            const opId = btn.dataset.opId;
+            const uname = btn.dataset.username || '-';
+            const fname = (btn.dataset.fullname || '').trim();
+            document.getElementById('opWalletOwner').textContent = fname ? `${fname} (@${uname})` : `@${uname}`;
+            const items = OPERATOR_WALLETS[opId] || [];
+            const body = document.getElementById('opWalletBody');
+            if (!items.length) {
+                body.innerHTML = '<div class="text-center text-secondary py-4">ไม่มีกระสุนหรือเป้าคงเหลือในกระเป๋า</div>';
+            } else {
+                body.innerHTML = items.map(it => {
+                    const unit = it.ammo_type.includes('เป้า') ? 'แผ่น' : 'นัด';
+                    return `
+                        <div class="d-flex justify-content-between align-items-center py-2 px-3 mb-2 rounded"
+                             style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                            <span class="text-white fw-medium">${it.ammo_type}</span>
+                            <span class="badge bg-info text-dark fw-bold" style="font-size: 0.88rem;">${Number(it.quantity).toLocaleString()} ${unit}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+            new bootstrap.Modal(document.getElementById('opWalletModal')).show();
+        }
+
         function openOperatorProfileModal(btn) {
             document.getElementById('opProfPic').src = btn.dataset.pic;
             document.getElementById('opProfName').textContent = btn.dataset.fullname;

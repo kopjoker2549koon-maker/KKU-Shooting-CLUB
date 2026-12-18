@@ -19,6 +19,8 @@ def load_discord_config() -> dict:
         "public_base_url": os.environ.get("PUBLIC_BASE_URL", "").strip(),
         "bot_token": os.environ.get("DISCORD_BOT_TOKEN", "").strip(),
         "slip_channel_id": os.environ.get("DISCORD_SLIP_CHANNEL_ID", "").strip(),
+        "god_channel_id": os.environ.get("DISCORD_GOD_CHANNEL_ID", "").strip(),
+        "faq_channel_id": os.environ.get("DISCORD_FAQ_CHANNEL_ID", "").strip(),
     }
     if os.path.exists(CONFIG_PATH):
         try:
@@ -168,6 +170,9 @@ def notify_slip_result(*, order_no: str, member_name: str, total_price: int, sta
 
 def notify_unknown_faq(*, question: str, username: str = "Guest"):
     cfg = load_discord_config()
+    # ถ้าเปิดโหมด Discord Bot สอน FAQ อยู่แล้ว ให้บอทส่งการ์ดพร้อมปุ่มสอนแทน (ไม่ส่งซ้ำผ่าน Webhook)
+    if cfg.get("bot_token") and cfg.get("faq_channel_id"):
+        return
     webhook = cfg.get("faq_webhook_url")
     if not webhook or not question.strip():
         return

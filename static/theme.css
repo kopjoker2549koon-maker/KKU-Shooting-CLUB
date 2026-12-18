@@ -2,7 +2,34 @@
    KKU SHOOTING CLUB — SHARED LIGHT / DARK THEME SYSTEM
    Default: dark (preserves original tactical dark UI)
    Light mode: html[data-theme="light"]
+   Daylight Tactical Studio Palette (crisp slate-mist & pure white)
    ============================================================ */
+
+html[data-theme="light"] {
+    --lm-bg: #f1f5f9;            /* Crisp cool slate-mist canvas */
+    --lm-bg-soft: #e8eef5;       /* Recessed surface: tracks, table headers, subtle pills */
+    --lm-surface: #ffffff;       /* Pure crisp white for elevated cards, navbars, modals */
+    --lm-surface-hover: #f8fafc; /* Clean hover lift */
+    --lm-input: #f8fafc;         /* Crisp input fill */
+    --lm-border: #dce4ee;        /* Fine cool hairline border */
+    --lm-border-strong: #bcc8d8; /* Focused / emphasized border */
+    --lm-text: #0f172a;          /* Deep slate ink (razor-sharp legibility) */
+    --lm-text-2: #475569;        /* Secondary slate ink */
+    --lm-text-3: #64748b;        /* Muted helper ink */
+    --lm-accent: #0284c7;        /* Vibrant precision sky blue */
+    --lm-accent-hover: #0369a1;
+    --lm-accent-soft: rgba(2, 132, 199, 0.10);
+    --lm-amber: #b45309;         /* Rich metallic gold-amber */
+    --lm-amber-strong: #d97706;
+    --lm-amber-soft: rgba(217, 119, 6, 0.11);
+    --lm-green: #15803d;
+    --lm-green-soft: rgba(21, 128, 61, 0.10);
+    --lm-red: #dc2626;
+    --lm-red-soft: rgba(220, 38, 38, 0.10);
+    --lm-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.04);
+    --lm-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 10px 26px rgba(15, 23, 42, 0.05);
+    --lm-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10), 0 24px 56px rgba(15, 23, 42, 0.08);
+}
 
 .theme-toggle-btn {
     display: inline-flex;
@@ -38,89 +65,132 @@
 }
 
 html[data-theme="light"] .theme-toggle-btn {
-    background: #ffffff;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    background: var(--lm-surface);
+    color: var(--lm-text);
+    border: 1px solid var(--lm-border);
+    box-shadow: var(--lm-shadow-sm);
 }
 
 html[data-theme="light"] .theme-toggle-btn:hover {
-    background: #f8fafc;
-    border-color: #0284c7;
-    color: #0284c7;
+    background: var(--lm-surface-hover);
+    border-color: var(--lm-accent);
+    color: var(--lm-accent);
 }
 
 /* ---------------- GLOBAL LIGHT OVERRIDES ---------------- */
 html[data-theme="light"] body {
-    background-color: #f1f5f9 !important;
-    color: #0f172a !important;
+    background-color: var(--lm-bg) !important;
+    background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(2, 132, 199, 0.065), transparent 70%) !important;
+    color: var(--lm-text) !important;
 }
 
-html[data-theme="light"] .text-white:not(.btn):not(.badge):not(.status-pill) {
-    color: #0f172a !important;
+html[data-theme="light"] .text-white:not(.btn):not(.badge):not(.status-pill):not(.digital-id-card *):not(#godImageLightbox *):not(.role-tab):not(.btn-submit-main):not(.btn-submit-minimal) {
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .text-light:not(.btn):not(.badge):not(.digital-id-card *):not(#godImageLightbox *) {
+    color: var(--lm-text) !important;
 }
 
 html[data-theme="light"] .text-secondary,
 html[data-theme="light"] .text-muted {
-    color: #475569 !important;
+    color: var(--lm-text-2) !important;
 }
 
 html[data-theme="light"] .text-info {
-    color: #0284c7 !important;
+    color: var(--lm-accent) !important;
+}
+
+html[data-theme="light"] .text-warning {
+    color: var(--lm-amber-strong) !important;
+}
+
+html[data-theme="light"] .text-success {
+    color: var(--lm-green) !important;
+}
+
+html[data-theme="light"] .text-danger {
+    color: var(--lm-red) !important;
 }
 
 html[data-theme="light"] .bg-dark {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
+    background-color: var(--lm-surface) !important;
+    color: var(--lm-text) !important;
 }
 
 html[data-theme="light"] .border-secondary {
-    border-color: #cbd5e1 !important;
+    border-color: var(--lm-border) !important;
 }
 
 html[data-theme="light"] .form-control-dark,
 html[data-theme="light"] .minimal-control,
+html[data-theme="light"] .table-search-input,
 html[data-theme="light"] .form-select.bg-dark,
 html[data-theme="light"] .form-control.bg-dark {
+    background-color: var(--lm-input) !important;
+    color: var(--lm-text) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .form-control-dark:focus,
+html[data-theme="light"] .minimal-control:focus,
+html[data-theme="light"] .table-search-input:focus {
     background-color: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    color: var(--lm-text) !important;
+    border-color: var(--lm-accent) !important;
+    box-shadow: 0 0 0 3px var(--lm-accent-soft) !important;
+}
+
+html[data-theme="light"] select.minimal-control option {
+    background-color: var(--lm-surface) !important;
+    color: var(--lm-text) !important;
 }
 
 html[data-theme="light"] .form-control-dark::placeholder,
-html[data-theme="light"] .minimal-control::placeholder {
-    color: #94a3b8 !important;
+html[data-theme="light"] .minimal-control::placeholder,
+html[data-theme="light"] .table-search-input::placeholder {
+    color: var(--lm-text-3) !important;
 }
 
-html[data-theme="light"] .modal-content {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+html[data-theme="light"] .modal-content,
+html[data-theme="light"] .modal-content-dark {
+    background-color: var(--lm-surface) !important;
+    color: var(--lm-text) !important;
+    border: 1px solid var(--lm-border) !important;
+    box-shadow: var(--lm-shadow-lg) !important;
+}
+
+html[data-theme="light"] .modal-header-dark,
+html[data-theme="light"] .modal-footer-dark {
+    border-color: var(--lm-border) !important;
 }
 
 html[data-theme="light"] .btn-close-white {
     filter: none !important;
+    opacity: 0.7;
 }
 
 /* ---------------- MEMBER PAGE (HUD) ---------------- */
 html[data-theme="light"] .top-navbar {
-    background: rgba(255, 255, 255, 0.94) !important;
-    border-bottom: 1px solid #e2e8f0;
-    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-bottom: 1px solid var(--lm-border) !important;
+    box-shadow: 0 1px 12px rgba(15, 23, 42, 0.05) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 }
 
 html[data-theme="light"] .brand-text {
-    color: #0f172a !important;
+    color: var(--lm-text) !important;
     text-shadow: none !important;
 }
 
 html[data-theme="light"] .nav-btn {
-    color: #475569 !important;
+    color: var(--lm-text-2) !important;
 }
 
 html[data-theme="light"] .nav-btn:hover,
 html[data-theme="light"] .nav-btn.active {
-    color: #0f172a !important;
+    color: var(--lm-text) !important;
     text-shadow: none !important;
 }
 
@@ -128,122 +198,158 @@ html[data-theme="light"] .nav-btn::before,
 html[data-theme="light"] .nav-btn::after,
 html[data-theme="light"] .nav-btn.active::before,
 html[data-theme="light"] .nav-btn.active::after {
-    color: #0284c7 !important;
-    text-shadow: 0 0 8px rgba(2, 132, 199, 0.4) !important;
+    color: var(--lm-accent) !important;
+    filter: none !important;
+    text-shadow: none !important;
 }
 
 html[data-theme="light"] .nav-divider {
-    background: #cbd5e1 !important;
+    background: var(--lm-border) !important;
 }
 
 html[data-theme="light"] .user-tier-pill {
-    background: #e0f2fe !important;
-    color: #0369a1 !important;
-    border-color: #bae6fd !important;
+    background: var(--lm-accent-soft) !important;
+    color: var(--lm-accent) !important;
+    border-color: rgba(3, 105, 161, 0.25) !important;
 }
 
 html[data-theme="light"] .btn-exit {
-    background: #fef2f2 !important;
-    color: #dc2626 !important;
-    border-color: #fca5a5 !important;
+    background: var(--lm-red-soft) !important;
+    color: var(--lm-red) !important;
+    border-color: rgba(185, 28, 28, 0.3) !important;
+}
+
+html[data-theme="light"] .btn-exit:hover {
+    background: var(--lm-red) !important;
+    color: #f8f7f4 !important;
+    border-color: var(--lm-red) !important;
 }
 
 html[data-theme="light"] .hud-mode-track {
-    background: rgba(15, 23, 42, 0.08) !important;
-    border-color: rgba(15, 23, 42, 0.08) !important;
-    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+    background: rgba(31, 38, 46, 0.08) !important;
+    border-color: var(--lm-border) !important;
+    box-shadow: inset 0 1px 2px rgba(31, 38, 46, 0.07) !important;
 }
 
-html[data-theme="light"] .mode-slider-thumb {
-    background: #ffffff !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14), 0 0.5px 1px rgba(15, 23, 42, 0.08) !important;
-}
-
+html[data-theme="light"] .mode-slider-thumb,
 html[data-theme="light"] .mode-slider-thumb.is-ipsc {
-    background: #ffffff !important;
+    background: var(--lm-surface) !important;
+    box-shadow: 0 2px 8px rgba(31, 38, 46, 0.14), 0 0.5px 1px rgba(31, 38, 46, 0.08) !important;
 }
 
 html[data-theme="light"] .mode-switch-btn {
-    color: #475569 !important;
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .mode-switch-btn:hover {
+    color: var(--lm-text) !important;
 }
 
 html[data-theme="light"] .mode-switch-btn.active-std {
-    color: #0284c7 !important;
+    color: var(--lm-accent) !important;
     background: transparent !important;
 }
 
 html[data-theme="light"] .mode-switch-btn.active-ipsc {
-    color: #d97706 !important;
+    color: var(--lm-amber-strong) !important;
     background: transparent !important;
 }
 
 html[data-theme="light"] .stage-screen {
     background-image: none !important;
-    background: radial-gradient(circle at 72% 45%, #e2e8f0 0%, #f8fafc 75%) !important;
+    background: radial-gradient(circle at 72% 45%, #ffffff 0%, #eef3f9 54%, #e2eaf4 100%) !important;
 }
 
 html[data-theme="light"] .panel-left-content {
-    background: linear-gradient(90deg, rgba(248, 250, 252, 0.97) 0%, rgba(241, 245, 249, 0.92) 85%, rgba(248, 250, 252, 0) 100%) !important;
+    background: linear-gradient(90deg, rgba(248, 250, 252, 0.97) 0%, rgba(248, 250, 252, 0.90) 82%, rgba(248, 250, 252, 0) 100%) !important;
 }
 
 html[data-theme="light"] .gun-headline {
-    color: #0f172a !important;
+    color: var(--lm-text) !important;
     text-shadow: none !important;
 }
 
 html[data-theme="light"] .gun-sub-caliber,
 html[data-theme="light"] .selector-label {
-    color: #475569 !important;
+    color: var(--lm-text-2) !important;
 }
 
 html[data-theme="light"] .gun-model-btn,
 html[data-theme="light"] .ammo-choice-btn {
-    background: #ffffff !important;
-    color: #334155 !important;
-    border-color: #cbd5e1 !important;
+    background: var(--lm-surface) !important;
+    color: var(--lm-text-2) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .gun-model-btn:hover,
+html[data-theme="light"] .ammo-choice-btn:hover {
+    background: var(--lm-surface-hover) !important;
+    color: var(--lm-text) !important;
+    border-color: var(--lm-border-strong) !important;
 }
 
 html[data-theme="light"] .gun-model-btn.active {
-    background: #fef3c7 !important;
-    color: #b45309 !important;
-    border-color: #f59e0b !important;
+    background: var(--lm-amber-soft) !important;
+    color: var(--lm-amber-strong) !important;
+    border-color: rgba(180, 83, 9, 0.45) !important;
 }
 
 html[data-theme="light"] .ammo-choice-btn.active {
-    background: #e0f2fe !important;
-    color: #0369a1 !important;
-    border-color: #0284c7 !important;
+    background: var(--lm-accent-soft) !important;
+    color: var(--lm-accent) !important;
+    border-color: rgba(3, 105, 161, 0.45) !important;
+}
+
+html[data-theme="light"] .dot-indicator {
+    background: var(--lm-border-strong) !important;
+}
+
+html[data-theme="light"] .ammo-choice-btn.active .dot-indicator {
+    background: var(--lm-accent) !important;
+}
+
+html[data-theme="light"] .gun-model-btn.active .dot-indicator {
+    background: var(--lm-amber-strong) !important;
 }
 
 html[data-theme="light"] .package-mini-table th {
-    color: #475569 !important;
-    border-bottom-color: #cbd5e1 !important;
+    color: var(--lm-text-2) !important;
+    border-bottom-color: var(--lm-border-strong) !important;
 }
 
 html[data-theme="light"] .package-mini-table td {
-    border-bottom-color: #e2e8f0 !important;
+    border-bottom-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .package-mini-table tbody tr:hover td {
+    background: rgba(31, 38, 46, 0.035) !important;
 }
 
 html[data-theme="light"] .pkg-title {
-    color: #0f172a !important;
+    color: var(--lm-text) !important;
 }
 
 html[data-theme="light"] .pkg-tagline {
-    color: #64748b !important;
+    color: var(--lm-text-2) !important;
 }
 
 html[data-theme="light"] .pkg-price {
-    color: #d97706 !important;
+    color: var(--lm-amber-strong) !important;
 }
 
 html[data-theme="light"] .stepper-unit {
-    background: #ffffff !important;
-    border-color: #cbd5e1 !important;
+    background: var(--lm-surface) !important;
+    border-color: var(--lm-border) !important;
 }
 
 html[data-theme="light"] .stepper-btn,
 html[data-theme="light"] .stepper-val {
-    color: #0f172a !important;
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .stepper-btn:hover {
+    background: var(--lm-bg-soft) !important;
+    color: var(--lm-text) !important;
 }
 
 html[data-theme="light"] .btn-add-cart-action {
@@ -254,8 +360,29 @@ html[data-theme="light"] .btn-add-cart-action {
 }
 
 html[data-theme="light"] .btn-add-cart-action:hover {
-    background: #0284c7 !important;
-    border-color: #0284c7 !important;
+    background: var(--lm-accent) !important;
+    border-color: var(--lm-accent) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.28) !important;
+}
+
+/* Soft natural studio drop-shadows for guns & ammo in light mode */
+html[data-theme="light"] .gun-main-img,
+html[data-theme="light"] .gbb-pistol-scale,
+html[data-theme="light"] .usp-pistol-scale,
+html[data-theme="light"] .cz-rifle-scale {
+    filter: drop-shadow(0 24px 32px rgba(15, 23, 42, 0.24)) !important;
+}
+
+html[data-theme="light"] .gun-main-img:hover,
+html[data-theme="light"] .gbb-pistol-scale:hover,
+html[data-theme="light"] .usp-pistol-scale:hover,
+html[data-theme="light"] .cz-rifle-scale:hover {
+    filter: drop-shadow(0 30px 42px rgba(15, 23, 42, 0.30)) !important;
+}
+
+html[data-theme="light"] .ammo-box-display {
+    filter: drop-shadow(0 16px 26px rgba(15, 23, 42, 0.22)) !important;
 }
 
 html[data-theme="light"] .revolver-cylinder {
@@ -266,82 +393,170 @@ html[data-theme="light"] .revolver-cylinder {
 
 html[data-theme="light"] .revolver-svg-body .cyl-body {
     fill: none !important;
-    stroke: rgba(15, 23, 42, 0.32) !important;
+    stroke: rgba(31, 38, 46, 0.28) !important;
 }
 
 html[data-theme="light"] .revolver-svg-body .cyl-body-ipsc {
     fill: none !important;
-    stroke: rgba(180, 83, 9, 0.45) !important;
+    stroke: rgba(180, 83, 9, 0.42) !important;
 }
 
 html[data-theme="light"] .revolver-svg-body .cyl-hub-well {
     fill: none !important;
-    stroke: rgba(15, 23, 42, 0.25) !important;
+    stroke: rgba(31, 38, 46, 0.22) !important;
 }
 
 html[data-theme="light"] .revolver-svg-body .cyl-dividers {
-    stroke: rgba(15, 23, 42, 0.16) !important;
+    stroke: rgba(31, 38, 46, 0.14) !important;
 }
 
 html[data-theme="light"] .revolver-svg-body .cyl-dividers-ipsc {
-    stroke: rgba(180, 83, 9, 0.22) !important;
+    stroke: rgba(180, 83, 9, 0.2) !important;
 }
 
 html[data-theme="light"] .chamber-inner img {
-    filter: brightness(0.15) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.25)) !important;
+    filter: brightness(0.18) drop-shadow(0 2px 4px rgba(31, 38, 46, 0.2)) !important;
 }
 
 html[data-theme="light"] .chamber.active .chamber-inner img {
-    filter: brightness(0) drop-shadow(0 0 10px rgba(2, 132, 199, 0.55)) !important;
+    filter: brightness(0) drop-shadow(0 0 8px rgba(3, 105, 161, 0.45)) !important;
 }
 
 html[data-theme="light"] .aim-indicator {
-    border-right-color: #0284c7 !important;
-    filter: drop-shadow(0 0 6px rgba(2, 132, 199, 0.55)) !important;
+    border-right-color: var(--lm-accent) !important;
+    filter: drop-shadow(0 0 4px rgba(3, 105, 161, 0.35)) !important;
 }
 
+/* Member Side Drawer & Modals */
 html[data-theme="light"] .side-flyout {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    border-left-color: #cbd5e1 !important;
+    background: var(--lm-surface) !important;
+    color: var(--lm-text) !important;
+    border-left: 1px solid var(--lm-border) !important;
+}
+
+html[data-theme="light"] .side-flyout.active {
+    box-shadow: -16px 0 40px rgba(31, 38, 46, 0.16) !important;
 }
 
 html[data-theme="light"] .drawer-title {
-    color: #0f172a !important;
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .drawer-section-label,
+html[data-theme="light"] .drawer-empty {
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .drawer-row {
+    color: var(--lm-text) !important;
+    border-color: var(--lm-border) !important;
 }
 
 html[data-theme="light"] .drawer-header,
 html[data-theme="light"] .drawer-section,
-html[data-theme="light"] .drawer-row {
-    border-color: #e2e8f0 !important;
+html[data-theme="light"] .drawer-order-row {
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .drawer-card-bar {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .drawer-card-btn {
+    border-color: rgba(180, 83, 9, 0.45) !important;
+    background: var(--lm-amber-soft) !important;
+    color: var(--lm-amber-strong) !important;
+}
+
+html[data-theme="light"] .drawer-card-btn:hover {
+    background: var(--lm-amber-strong) !important;
+    color: #f6f4ef !important;
+}
+
+html[data-theme="light"] .pay-modal-overlay,
+html[data-theme="light"] .receipt-overlay {
+    background: rgba(31, 38, 46, 0.52) !important;
 }
 
 html[data-theme="light"] .pay-modal-card,
 html[data-theme="light"] .receipt-ticket {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    background: var(--lm-surface) !important;
+    color: var(--lm-text) !important;
+    border-color: var(--lm-border) !important;
+    box-shadow: var(--lm-shadow-lg) !important;
+}
+
+html[data-theme="light"] .receipt-title {
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .receipt-sub {
+    color: var(--lm-accent) !important;
+}
+
+html[data-theme="light"] .receipt-id,
+html[data-theme="light"] .receipt-divider {
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .btn-receipt-close {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .btn-receipt-close:hover {
+    background: var(--lm-border) !important;
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .file-upload-box {
+    background: var(--lm-input) !important;
+    border-color: var(--lm-border-strong) !important;
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .file-upload-box:hover {
+    border-color: var(--lm-accent) !important;
+    background: var(--lm-accent-soft) !important;
 }
 
 @media (max-width: 991px) {
     html[data-theme="light"] .nav-center-menu {
-        background: rgba(255, 255, 255, 0.96) !important;
-        border-bottom-color: #e2e8f0 !important;
+        background: rgba(255, 255, 255, 0.94) !important;
+        border-bottom-color: var(--lm-border) !important;
+        backdrop-filter: blur(14px);
     }
     html[data-theme="light"] .hud-mode-switcher {
-        background: rgba(255, 255, 255, 0.94) !important;
+        background: rgba(255, 255, 255, 0.92) !important;
     }
     html[data-theme="light"] .panel-left-content {
         background: transparent !important;
     }
     html[data-theme="light"] .mobile-gun-bar {
         background: rgba(255, 255, 255, 0.96) !important;
-        border-top-color: #cbd5e1 !important;
+        border-top-color: var(--lm-border) !important;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06) !important;
+    }
+    html[data-theme="light"] .mobile-gun-tab {
+        color: var(--lm-text-2) !important;
+    }
+    html[data-theme="light"] .mobile-gun-tab img {
+        filter: brightness(0.2);
     }
     html[data-theme="light"] .mobile-gun-tab.active {
-        background: #e0f2fe !important;
-        color: #0284c7 !important;
-        border-color: #7dd3fc !important;
+        background: var(--lm-accent-soft) !important;
+        color: var(--lm-accent) !important;
+        border-color: rgba(3, 105, 161, 0.35) !important;
+    }
+    html[data-theme="light"] .mobile-gun-tab.active img {
+        filter: brightness(0);
+    }
+    html[data-theme="light"] #mobileGunBarIpsc .mobile-gun-tab.active {
+        background: var(--lm-amber-soft) !important;
+        color: var(--lm-amber-strong) !important;
+        border-color: rgba(180, 83, 9, 0.4) !important;
     }
 }
 
@@ -350,9 +565,11 @@ html[data-theme="light"] .executive-navbar,
 html[data-theme="light"] .operator-navbar,
 html[data-theme="light"] .op-navbar,
 html[data-theme="light"] .navbar-custom {
-    background: rgba(255, 255, 255, 0.94) !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+    background: rgba(255, 255, 255, 0.90) !important;
+    border-bottom: 1px solid var(--lm-border) !important;
+    box-shadow: 0 1px 12px rgba(15, 23, 42, 0.05) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 }
 
 html[data-theme="light"] .brand-title,
@@ -362,8 +579,35 @@ html[data-theme="light"] .section-heading-clean,
 html[data-theme="light"] .inv-name,
 html[data-theme="light"] .inv-count-val,
 html[data-theme="light"] .kpi-value,
-html[data-theme="light"] .stock-val {
-    color: #0f172a !important;
+html[data-theme="light"] .kpi-val,
+html[data-theme="light"] .stock-val,
+html[data-theme="light"] .order-user-name {
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .brand-subtitle,
+html[data-theme="light"] .inv-desc,
+html[data-theme="light"] .inv-count-unit,
+html[data-theme="light"] .kpi-title,
+html[data-theme="light"] .kpi-subtext,
+html[data-theme="light"] .order-user-sub {
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .executive-navbar .brand-subtitle {
+    color: var(--lm-accent) !important;
+}
+
+html[data-theme="light"] .user-profile-badge {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .brand-icon {
+    background: var(--lm-accent-soft) !important;
+    border-color: rgba(3, 105, 161, 0.45) !important;
+    color: var(--lm-accent) !important;
 }
 
 html[data-theme="light"] .kpi-card,
@@ -375,16 +619,83 @@ html[data-theme="light"] .order-card,
 html[data-theme="light"] .order-card-row,
 html[data-theme="light"] .scanner-card,
 html[data-theme="light"] .stat-card {
-    background: #ffffff !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    background: var(--lm-surface) !important;
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text) !important;
+    box-shadow: var(--lm-shadow-sm) !important;
+}
+
+html[data-theme="light"] .kpi-card:hover,
+html[data-theme="light"] .inv-card:hover,
+html[data-theme="light"] .stock-card-mini:hover,
+html[data-theme="light"] .order-card-row:hover {
+    background: var(--lm-surface-hover) !important;
+    border-color: var(--lm-border-strong) !important;
+    box-shadow: var(--lm-shadow-md) !important;
+}
+
+html[data-theme="light"] .kpi-icon-box {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .inv-filter-pill {
+    background: var(--lm-surface) !important;
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .inv-filter-pill:hover {
+    background: var(--lm-surface-hover) !important;
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .inv-filter-pill.active {
+    background: var(--lm-accent) !important;
+    border-color: var(--lm-accent) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25) !important;
+}
+
+html[data-theme="light"] .inv-thumb-box {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .status-pill.normal {
+    background: var(--lm-green-soft) !important;
+    color: var(--lm-green) !important;
+    border-color: rgba(21, 128, 61, 0.28) !important;
+}
+
+html[data-theme="light"] .status-pill.low {
+    background: var(--lm-amber-soft) !important;
+    color: var(--lm-amber-strong) !important;
+    border-color: rgba(180, 83, 9, 0.3) !important;
+}
+
+html[data-theme="light"] .status-pill.out {
+    background: var(--lm-red-soft) !important;
+    color: var(--lm-red) !important;
+    border-color: rgba(185, 28, 28, 0.3) !important;
+}
+
+html[data-theme="light"] .badge-hash {
+    background: var(--lm-green-soft) !important;
+    color: var(--lm-green) !important;
+    border-color: rgba(21, 128, 61, 0.28) !important;
+}
+
+html[data-theme="light"] .badge-division {
+    background: var(--lm-amber-soft) !important;
+    color: var(--lm-amber-strong) !important;
+    border-color: rgba(180, 83, 9, 0.3) !important;
 }
 
 html[data-theme="light"] .btn-manage-stock {
-    background: #f1f5f9 !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    background: var(--lm-bg-soft) !important;
+    color: var(--lm-text) !important;
+    border-color: var(--lm-border) !important;
 }
 
 html[data-theme="light"] .btn-manage-stock:hover {
@@ -393,71 +704,205 @@ html[data-theme="light"] .btn-manage-stock:hover {
     border-color: #0f172a !important;
 }
 
-html[data-theme="light"] .inv-thumb-box {
-    background: #f1f5f9 !important;
-    border-color: #e2e8f0 !important;
+/* Operator Modern Tabs & Orders */
+html[data-theme="light"] .nav-tabs-modern {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
 }
 
-html[data-theme="light"] .table-custom th {
-    color: #475569 !important;
-    border-bottom-color: #cbd5e1 !important;
+html[data-theme="light"] .tab-btn-modern {
+    color: var(--lm-text-2) !important;
 }
 
-html[data-theme="light"] .table-custom td {
-    color: #0f172a !important;
-    border-bottom-color: #e2e8f0 !important;
+html[data-theme="light"] .tab-btn-modern:hover {
+    color: var(--lm-text) !important;
+    background: rgba(15, 23, 42, 0.05) !important;
 }
 
+html[data-theme="light"] .tab-btn-modern.active {
+    background: var(--lm-accent) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.26) !important;
+}
+
+html[data-theme="light"] .order-id-title {
+    color: var(--lm-amber-strong) !important;
+}
+
+html[data-theme="light"] .order-items-detail {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .order-summary-text {
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .order-price-badge {
+    color: var(--lm-amber-strong) !important;
+}
+
+html[data-theme="light"] .slip-view-link {
+    color: var(--lm-accent) !important;
+}
+
+html[data-theme="light"] .btn-modern-reject {
+    background: var(--lm-red-soft) !important;
+    border-color: rgba(185, 28, 28, 0.32) !important;
+    color: var(--lm-red) !important;
+}
+
+html[data-theme="light"] .btn-modern-reject:hover {
+    background: var(--lm-red) !important;
+    border-color: var(--lm-red) !important;
+    color: #f6f4ef !important;
+}
+
+/* Tables (Operator & God) */
+html[data-theme="light"] .table-responsive-box {
+    border-color: var(--lm-border) !important;
+    background: var(--lm-surface) !important;
+}
+
+html[data-theme="light"] .table-custom,
+html[data-theme="light"] .modern-table {
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .table-custom th,
+html[data-theme="light"] .modern-table th {
+    background: var(--lm-bg-soft) !important;
+    color: var(--lm-text-2) !important;
+    border-bottom-color: var(--lm-border-strong) !important;
+}
+
+html[data-theme="light"] .table-custom td,
+html[data-theme="light"] .modern-table td {
+    color: var(--lm-text) !important;
+    border-bottom-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .table-custom tr:hover td,
+html[data-theme="light"] .modern-table tr:hover td {
+    background: var(--lm-surface-hover) !important;
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .radio-option-card,
+html[data-theme="light"] .preset-chip {
+    background: var(--lm-input) !important;
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .radio-option-card:hover,
+html[data-theme="light"] .preset-chip:hover {
+    background: var(--lm-surface-hover) !important;
+    border-color: var(--lm-accent) !important;
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .radio-option-card input[type="radio"]:checked + label {
+    color: var(--lm-text) !important;
+}
+
+/* God Executive Tabs */
 html[data-theme="light"] .executive-tabs {
-    border-bottom-color: #cbd5e1 !important;
+    border-bottom-color: var(--lm-border) !important;
 }
 
 html[data-theme="light"] .executive-tabs .nav-link {
-    color: #475569 !important;
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .executive-tabs .nav-link:hover {
+    color: var(--lm-text) !important;
+    background: var(--lm-bg-soft) !important;
 }
 
 html[data-theme="light"] .executive-tabs .nav-link.active {
-    color: #0284c7 !important;
-    border-bottom-color: #0284c7 !important;
+    background: var(--lm-surface) !important;
+    color: var(--lm-accent) !important;
+    border-color: var(--lm-border) var(--lm-border) transparent var(--lm-border) !important;
+    box-shadow: none !important;
 }
 
 /* ---------------- MEMBER DIGITAL CARD ---------------- */
 html[data-theme="light"] .top-nav {
-    background: rgba(255, 255, 255, 0.94) !important;
-    border-bottom-color: #cbd5e1 !important;
+    background: transparent !important;
+    border-bottom: none !important;
 }
 
 html[data-theme="light"] .btn-nav-back {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    background: var(--lm-surface) !important;
+    color: var(--lm-text) !important;
+    border-color: var(--lm-border) !important;
+    box-shadow: var(--lm-shadow-sm);
+}
+
+html[data-theme="light"] .btn-nav-back:hover {
+    background: var(--lm-surface-hover) !important;
+    border-color: var(--lm-accent) !important;
+    color: var(--lm-accent) !important;
+}
+
+html[data-theme="light"] .digital-id-card {
+    box-shadow: 0 18px 40px -10px rgba(31, 38, 46, 0.35), 0 0 0 1px rgba(180, 83, 9, 0.25) !important;
 }
 
 html[data-theme="light"] .wallet-summary-card {
-    background: #ffffff !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important;
+    background: var(--lm-surface) !important;
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text) !important;
+    box-shadow: var(--lm-shadow-sm);
+}
+
+html[data-theme="light"] .wallet-item {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .wallet-item-name {
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .wallet-item-qty {
+    color: var(--lm-accent) !important;
 }
 
 /* ---------------- LOGIN & AUTH PAGES ---------------- */
 html[data-theme="light"] .login-clean-card {
-    background: rgba(255, 255, 255, 0.94) !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25) !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: rgba(220, 228, 238, 0.9) !important;
+    color: var(--lm-text) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.6) inset !important;
 }
 
-html[data-theme="light"] .login-clean-card #cardTitle {
-    color: #0f172a !important;
+html[data-theme="light"] .login-clean-card #cardTitle,
+html[data-theme="light"] .card-header-clean h2 {
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .card-header-clean p,
+html[data-theme="light"] .card-footer-clean {
+    color: var(--lm-text-2) !important;
+    border-top-color: var(--lm-border) !important;
 }
 
 html[data-theme="light"] .role-tabs-container {
-    background: #f1f5f9 !important;
-    border-color: #cbd5e1 !important;
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
 }
 
 html[data-theme="light"] .role-tab {
-    color: #475569 !important;
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .role-tab:hover {
+    color: var(--lm-text) !important;
+    background: rgba(31, 38, 46, 0.05) !important;
 }
 
 html[data-theme="light"] .role-tab.active-member,
@@ -466,19 +911,158 @@ html[data-theme="light"] .role-tab.active-operator {
 }
 
 html[data-theme="light"] .input-clean {
+    background: var(--lm-input) !important;
+    color: var(--lm-text) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .input-clean:focus {
     background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    color: var(--lm-text) !important;
+    border-color: var(--lm-accent) !important;
+    box-shadow: 0 0 0 3px var(--lm-accent-soft) !important;
 }
 
+html[data-theme="light"] .input-clean::placeholder {
+    color: var(--lm-text-3) !important;
+}
+
+html[data-theme="light"] .label-clean,
 html[data-theme="light"] .input-label-clean {
-    color: #334155 !important;
+    color: var(--lm-text) !important;
 }
 
+html[data-theme="light"] .link-register-clean,
+html[data-theme="light"] .link-clean,
+html[data-theme="light"] .link-login-clean {
+    color: var(--lm-accent) !important;
+}
+
+html[data-theme="light"] .link-forgot-clean {
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .clean-error-alert,
+html[data-theme="light"] .minimal-alert,
+html[data-theme="light"] .minimal-alert-danger {
+    background: var(--lm-red-soft) !important;
+    border-color: rgba(185, 28, 28, 0.3) !important;
+    color: var(--lm-red) !important;
+}
+
+html[data-theme="light"] .minimal-alert-info {
+    background: var(--lm-accent-soft) !important;
+    border-color: rgba(3, 105, 161, 0.3) !important;
+    color: var(--lm-accent) !important;
+}
+
+/* Register, Register Operator, Forgot Password, Verify OTP */
+html[data-theme="light"] .minimal-card,
 html[data-theme="light"] .register-card,
 html[data-theme="light"] .auth-card,
 html[data-theme="light"] .faq-card {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    background: var(--lm-surface) !important;
+    color: var(--lm-text) !important;
+    border: 1px solid var(--lm-border) !important;
+    box-shadow: var(--lm-shadow-md) !important;
+}
+
+html[data-theme="light"] .page-title {
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .page-subtitle,
+html[data-theme="light"] .card-footer-minimal,
+html[data-theme="light"] .resend-box {
+    color: var(--lm-text-2) !important;
+    border-top-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .form-label-minimal {
+    color: var(--lm-text) !important;
+}
+
+html[data-theme="light"] .minimal-section-heading {
+    color: var(--lm-accent) !important;
+}
+
+html[data-theme="light"] .minimal-section-heading::after {
+    background: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .avatar-circle-frame {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border-strong) !important;
+}
+
+html[data-theme="light"] .btn-avatar-chip {
+    background: var(--lm-bg-soft) !important;
+    color: var(--lm-accent) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .btn-eye-toggle {
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text-2) !important;
+}
+
+html[data-theme="light"] .info-pill,
+html[data-theme="light"] .email-highlight {
+    color: var(--lm-accent) !important;
+}
+
+html[data-theme="light"] .info-pill {
+    background: var(--lm-accent-soft) !important;
+    border-color: rgba(3, 105, 161, 0.25) !important;
+}
+
+html[data-theme="light"] .badge-role-pill,
+html[data-theme="light"] .approval-notice-box,
+html[data-theme="light"] .timer-badge-box {
+    background: var(--lm-amber-soft) !important;
+    border-color: rgba(180, 83, 9, 0.3) !important;
+    color: var(--lm-amber-strong) !important;
+}
+
+html[data-theme="light"] .approval-notice-text,
+html[data-theme="light"] .approval-notice-text strong,
+html[data-theme="light"] .timer-badge-text,
+html[data-theme="light"] .timer-countdown,
+html[data-theme="light"] .btn-link-resend {
+    color: var(--lm-amber-strong) !important;
+}
+
+html[data-theme="light"] .otp-input-field {
+    background-color: var(--lm-input) !important;
+    border-color: var(--lm-border-strong) !important;
+    color: var(--lm-amber-strong) !important;
+}
+
+html[data-theme="light"] .otp-input-field:focus {
+    background-color: #ffffff !important;
+    border-color: var(--lm-amber-strong) !important;
+    box-shadow: 0 0 0 3px var(--lm-amber-soft) !important;
+}
+
+/* ---------------- GOD WALLET MODAL & FLYING CART CHIP ---------------- */
+html[data-theme="light"] #opWalletBody > div {
+    background: var(--lm-input) !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .fly-cart-chip {
+    background: linear-gradient(135deg, #ffffff, #f1f5f9) !important;
+    border-color: var(--lm-accent) !important;
+    color: var(--lm-text) !important;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(2, 132, 199, 0.12) !important;
+}
+
+html[data-theme="light"] .fly-cart-chip .chip-price {
+    color: var(--lm-amber-strong) !important;
+}
+
+html[data-theme="light"] .btn-exit:hover,
+html[data-theme="light"] .drawer-card-btn:hover,
+html[data-theme="light"] .btn-modern-reject:hover {
+    color: #ffffff !important;
 }

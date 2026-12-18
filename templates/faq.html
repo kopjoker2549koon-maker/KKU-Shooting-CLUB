@@ -26,19 +26,19 @@
         }
 
         :root[data-theme="light"] {
-            --bg: #fafafa;
+            --bg: #f1f5f9;
             --surface: #ffffff;
-            --surface-2: #f4f4f5;
-            --border: rgba(0, 0, 0, 0.08);
-            --border-strong: rgba(0, 0, 0, 0.16);
-            --text: #09090b;
-            --text-2: #52525b;
-            --text-3: #a1a1aa;
+            --surface-2: #e8eef5;
+            --border: rgba(15, 23, 42, 0.10);
+            --border-strong: rgba(15, 23, 42, 0.20);
+            --text: #0f172a;
+            --text-2: #475569;
+            --text-3: #64748b;
             --accent: #0284c7;
-            --accent-bg: rgba(2, 132, 199, 0.08);
-            --user-bubble: #09090b;
+            --accent-bg: rgba(2, 132, 199, 0.10);
+            --user-bubble: #0284c7;
             --user-text: #ffffff;
-            --shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+            --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
         }
 
         * {
@@ -1099,15 +1099,18 @@
     </button>
 
     <script>
-        // Theme toggle (Dark / Light)
+        // Theme toggle (Dark / Light) — synced with shared kku_theme
         const htmlEl = document.documentElement;
         const themeBtn = document.getElementById('themeToggleBtn');
-        const savedTheme = localStorage.getItem('kku_faq_theme') || 'dark';
+        const savedTheme = localStorage.getItem('kku_theme') || localStorage.getItem('kku_faq_theme') || 'dark';
         setTheme(savedTheme);
 
         function setTheme(theme) {
             htmlEl.setAttribute('data-theme', theme);
+            localStorage.setItem('kku_theme', theme);
             localStorage.setItem('kku_faq_theme', theme);
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#e6e3dc' : '#09090b');
             themeBtn.innerHTML = theme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon"></i>';
         }
 

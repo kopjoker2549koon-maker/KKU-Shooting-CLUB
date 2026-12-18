@@ -1034,12 +1034,12 @@
             transform: translate(0, -50%);
         }
 
-        /* Light mode support สำหรับกระสุน */
+        /* Light mode support สำหรับกระสุน (Brushed Silver / Titanium) */
         html[data-theme="light"] .folder-tab {
-            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 45%, #cbd5e1 100%);
-            border-color: rgba(15, 23, 42, 0.2);
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 52%, #e2e8f0 100%);
+            border-color: rgba(15, 23, 42, 0.16);
             color: #0f172a;
-            box-shadow: -5px 4px 14px rgba(15, 23, 42, 0.16);
+            box-shadow: -5px 4px 16px rgba(15, 23, 42, 0.12);
         }
         html[data-theme="light"] .folder-tab-icon {
             color: #0f172a;
@@ -1047,9 +1047,9 @@
         }
         html[data-theme="light"] .folder-tab-tip {
             background: #ffffff;
-            border-color: rgba(15, 23, 42, 0.14);
+            border-color: #dce4ee;
             color: #0f172a;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
         }
 
         @media (max-width: 768px) {
@@ -1117,30 +1117,31 @@
         .side-flyout.active .drawer-section:nth-of-type(n+4),
         .side-flyout.active .drawer-order-row:nth-of-type(n+4) { transition-delay: 0.24s; }
 
-        /* Toast แจ้งเตือนตอนเพิ่มของลงตะกร้า (QoL) */
+        /* Toast แจ้งเตือนตอนเพิ่มของลงตะกร้า (กลางจอด้านล่าง ไม่บังปุ่มชำระเงิน) */
         .cart-toast {
             position: fixed;
-            right: 24px;
-            bottom: 24px;
+            bottom: 28px;
+            left: 50%;
             z-index: 1090;
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 12px 16px;
+            max-width: calc(100vw - 32px);
+            padding: 12px 18px;
             border-radius: 14px;
             background: rgba(10, 16, 28, 0.96);
-            border: 1px solid rgba(56, 189, 248, 0.35);
+            border: 1px solid rgba(56, 189, 248, 0.38);
             color: #f8fafc;
             box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 18px rgba(56, 189, 248, 0.16);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            transform: translateY(24px) scale(0.96);
+            transform: translateX(-50%) translateY(24px) scale(0.96);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .cart-toast.show {
-            transform: translateY(0) scale(1);
+            transform: translateX(-50%) translateY(0) scale(1);
             opacity: 1;
             pointer-events: auto;
         }
@@ -1161,15 +1162,19 @@
             color: #060911;
         }
         html[data-theme="light"] .cart-toast {
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.96);
             color: #0f172a;
-            border-color: rgba(2, 132, 199, 0.35);
-            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+            border-color: rgba(2, 132, 199, 0.32);
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
         }
         html[data-theme="light"] .cart-toast-btn {
             background: #0284c7;
             color: #ffffff;
             border-color: #0284c7;
+        }
+        html[data-theme="light"] .cart-toast-btn:hover {
+            background: #0369a1;
+            color: #ffffff;
         }
 
         /* เอฟเฟกต์แถวโปรโมชัน + การ์ดลอยเข้ากระเป๋า/ตะกร้า */
@@ -3792,6 +3797,7 @@
         }
 
         function toggleDrawer(id) {
+            hideCartToast();
             const el = document.getElementById(id);
             const isOpen = el.classList.contains('active');
             document.querySelectorAll('.side-flyout').forEach(d => d.classList.remove('active'));

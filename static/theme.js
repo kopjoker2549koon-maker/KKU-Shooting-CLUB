@@ -9,11 +9,19 @@
         return 'dark';
     }
 
+    function syncMetaThemeColor(theme) {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+            meta.setAttribute('content', theme === 'light' ? '#e6e3dc' : '#080c14');
+        }
+    }
+
     function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         try {
             localStorage.setItem(STORAGE_KEY, theme);
         } catch (e) {}
+        syncMetaThemeColor(theme);
         updateToggleButtons(theme);
     }
 
@@ -38,9 +46,12 @@
     };
 
     // Apply immediately to avoid FOUC
-    document.documentElement.setAttribute('data-theme', getPreferredTheme());
+    const initialTheme = getPreferredTheme();
+    document.documentElement.setAttribute('data-theme', initialTheme);
 
     document.addEventListener('DOMContentLoaded', function () {
-        updateToggleButtons(getPreferredTheme());
+        const theme = getPreferredTheme();
+        syncMetaThemeColor(theme);
+        updateToggleButtons(theme);
     });
 })();

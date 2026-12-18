@@ -8,7 +8,9 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import urllib.request
 from datetime import datetime, timezone
 
 REPO_URL = "https://github.com/kopjoker2549koon-maker/KKU-Shooting-CLUB.git"
@@ -55,6 +57,21 @@ def is_port_open(host: str, port: int) -> bool:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.settimeout(0.6)
         return s.connect_ex((host, port)) == 0
+
+
+def is_server_healthy(timeout: float = 2.0) -> bool:
+    """Verify Flask/Waitress actually responds 200 OK on /api/ping (prevents 502 Bad Gateway)."""
+    if not is_port_open(LOCAL_HOST, LOCAL_PORT):
+        return False
+    try:
+        req = urllib.request.Request(
+            f"http://{LOCAL_HOST}:{LOCAL_PORT}/api/ping",
+            headers={"Cache-Control": "no-cache"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
 
 
 def has_internet() -> bool:
@@ -127,8 +144,8 @@ def sync_tunnel_json(url: str, online: bool) -> bool:
 
 
 def ensure_local_server():
-    if is_port_open(LOCAL_HOST, LOCAL_PORT):
-        log(f"[SERVER] พบเซิร์ฟเวอร์ทำงานอยู่แล้วที่ http://{LOCAL_HOST}:{LOCAL_PORT}")
+    if is_server_healthy():
+        log(f"[SERVER] พบเซิร์ฟเวอร์ทำงานปกติที่ http://{LOCAL_HOST}:{LOCAL_PORT}")
         return None
     log("[SERVER] กำลังเริ่มต้นเซิร์ฟเวอร์เว็บ (run.py)...")
     py_exe = sys.executable
@@ -142,13 +159,15 @@ def ensure_local_server():
         creationflags=CREATE_NO_WINDOW if BACKGROUND_MODE else 0,
     )
     for _ in range(30):
-        if is_port_open(LOCAL_HOST, LOCAL_PORT):
+        if is_server_healthy(timeout=1.5):
+            break
+        if proc.poll() is not None:
             break
         time.sleep(0.5)
-    if is_port_open(LOCAL_HOST, LOCAL_PORT):
-        log(f"[SERVER] พร้อมใช้งานที่ http://{LOCAL_HOST}:{LOCAL_PORT}")
+    if is_server_healthy(timeout=1.5):
+        log(f"[SERVER] พร้อมใช้งาน (/api/ping 200 OK) ที่ http://{LOCAL_HOST}:{LOCAL_PORT}")
     else:
-        log("[ERROR] เซิร์ฟเวอร์ไม่สามารถเริ่มต้นบนพอร์ต 5000 ได้")
+        log("[ERROR] เซิร์ฟเวอร์ยังไม่ตอบสนองบนพอร์ต 5000 (Watchdog จะลองชุบชีวิตให้อัตโนมัติ)")
     return proc
 
 
@@ -175,27 +194,83 @@ def main():
 
     stop_flag = {"stop": False}
     procs = {"server": None, "tunnel": None, "bot": None}
+    proc_lock = threading.Lock()
+
+    def ensure_server_safe():
+        with proc_lock:
+            if is_server_healthy():
+                return True
+            old_srv = procs.get("server")
+            if old_srv and old_srv.poll() is None:
+                try:
+                    old_srv.terminate()
+                    old_srv.wait(timeout=3)
+                except Exception:
+                    try:
+                        old_srv.kill()
+                    except Exception:
+                        pass
+            procs["server"] = ensure_local_server()
+            return is_server_healthy()
 
     def ensure_discord_bot():
-        try:
-            import discord_notify as _dn
-            if not _dn.is_bot_mode_enabled():
+        with proc_lock:
+            try:
+                import discord_notify as _dn
+                if not _dn.is_bot_mode_enabled():
+                    return None
+            except Exception:
                 return None
-        except Exception:
-            return None
-        if procs.get("bot") and procs["bot"].poll() is None:
-            return procs["bot"]
-        py_exe = sys.executable
-        if BACKGROUND_MODE and py_exe.lower().endswith("python.exe"):
-            pyw = py_exe[:-10] + "pythonw.exe"
-            if os.path.exists(pyw):
-                py_exe = pyw
-        log("[DISCORD-BOT] กำลังเริ่มต้นบอทปุ่มกดอนุมัติสลิป...")
-        return subprocess.Popen(
-            [py_exe, "discord_bot.py"],
-            cwd=BASE_DIR,
-            creationflags=CREATE_NO_WINDOW if BACKGROUND_MODE else 0,
-        )
+            if procs.get("bot") and procs["bot"].poll() is None:
+                return procs["bot"]
+            py_exe = sys.executable
+            if BACKGROUND_MODE and py_exe.lower().endswith("python.exe"):
+                pyw = py_exe[:-10] + "pythonw.exe"
+                if os.path.exists(pyw):
+                    py_exe = pyw
+            log("[DISCORD-BOT] กำลังเริ่มต้นบอทปุ่มกดอนุมัติสลิป...")
+            bot_proc = subprocess.Popen(
+                [py_exe, "discord_bot.py"],
+                cwd=BASE_DIR,
+                creationflags=CREATE_NO_WINDOW if BACKGROUND_MODE else 0,
+            )
+            procs["bot"] = bot_proc
+            return bot_proc
+
+    def watchdog_loop():
+        """Background health monitor: auto-heals run.py and discord_bot.py if either stops."""
+        unhealthy_streak = 0
+        last_bot_restart = 0.0
+        log("[WATCHDOG] เปิดระบบเฝ้าระวังอัตโนมัติ (ตรวจเช็คทุก 5 วินาที)")
+        while not stop_flag["stop"]:
+            time.sleep(5)
+            if stop_flag["stop"]:
+                break
+
+            # 1. Check Flask/Waitress web server health
+            srv_proc = procs.get("server")
+            srv_exited = srv_proc is not None and srv_proc.poll() is not None
+            if is_server_healthy(timeout=2.0):
+                unhealthy_streak = 0
+            else:
+                unhealthy_streak += 1
+                if srv_exited or unhealthy_streak >= 2:
+                    log("[WATCHDOG] เซิร์ฟเวอร์พอร์ต 5000 ไม่ตอบสนอง — กำลังชุบชีวิต run.py อัตโนมัติ...")
+                    ensure_server_safe()
+                    unhealthy_streak = 0
+
+            # 2. Check Discord Bot liveness (with 10s cooldown to avoid crash-loops)
+            bot_proc = procs.get("bot")
+            bot_dead = bot_proc is None or bot_proc.poll() is not None
+            if bot_dead and (time.time() - last_bot_restart >= 10) and has_internet():
+                try:
+                    import discord_notify as _dn
+                    if _dn.is_bot_mode_enabled():
+                        log("[WATCHDOG] Discord Bot หยุดทำงาน — กำลังรีสตาร์ตอัตโนมัติ...")
+                        last_bot_restart = time.time()
+                        ensure_discord_bot()
+                except Exception:
+                    pass
 
     def cleanup(*_):
         if stop_flag["stop"]:
@@ -222,18 +297,27 @@ def main():
     signal.signal(signal.SIGINT, cleanup)
     signal.signal(signal.SIGTERM, cleanup)
 
-    # 1. Start local Flask/Waitress server immediately
-    procs["server"] = ensure_local_server()
+    # 1. Start local Flask/Waitress server immediately & launch Watchdog thread
+    ensure_server_safe()
+    watchdog_thread = threading.Thread(target=watchdog_loop, daemon=True)
+    watchdog_thread.start()
 
     # 2. Persistent auto-reconnect loop for internet + Cloudflare Tunnel
     while not stop_flag["stop"]:
         if not wait_for_internet(stop_flag):
             break
 
-        # Make sure local server & Discord bot are still alive
-        if not is_port_open(LOCAL_HOST, LOCAL_PORT):
-            procs["server"] = ensure_local_server()
-        procs["bot"] = ensure_discord_bot()
+        # Make sure local server is genuinely healthy BEFORE opening/advertising tunnel
+        while not stop_flag["stop"] and not is_server_healthy():
+            log("[SERVER] รอเซิร์ฟเวอร์พอร์ต 5000 พร้อมก่อนเปิด Cloudflare Tunnel...")
+            ensure_server_safe()
+            if not is_server_healthy():
+                time.sleep(3)
+
+        if stop_flag["stop"]:
+            break
+
+        ensure_discord_bot()
 
         log("[TUNNEL] กำลังเปิด Cloudflare Tunnel...")
         tunnel_proc = subprocess.Popen(
@@ -256,6 +340,9 @@ def main():
             if match and not tunnel_url:
                 tunnel_url = match.group(0)
                 log(f"[TUNNEL] ได้ลิงก์ชั่วคราวแล้ว: {tunnel_url}")
+                # Verify local server is healthy before advertising ONLINE
+                if not is_server_healthy():
+                    ensure_server_safe()
                 log("[SYNC]   กำลังอัปเดตลิงก์ถาวรบน GitHub Pages...")
                 ok = sync_tunnel_json(tunnel_url, True)
                 if ok:

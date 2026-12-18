@@ -256,6 +256,28 @@ def init_db():
         pass
 
     try:
+        c.execute("ALTER TABLE users ADD COLUMN op_discord_posted INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+
+    c.execute('''CREATE TABLE IF NOT EXISTS custom_faq (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        question TEXT,
+        keywords TEXT,
+        answer TEXT,
+        taught_by TEXT,
+        created_at TEXT
+    )''')
+    c.execute('''CREATE TABLE IF NOT EXISTS unknown_faq_queue (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        question TEXT,
+        username TEXT,
+        created_at TEXT,
+        discord_posted INTEGER DEFAULT 0,
+        answered INTEGER DEFAULT 0
+    )''')
+
+    try:
         c.execute("ALTER TABLE users ADD COLUMN is_premium INTEGER DEFAULT 0")
     except sqlite3.OperationalError:
         pass
@@ -1660,6 +1682,27 @@ def god_admin():
             conn.commit()
             flash('ลบ Operator เรียบร้อยแล้ว')
 
+        elif action == 'promote_to_god':
+            user_id = request.form.get('user_id')
+            c.execute("SELECT username FROM users WHERE id=? AND role='operator'", (user_id,))
+            target = c.fetchone()
+            if target:
+                c.execute("UPDATE users SET role='god' WHERE id=?", (user_id,))
+                conn.commit()
+                flash(f"แต่งตั้ง {target['username']} ขึ้นเป็นทีม GOD Admin เรียบร้อยแล้ว!")
+
+        elif action == 'demote_to_operator':
+            user_id = request.form.get('user_id')
+            if str(user_id) == str(session.get('user_id')):
+                flash('ไม่สามารถลดสิทธิ์บัญชี GOD ของตัวเองได้')
+            else:
+                c.execute("SELECT username FROM users WHERE id=? AND role='god'", (user_id,))
+                target = c.fetchone()
+                if target:
+                    c.execute("UPDATE users SET role='operator' WHERE id=?", (user_id,))
+                    conn.commit()
+                    flash(f"ปรับสิทธิ์ {target['username']} กลับเป็นกรรมการ (Operator) เรียบร้อยแล้ว")
+
         elif action == 'add_member':
             mem_user = request.form.get('mem_username')
             mem_pass = request.form.get('mem_password')
@@ -1723,13 +1766,28 @@ def god_admin():
     """)
     pending_operators = c.fetchall()
 
-    # 4. รายชื่อกรรมการที่อนุมัติแล้ว
+    # 4. รายชื่อกรรมการและทีม GOD ที่อนุมัติแล้ว พร้อมกระเป๋ากระสุนส่วนตัว
     c.execute("""
-        SELECT * FROM users 
-        WHERE role='operator' AND (status='approved' OR status IS NULL OR status='') 
-        ORDER BY id ASC
+        SELECT u.*,
+               COALESCE(GROUP_CONCAT(CASE WHEN ua.quantity > 0 THEN ua.ammo_type || ': ' || ua.quantity END, ', '), 'ไม่มีของคงเหลือ') AS ammo_summary
+        FROM users u
+        LEFT JOIN user_ammo ua ON u.id = ua.user_id
+        WHERE u.role IN ('operator', 'god') AND (u.status='approved' OR u.status IS NULL OR u.status='')
+        GROUP BY u.id
+        ORDER BY CASE WHEN u.role='god' THEN 0 ELSE 1 END, u.id ASC
     """)
     operators = c.fetchall()
+
+    operator_wallets = {}
+    if operators:
+        op_ids = [op['id'] for op in operators]
+        placeholders = ','.join('?' for _ in op_ids)
+        c.execute(f"SELECT user_id, ammo_type, quantity FROM user_ammo WHERE user_id IN ({placeholders}) AND quantity > 0 ORDER BY ammo_type ASC", op_ids)
+        for row in c.fetchall():
+            operator_wallets.setdefault(str(row['user_id']), []).append({
+                'ammo_type': row['ammo_type'],
+                'quantity': row['quantity']
+            })
 
     # 5. รายชื่อสมาชิกชมรมพร้อมกระเป๋ากระสุน
     c.execute("""
@@ -1784,6 +1842,7 @@ def god_admin():
                            stats=stats,
                            inventory=inventory,
                            operators=operators, 
+                           operator_wallets=operator_wallets,
                            pending_operators=pending_operators, 
                            pending_premium=pending_premium,
                            members=members,
@@ -2169,6 +2228,33 @@ def _match_faq_bot(query: str):
 
     best_item = None
     best_score = 0
+
+    # 1. ค้นหาจากฐานข้อมูลคำตอบที่กรรมการสอนไว้ผ่าน Discord (custom_faq)
+    try:
+        conn_faq = get_db_connection()
+        custom_rows = conn_faq.execute("SELECT * FROM custom_faq ORDER BY id DESC").fetchall()
+        conn_faq.close()
+        for row in custom_rows:
+            score = 0
+            kws = [k.strip().lower() for k in (row['keywords'] or '').split(',') if k.strip()]
+            orig_q = (row['question'] or '').strip().lower()
+            if orig_q and (orig_q == q or orig_q in q or q in orig_q):
+                score += 6
+            for kw in kws:
+                if kw in q:
+                    score += 3 + min(len(kw) // 3, 3)
+            if score > best_score:
+                best_score = score
+                ans_html = (row['answer'] or '').replace('\n', '<br>')
+                best_item = {
+                    "answer": ans_html,
+                    "title": f"ตอบโดยกรรมการ ({row['taught_by'] or 'Board'})",
+                    "follow_ups": ["สมัครสมาชิกต้องทำยังไง?", "กฎความปลอดภัย 4 ข้อมีอะไรบ้าง?"],
+                }
+    except Exception:
+        pass
+
+    # 2. ค้นหาจากฐานความรู้หลัก (FAQ_KNOWLEDGE_BASE)
     for item in FAQ_KNOWLEDGE_BASE:
         score = 0
         for kw in item["keywords"]:
@@ -2220,9 +2306,26 @@ def api_faq_chat():
     message = (data.get('message') or '').strip()
     result = _match_faq_bot(message)
     if message and result.get('source') == 'KKU Shoot AI — ไม่พบข้อมูลตรงกัน':
+        uname = session.get('username') or 'Guest'
+        try:
+            conn_q = get_db_connection()
+            # ป้องกันส่งคำถามซ้ำเดิมที่ยังไม่ได้ตอบ
+            existing = conn_q.execute(
+                "SELECT id FROM unknown_faq_queue WHERE LOWER(question) = LOWER(?) AND answered = 0 LIMIT 1",
+                (message,)
+            ).fetchone()
+            if not existing:
+                conn_q.execute(
+                    "INSERT INTO unknown_faq_queue (question, username, created_at, discord_posted, answered) VALUES (?, ?, ?, 0, 0)",
+                    (message, uname, datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+                )
+                conn_q.commit()
+            conn_q.close()
+        except Exception:
+            pass
         discord_notify.notify_unknown_faq(
             question=message,
-            username=session.get('username') or 'Guest',
+            username=uname,
         )
     return jsonify(result)
 

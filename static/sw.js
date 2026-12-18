@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kku-shooting-club-v2';
+const CACHE_NAME = 'kku-shooting-club-v3';
 const ASSETS_TO_CACHE = [
   '/',
   '/static/club_logo.png',

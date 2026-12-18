@@ -2,7 +2,24 @@ import asyncio
 import json
 import os
 import sqlite3
+import sys
 from datetime import datetime, timedelta
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Guard against pythonw.exe (silent Windows startup) where stdout/stderr are None
+if sys.stdout is None or sys.stderr is None:
+    try:
+        _log_fh = open(os.path.join(BASE_DIR, "discord_bot.log"), "a", encoding="utf-8", buffering=1)
+        if sys.stdout is None:
+            sys.stdout = _log_fh
+        if sys.stderr is None:
+            sys.stderr = _log_fh
+    except Exception:
+        if sys.stdout is None:
+            sys.stdout = open(os.devnull, "w", encoding="utf-8")
+        if sys.stderr is None:
+            sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 import discord
 from discord import app_commands
@@ -11,7 +28,6 @@ from werkzeug.security import check_password_hash
 
 import discord_notify
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "shooting_club.db")
 SLIP_DIR = os.path.join(BASE_DIR, "static", "slips")
 DOCS_DIR = os.path.join(BASE_DIR, "static", "docs")
@@ -30,11 +46,28 @@ def ensure_schema():
         "ALTER TABLE users ADD COLUMN discord_id TEXT",
         "ALTER TABLE orders ADD COLUMN discord_posted INTEGER DEFAULT 0",
         "ALTER TABLE users ADD COLUMN premium_discord_posted INTEGER DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN op_discord_posted INTEGER DEFAULT 0",
     ):
         try:
             c.execute(stmt)
         except sqlite3.OperationalError:
             pass
+    c.execute("""CREATE TABLE IF NOT EXISTS custom_faq (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        question TEXT,
+        keywords TEXT,
+        answer TEXT,
+        taught_by TEXT,
+        created_at TEXT
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS unknown_faq_queue (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        question TEXT,
+        username TEXT,
+        created_at TEXT,
+        discord_posted INTEGER DEFAULT 0,
+        answered INTEGER DEFAULT 0
+    )""")
     # Mark already-old pending orders? Leave pending orders posted=0 so they show up if needed,
     # or only post orders that haven't been posted yet.
     conn.commit()
@@ -233,6 +266,130 @@ def process_premium_decision(target_uid: int, decision: str, reviewer_username: 
     return False, "คำสั่งไม่ถูกต้อง"
 
 
+def process_operator_approval(target_uid: int, decision: str, reviewer_username: str):
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT id, username, first_name, last_name, position, status FROM users WHERE id = ? AND role = 'operator'", (target_uid,))
+    u = c.fetchone()
+    if not u:
+        conn.close()
+        return False, "ไม่พบคำขอลงทะเบียนกรรมการนี้ (อาจถูกดำเนินการไปแล้ว)"
+    if u["status"] != "pending":
+        conn.close()
+        return False, f"คำขอกรรมการของ {u['username']} ถูกดำเนินการไปแล้ว ({u['status']})"
+
+    if decision == "approve":
+        c.execute("UPDATE users SET status='approved' WHERE id=? AND role='operator'", (target_uid,))
+        conn.commit()
+        conn.close()
+        return True, f"อนุมัติสิทธิ์กรรมการของ {u['username']} เรียบร้อยโดย GOD {reviewer_username}!"
+    elif decision == "reject":
+        c.execute("DELETE FROM users WHERE id=? AND role='operator' AND status='pending'", (target_uid,))
+        conn.commit()
+        conn.close()
+        return True, f"ปฏิเสธและลบคำขอลงทะเบียนกรรมการของ {u['username']} แล้วโดย GOD {reviewer_username}"
+    conn.close()
+    return False, "คำสั่งไม่ถูกต้อง"
+
+
+def build_faq_teach_view(queue_id: int) -> discord.ui.View:
+    view = discord.ui.View(timeout=None)
+    view.add_item(
+        discord.ui.Button(
+            label="สอนคำตอบให้บอท",
+            style=discord.ButtonStyle.primary,
+            emoji="💡",
+            custom_id=f"kku_faq_teach:{queue_id}",
+        )
+    )
+    view.add_item(
+        discord.ui.Button(
+            label="ข้าม / ไม่ต้องตอบ",
+            style=discord.ButtonStyle.secondary,
+            emoji="🗑️",
+            custom_id=f"kku_faq_dismiss:{queue_id}",
+        )
+    )
+    return view
+
+
+class TeachFaqModal(discord.ui.Modal, title="💡 สอนคำตอบให้ KKU Shoot AI"):
+    keywords_input = discord.ui.TextInput(
+        label="คำสำคัญ (คั่นด้วยลูกน้ำ ,)",
+        placeholder="เช่น เปิดกี่โมง, เวลาเปิด, สนามเปิดวันไหน",
+        required=True,
+        max_length=250,
+    )
+    answer_input = discord.ui.TextInput(
+        label="คำตอบที่จะให้บอทตอบบนหน้าเว็บ /faq",
+        style=discord.TextStyle.paragraph,
+        placeholder="พิมพ์คำตอบที่ต้องการให้บอทจำไว้ตอบสมาชิก...",
+        required=True,
+        max_length=1500,
+    )
+
+    def __init__(self, reviewer_username: str, queue_id: int | None = None, orig_question: str = "", source_message: discord.Message | None = None):
+        super().__init__()
+        self.reviewer_username = reviewer_username
+        self.queue_id = queue_id
+        self.orig_question = orig_question
+        self.source_message = source_message
+        if orig_question:
+            self.keywords_input.default = orig_question[:200]
+
+    async def on_submit(self, interaction: discord.Interaction):
+        kws = self.keywords_input.value.strip()
+        ans = self.answer_input.value.strip()
+        q_text = self.orig_question or kws.split(",")[0].strip()
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO custom_faq (question, keywords, answer, taught_by, created_at) VALUES (?, ?, ?, ?, ?)",
+            (q_text, kws, ans, self.reviewer_username, now),
+        )
+        if self.queue_id:
+            conn.execute("UPDATE unknown_faq_queue SET answered = 1 WHERE id = ?", (self.queue_id,))
+        conn.commit()
+        conn.close()
+
+        if self.source_message and self.source_message.embeds:
+            new_embed = self.source_message.embeds[0].copy()
+            new_embed.color = discord.Color.green()
+            new_embed.title = "✅ สอนคำตอบให้ FAQ Bot แล้ว!"
+            new_embed.add_field(name="คำสำคัญ (Keywords)", value=f"`{kws}`", inline=False)
+            new_embed.add_field(name="คำตอบที่บอทจำไว้", value=ans[:900], inline=False)
+            new_embed.add_field(name="สอนโดย", value=f"**{self.reviewer_username}**", inline=True)
+            new_embed.set_footer(text=f"KKU Shoot AI • พร้อมตอบบนหน้าเว็บทันที ({now})")
+            await self.source_message.edit(embed=new_embed, view=None)
+
+        await interaction.response.send_message(
+            f"✅ สอนบอทเรียบร้อยแล้วโดย **{self.reviewer_username}**!\nบอทบนหน้า `/faq` จำคำตอบนี้และพร้อมตอบสมาชิกทันทีครับ",
+            ephemeral=True,
+        )
+
+
+def build_operator_approval_view(user_id: int) -> discord.ui.View:
+    view = discord.ui.View(timeout=None)
+    view.add_item(
+        discord.ui.Button(
+            label="อนุมัติเป็นกรรมการ (GOD)",
+            style=discord.ButtonStyle.success,
+            emoji="✅",
+            custom_id=f"kku_op_approve:{user_id}",
+        )
+    )
+    view.add_item(
+        discord.ui.Button(
+            label="ปฏิเสธคำขอ",
+            style=discord.ButtonStyle.danger,
+            emoji="❌",
+            custom_id=f"kku_op_reject:{user_id}",
+        )
+    )
+    return view
+
+
 def build_premium_view(user_id: int) -> discord.ui.View:
     view = discord.ui.View(timeout=None)
     view.add_item(
@@ -283,6 +440,7 @@ def update_embed_status(embed: discord.Embed, *, approved: bool, reviewer: str, 
             new_embed.title
             .replace("🧾 สลิปใหม่รออนุมัติ", "✅ อนุมัติสลิปแล้ว")
             .replace("👑 คำขอสมัคร / ต่ออายุ PREMIUM", "✅ อนุมัติ PREMIUM แล้ว")
+            .replace("🛡️ คำขอลงทะเบียนกรรมการใหม่", "✅ อนุมัติกรรมการแล้ว")
         )
         new_embed.add_field(name="สถานะ", value=f"✅ อนุมัติแล้วโดย **{reviewer}**", inline=False)
     else:
@@ -291,6 +449,7 @@ def update_embed_status(embed: discord.Embed, *, approved: bool, reviewer: str, 
             new_embed.title
             .replace("🧾 สลิปใหม่รออนุมัติ", "❌ ปฏิเสธสลิปแล้ว")
             .replace("👑 คำขอสมัคร / ต่ออายุ PREMIUM", "❌ ปฏิเสธ PREMIUM แล้ว")
+            .replace("🛡️ คำขอลงทะเบียนกรรมการใหม่", "❌ ปฏิเสธคำขอกรรมการแล้ว")
         )
         status_val = f"❌ ปฏิเสธแล้วโดย **{reviewer}**"
         if reason:
@@ -362,11 +521,13 @@ class RejectReasonModal(discord.ui.Modal, title="❌ ระบุเหตุผ
 
 
 class ShootingClubBot(discord.Client):
-    def __init__(self, slip_channel_id: int):
+    def __init__(self, slip_channel_id: int, god_channel_id: int | None = None, faq_channel_id: int | None = None):
         intents = discord.Intents.default()
         super().__init__(intents=intents)
         self.tree = app_commands.CommandTree(self)
         self.slip_channel_id = slip_channel_id
+        self.god_channel_id = god_channel_id or slip_channel_id
+        self.faq_channel_id = faq_channel_id
 
     async def setup_hook(self):
         @self.tree.command(name="link", description="ผูกบัญชี Discord ของคุณกับบัญชีกรรมการชมรม")
@@ -386,6 +547,14 @@ class ShootingClubBot(discord.Client):
             else:
                 await interaction.response.send_message("ℹ️ บัญชี Discord นี้ยังไม่ได้ผูกกับบัญชีกรรมการครับ", ephemeral=True)
 
+        @self.tree.command(name="teach", description="สอนคำถาม-คำตอบใหม่ให้ KKU Shoot AI (FAQ Bot) จำไปตอบบนหน้าเว็บ")
+        async def teach_cmd(interaction: discord.Interaction):
+            op = find_linked_operator(interaction.user.id)
+            if not op:
+                await interaction.response.send_modal(OperatorLinkModal())
+                return
+            await interaction.response.send_modal(TeachFaqModal(reviewer_username=op["username"]))
+
         await self.tree.sync()
         self.poll_new_slips.start()
 
@@ -397,7 +566,12 @@ class ShootingClubBot(discord.Client):
             return
         data = interaction.data or {}
         cid = data.get("custom_id", "")
-        action_prefixes = ("kku_approve:", "kku_reject:", "kku_prem_approve:", "kku_prem_reject:")
+        action_prefixes = (
+            "kku_approve:", "kku_reject:",
+            "kku_prem_approve:", "kku_prem_reject:",
+            "kku_op_approve:", "kku_op_reject:",
+            "kku_faq_teach:", "kku_faq_dismiss:",
+        )
         if not cid.startswith(action_prefixes):
             return
 
@@ -416,6 +590,43 @@ class ShootingClubBot(discord.Client):
             return
 
         op_name = op["username"]
+        if action == "kku_faq_teach":
+            conn_f = get_db()
+            qrow = conn_f.execute("SELECT question FROM unknown_faq_queue WHERE id = ?", (target_id,)).fetchone()
+            conn_f.close()
+            orig_q = qrow["question"] if qrow else ""
+            await interaction.response.send_modal(
+                TeachFaqModal(reviewer_username=op_name, queue_id=target_id, orig_question=orig_q, source_message=interaction.message)
+            )
+            return
+        if action == "kku_faq_dismiss":
+            conn_f = get_db()
+            conn_f.execute("UPDATE unknown_faq_queue SET answered = 1 WHERE id = ?", (target_id,))
+            conn_f.commit()
+            conn_f.close()
+            if interaction.message and interaction.message.embeds:
+                new_embed = interaction.message.embeds[0].copy()
+                new_embed.color = discord.Color.dark_gray()
+                new_embed.title = "🗑️ ข้ามคำถามนี้แล้ว"
+                new_embed.set_footer(text=f"ข้ามโดย {op_name}")
+                await interaction.message.edit(embed=new_embed, view=None)
+            await interaction.response.send_message("🗑️ ข้ามคำถามนี้เรียบร้อยครับ", ephemeral=True)
+            return
+        if action in ("kku_op_approve", "kku_op_reject"):
+            if op["role"] not in ("god", "admin"):
+                await interaction.response.send_message(
+                    "🔒 เฉพาะทีม **GOD Admin** เท่านั้นที่สามารถอนุมัติหรือปฏิเสธคำขอกรรมการใหม่ได้ครับ",
+                    ephemeral=True,
+                )
+                return
+            dec = "approve" if action == "kku_op_approve" else "reject"
+            ok, msg = process_operator_approval(target_id, dec, op_name)
+            if ok and interaction.message and interaction.message.embeds:
+                updated_embed = update_embed_status(interaction.message.embeds[0], approved=(dec == "approve"), reviewer=f"{op_name} (GOD)")
+                await interaction.message.edit(embed=updated_embed, view=None)
+            await interaction.response.send_message(f"{'✅ ' if ok else '⚠️ '}{msg}", ephemeral=True)
+            return
+
         if action == "kku_approve":
             ok, msg, _ = process_order_decision(target_id, "approve", op_name)
             if ok and interaction.message and interaction.message.embeds:
@@ -530,16 +741,95 @@ class ShootingClubBot(discord.Client):
             except Exception as e:
                 print(f"[DISCORD-BOT] Failed sending premium request @{u['username']}: {e}")
 
+        # ตรวจสอบคำขอลงทะเบียนกรรมการใหม่ (อนุมัติได้เฉพาะทีม GOD)
+        god_channel = self.get_channel(self.god_channel_id)
+        if god_channel is None:
+            try:
+                god_channel = await self.fetch_channel(self.god_channel_id)
+            except Exception:
+                god_channel = channel
+
+        conn_o = get_db()
+        co = conn_o.cursor()
+        co.execute(
+            """
+            SELECT * FROM users
+            WHERE role = 'operator' AND status = 'pending' AND COALESCE(op_discord_posted, 0) = 0
+            ORDER BY id ASC
+            LIMIT 10
+            """
+        )
+        op_rows = co.fetchall()
+        conn_o.close()
+
+        for op_u in op_rows:
+            full_name = f"{op_u['prefix'] or ''}{op_u['first_name'] or ''} {op_u['last_name'] or ''}".strip() or op_u["username"]
+            embed = discord.Embed(
+                title=f"🛡️ คำขอลงทะเบียนกรรมการใหม่ • @{op_u['username']}",
+                color=discord.Color.from_rgb(168, 85, 247),
+                description="*อนุมัติหรือปฏิเสธได้เฉพาะบัญชีทีม **GOD Admin** เท่านั้น*",
+            )
+            embed.add_field(name="ชื่อ-นามสกุล", value=f"{full_name} (`{op_u['username']}`)", inline=True)
+            embed.add_field(name="ตำแหน่ง / ฝ่าย", value=op_u["position"] or "-", inline=True)
+            embed.add_field(name="รหัสนักศึกษา / คณะ", value=f"{op_u['student_id'] or '-'} • {op_u['faculty'] or '-'}", inline=True)
+            embed.add_field(name="ติดต่อ", value=f"โทร: {op_u['phone'] or '-'} | อีเมล: {op_u['kku_mail'] or '-'}", inline=False)
+            embed.set_footer(text=f"KKU Shooting Club • {op_u['created_at'] or datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
+
+            try:
+                await god_channel.send(embed=embed, view=build_operator_approval_view(op_u["id"]))
+                conn2 = get_db()
+                conn2.execute("UPDATE users SET op_discord_posted = 1 WHERE id = ?", (op_u["id"],))
+                conn2.commit()
+                conn2.close()
+            except Exception as e:
+                print(f"[DISCORD-BOT] Failed sending operator request @{op_u['username']}: {e}")
+
+        # ตรวจสอบคำถาม FAQ ที่บอทไม่รู้จัก -> ส่งเข้าห้อง 'งงหว่ะ?!?' พร้อมปุ่มสอนบอท
+        if self.faq_channel_id:
+            faq_channel = self.get_channel(self.faq_channel_id)
+            if faq_channel is None:
+                try:
+                    faq_channel = await self.fetch_channel(self.faq_channel_id)
+                except Exception:
+                    faq_channel = None
+            if faq_channel is not None:
+                conn_q = get_db()
+                q_rows = conn_q.execute(
+                    "SELECT * FROM unknown_faq_queue WHERE COALESCE(discord_posted, 0) = 0 ORDER BY id ASC LIMIT 10"
+                ).fetchall()
+                conn_q.close()
+                for qr in q_rows:
+                    embed = discord.Embed(
+                        title="❓ คำถามใหม่ที่ FAQ Bot ยังไม่รู้จัก",
+                        color=discord.Color.from_rgb(56, 189, 248),
+                        description=f"> **{qr['question']}**",
+                    )
+                    embed.add_field(name="ผู้ถาม", value=f"`{qr['username'] or 'Guest'}`", inline=True)
+                    embed.add_field(name="เวลา", value=qr["created_at"] or "-", inline=True)
+                    embed.set_footer(text="กดปุ่มด้านล่างเพื่อสอนคำตอบให้บอทจำไปตอบบนหน้าเว็บทันที!")
+                    try:
+                        await faq_channel.send(embed=embed, view=build_faq_teach_view(qr["id"]))
+                        conn2 = get_db()
+                        conn2.execute("UPDATE unknown_faq_queue SET discord_posted = 1 WHERE id = ?", (qr["id"],))
+                        conn2.commit()
+                        conn2.close()
+                    except Exception as e:
+                        print(f"[DISCORD-BOT] Failed sending unknown FAQ #{qr['id']}: {e}")
+
 
 def main():
     ensure_schema()
     cfg = discord_notify.load_discord_config()
     token = cfg.get("bot_token", "").strip()
     channel_id_str = cfg.get("slip_channel_id", "").strip()
+    god_channel_str = cfg.get("god_channel_id", "").strip()
+    faq_channel_str = cfg.get("faq_channel_id", "").strip()
     if not token or not channel_id_str:
         print("[DISCORD-BOT] ยังไม่ได้ใส่ bot_token หรือ slip_channel_id ใน discord_config.json")
         return
-    bot = ShootingClubBot(int(channel_id_str))
+    god_cid = int(god_channel_str) if god_channel_str.isdigit() else None
+    faq_cid = int(faq_channel_str) if faq_channel_str.isdigit() else None
+    bot = ShootingClubBot(int(channel_id_str), god_channel_id=god_cid, faq_channel_id=faq_cid)
     bot.run(token)
 
 
