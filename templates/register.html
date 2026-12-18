@@ -324,7 +324,9 @@
         }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='feedback_widget.css') }}">
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='feedback_widget.js') }}" defer></script>
 </head>
 <body>
     <button type="button" class="theme-toggle-btn theme-toggle-floating" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
@@ -863,14 +865,14 @@
                     return;
                 }
                 const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-                box.style.background = isLight ? '#ffffff' : '#0f172a';
-                box.style.borderColor = isLight ? '#dce4ee' : '#334155';
-                box.style.boxShadow = isLight ? '0 12px 30px rgba(15, 23, 42, 0.14)' : '0 14px 32px rgba(0, 0, 0, 0.75)';
+                box.style.background = isLight ? '#fbf5e9' : '#0f172a';
+                box.style.borderColor = isLight ? '#d5be96' : '#334155';
+                box.style.boxShadow = isLight ? '0 12px 30px rgba(42, 29, 18, 0.18)' : '0 14px 32px rgba(0, 0, 0, 0.75)';
                 box.innerHTML = currentMatches.map((f, idx) => `
                     <div data-code="${f.code}" data-idx="${idx}"
-                         style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-radius:7px; cursor:pointer; font-size:0.88rem; color:${isLight ? '#0f172a' : '#f1f5f9'}; background:${idx === activeIdx ? (isLight ? 'rgba(2,132,199,0.12)' : 'rgba(56,189,248,0.22)') : 'transparent'};">
-                        <strong style="color:${isLight ? '#0284c7' : '#38bdf8'}; letter-spacing:0.5px;">${f.code}</strong>
-                        <span style="color:${isLight ? '#475569' : '#94a3b8'}; font-size:0.82rem;">${f.name}</span>
+                         style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-radius:7px; cursor:pointer; font-size:0.88rem; color:${isLight ? '#2a1d12' : '#f1f5f9'}; background:${idx === activeIdx ? (isLight ? 'rgba(154,91,19,0.14)' : 'rgba(56,189,248,0.22)') : 'transparent'};">
+                        <strong style="color:${isLight ? '#9a5b13' : '#38bdf8'}; letter-spacing:0.5px;">${f.code}</strong>
+                        <span style="color:${isLight ? '#5c4630' : '#94a3b8'}; font-size:0.82rem;">${f.name}</span>
                     </div>
                 `).join('');
                 box.style.display = 'block';

@@ -62,13 +62,18 @@
         <div style="font-size: 0.72rem; letter-spacing: 0.14em; color: #38bdf8; font-weight: 700;">KKU SHOOTING CLUB • DISCORD REVIEW</div>
         <h5 class="mb-0 mt-1 fw-bold">#{{ order.order_no }}</h5>
       </div>
-      {% if order.status == 'pending' %}
-        <span class="badge-status bg-warning text-dark">รออนุมัติ</span>
-      {% elif order.status == 'approved' %}
-        <span class="badge-status bg-success text-white">อนุมัติแล้ว</span>
-      {% else %}
-        <span class="badge-status bg-danger text-white">ปฏิเสธแล้ว</span>
-      {% endif %}
+      <div class="d-flex align-items-center gap-2">
+        {% if order.status == 'pending' %}
+          <span class="badge-status bg-warning text-dark">รออนุมัติ</span>
+        {% elif order.status == 'approved' %}
+          <span class="badge-status bg-success text-white">อนุมัติแล้ว</span>
+        {% else %}
+          <span class="badge-status bg-danger text-white">ปฏิเสธแล้ว</span>
+        {% endif %}
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1" style="font-size: 0.78rem; white-space: nowrap;">ออก</a>
+        {% endif %}
+      </div>
     </div>
 
     {% if message %}

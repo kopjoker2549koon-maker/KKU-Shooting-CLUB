@@ -820,117 +820,106 @@
             transform: translateX(-460px);
         }
 
-        /* ทรงกระสุนปืนหันหัวชี้ซ้าย ◀═══] */
+        /* ทรงกระสุน Tactical Minimal (เพรียวคม ลดเงาแบบแคปซูล) */
         .folder-tab {
             pointer-events: auto;
             position: relative;
-            width: 68px;
-            height: 44px;
-            padding: 0 10px 0 22px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 60px;
+            height: 38px;
+            padding: 0 9px 0 18px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-right: none;
-            /* หัวกระสุนโค้งแหลมด้านซ้าย (Ogive) + ฐานปลอกเรียบด้านขวา */
-            border-radius: 36px 2px 2px 36px / 22px 2px 2px 22px;
-            background:
-                linear-gradient(
-                    180deg,
-                    rgba(255, 255, 255, 0.16) 0%,
-                    rgba(30, 41, 59, 0.92) 28%,
-                    rgba(12, 18, 30, 0.98) 65%,
-                    rgba(5, 8, 16, 0.98) 100%
-                );
+            /* หัวตัดเฉียงคมสไตล์ Chamfered Ogive */
+            border-radius: 18px 2px 2px 18px / 19px 2px 2px 19px;
+            background: linear-gradient(180deg, rgba(24, 34, 52, 0.94) 0%, rgba(12, 18, 30, 0.96) 100%);
             color: #e2e8f0;
             text-decoration: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             box-shadow:
-                -6px 5px 16px rgba(0, 0, 0, 0.65),
-                inset 0 1px 1px rgba(255, 255, 255, 0.22),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.55);
+                -4px 4px 12px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
             transition:
-                transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                border-color 0.24s ease,
-                box-shadow 0.24s ease,
-                opacity 0.24s ease;
+                transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.22s ease,
+                box-shadow 0.22s ease,
+                opacity 0.22s ease;
         }
-        /* หัวกระสุนสีเมทัลลิกตามประเภท (Warhead tip) + ร่องปลอก (Crimp groove) */
+        /* หัวกระสุนสีเมทัลลิกเข้มนุ่ม (Matte Tactical Tip) + ร่องปลอก 1.5px */
         .folder-tab::before {
             content: '';
             position: absolute;
             left: 0;
             top: 0;
             bottom: 0;
-            width: 22px;
-            border-radius: 36px 0 0 36px / 22px 0 0 22px;
-            background:
-                linear-gradient(
-                    180deg,
-                    rgba(255, 255, 255, 0.45) 0%,
-                    var(--tab-accent, #38bdf8) 38%,
-                    rgba(0, 0, 0, 0.45) 100%
-                );
-            border-right: 2px solid rgba(5, 8, 15, 0.85);
-            box-shadow: inset -2px 0 3px rgba(255, 255, 255, 0.25);
-            opacity: 0.9;
-            transition: opacity 0.22s ease, filter 0.22s ease;
+            width: 14px;
+            border-radius: 18px 0 0 18px / 19px 0 0 19px;
+            background: linear-gradient(
+                180deg,
+                color-mix(in srgb, var(--tab-accent, #38bdf8) 90%, #ffffff) 0%,
+                var(--tab-accent, #38bdf8) 48%,
+                color-mix(in srgb, var(--tab-accent, #38bdf8) 65%, #000000) 100%
+            );
+            border-right: 1.5px solid rgba(5, 8, 15, 0.85);
+            opacity: 0.88;
+            transition: opacity 0.2s ease, filter 0.2s ease;
         }
-        /* แสงแฟลชปากลำกล้อง + ร่องจานท้ายกระสุน (Muzzle Flash & Rim) */
+        /* แสงแฟลชปากลำกล้อง (Muzzle Flash) */
         .folder-tab::after {
             content: '';
             position: absolute;
             right: -3px;
             top: 50%;
-            width: 14px;
-            height: 36px;
+            width: 12px;
+            height: 30px;
             transform: translateY(-50%) scale(0.3);
             border-radius: 50%;
-            background: radial-gradient(circle, #ffffff 0%, #fde047 35%, var(--tab-accent, #38bdf8) 70%, transparent 100%);
+            background: radial-gradient(circle, #ffffff 0%, #fde047 38%, var(--tab-accent, #38bdf8) 72%, transparent 100%);
             opacity: 0;
             pointer-events: none;
         }
 
         /* ตอนลิ้นชักเปิดอยู่ นัดอื่นจะถอยหรี่ลงเล็กน้อย นัดที่ยิงอยู่จะเด่นชัด */
         .folder-dock.drawer-open .folder-tab:not(.active) {
-            width: 58px;
-            opacity: 0.68;
+            width: 52px;
+            opacity: 0.62;
         }
         .folder-dock.drawer-open .folder-tab:not(.active):hover {
-            width: 72px;
+            width: 64px;
             opacity: 1;
         }
 
         .folder-tab:hover {
-            transform: translateX(-8px);
-            border-color: var(--tab-accent, #38bdf8);
+            transform: translateX(-6px);
+            border-color: color-mix(in srgb, var(--tab-accent, #38bdf8) 75%, transparent);
             box-shadow:
-                -10px 6px 22px rgba(0, 0, 0, 0.78),
-                0 0 18px color-mix(in srgb, var(--tab-accent, #38bdf8) 45%, transparent),
-                inset 0 1px 1px rgba(255, 255, 255, 0.3);
+                -6px 4px 16px rgba(0, 0, 0, 0.58),
+                0 0 12px color-mix(in srgb, var(--tab-accent, #38bdf8) 32%, transparent);
         }
         .folder-tab:hover::before {
             opacity: 1;
-            filter: brightness(1.18);
+            filter: brightness(1.1);
         }
 
         /* นัดที่ถูกเลือก/ยิงออกมาแล้ว เกาะติดกับขอบซ้ายลิ้นชักอย่างคมชัด */
         .folder-tab.active {
-            width: 74px;
+            width: 66px;
             color: #ffffff;
             border-color: var(--tab-accent, #38bdf8);
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%);
             box-shadow:
-                -12px 6px 26px rgba(0, 0, 0, 0.85),
-                -4px 0 22px color-mix(in srgb, var(--tab-accent, #38bdf8) 55%, transparent),
-                inset 0 1px 1px rgba(255, 255, 255, 0.32);
+                -8px 4px 18px rgba(0, 0, 0, 0.65),
+                -2px 0 14px color-mix(in srgb, var(--tab-accent, #38bdf8) 40%, transparent);
             z-index: 2;
         }
         .folder-tab.active::before {
             opacity: 1;
-            filter: brightness(1.22);
+            filter: brightness(1.12);
         }
 
         /* แอนิเมชันตอนกดยิงกระสุน! (พุ่งไปซ้ายพร้อมแฟลชปากลำกล้อง) */
@@ -1034,12 +1023,20 @@
             transform: translate(0, -50%);
         }
 
-        /* Light mode support สำหรับกระสุน (Brushed Silver / Titanium) */
+        /* Light mode support สำหรับกระสุน (Matte Anodized Silver) */
         html[data-theme="light"] .folder-tab {
-            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 52%, #e2e8f0 100%);
-            border-color: rgba(15, 23, 42, 0.16);
+            background: linear-gradient(180deg, #ffffff 0%, #e8eef5 100%);
+            border-color: #cbd5e1;
             color: #0f172a;
-            box-shadow: -5px 4px 16px rgba(15, 23, 42, 0.12);
+            box-shadow: -4px 4px 12px rgba(15, 23, 42, 0.10);
+        }
+        html[data-theme="light"] .folder-tab::before {
+            border-right-color: rgba(15, 23, 42, 0.16);
+        }
+        html[data-theme="light"] .folder-tab.active {
+            background: #ffffff;
+            border-color: var(--tab-accent, #0284c7);
+            box-shadow: -6px 4px 16px rgba(15, 23, 42, 0.14);
         }
         html[data-theme="light"] .folder-tab-icon {
             color: #0f172a;
@@ -1162,19 +1159,19 @@
             color: #060911;
         }
         html[data-theme="light"] .cart-toast {
-            background: rgba(255, 255, 255, 0.96);
-            color: #0f172a;
-            border-color: rgba(2, 132, 199, 0.32);
-            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+            background: rgba(251, 245, 233, 0.96);
+            color: #2a1d12;
+            border-color: rgba(154, 91, 19, 0.38);
+            box-shadow: 0 14px 36px rgba(42, 29, 18, 0.18);
         }
         html[data-theme="light"] .cart-toast-btn {
-            background: #0284c7;
-            color: #ffffff;
-            border-color: #0284c7;
+            background: #9a5b13;
+            color: #fbf5e9;
+            border-color: #9a5b13;
         }
         html[data-theme="light"] .cart-toast-btn:hover {
-            background: #0369a1;
-            color: #ffffff;
+            background: #7c460b;
+            color: #fbf5e9;
         }
 
         /* เอฟเฟกต์แถวโปรโมชัน + การ์ดลอยเข้ากระเป๋า/ตะกร้า */
@@ -1296,25 +1293,25 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 12px 14px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 4px;
+            padding: 13px 15px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 10px;
         }
         .drawer-card-btn {
-            border: 1px solid rgba(251, 191, 36, 0.55);
-            background: rgba(251, 191, 36, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.52);
+            background: rgba(251, 191, 36, 0.10);
             color: #fbbf24;
-            font-size: 0.82rem;
+            font-size: 0.80rem;
             font-weight: 600;
             padding: 6px 14px;
-            border-radius: 4px;
+            border-radius: 8px;
             text-decoration: none;
             white-space: nowrap;
             transition: all 0.2s ease;
         }
         .drawer-card-btn:hover {
-            background: rgba(251, 191, 36, 0.18);
+            background: rgba(251, 191, 36, 0.22);
             color: #fde68a;
         }
         .drawer-avatar-wrap {
@@ -1329,17 +1326,295 @@
             height: 100%;
             border-radius: 50%;
             object-fit: cover;
-            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
         }
+
+        /* Custom Thin Scrollbar สำหรับทุก Side Drawer และกล่องเลื่อนข้างใน */
+        .side-flyout .drawer-scroll,
+        .drawer-history-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+        }
+        .side-flyout .drawer-scroll::-webkit-scrollbar,
+        .drawer-history-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .side-flyout .drawer-scroll::-webkit-scrollbar-track,
+        .drawer-history-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .side-flyout .drawer-scroll::-webkit-scrollbar-thumb,
+        .drawer-history-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.28);
+            border-radius: 999px;
+        }
+        .side-flyout .drawer-scroll::-webkit-scrollbar-thumb:hover,
+        .drawer-history-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.55);
+        }
+
+        /* Compact Scannable Order Cards (#ordersDrawer) */
+        .ord-filter-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .ord-filter-btn {
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: #94a3b8;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .ord-filter-btn:hover {
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .ord-filter-btn.active {
+            background: #38bdf8;
+            border-color: #38bdf8;
+            color: #060911;
+        }
+
         .drawer-order-row {
-            padding: 12px 0 12px 12px;
-            margin-bottom: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            border-left: 2px solid #475569;
+            padding: 12px 13px;
+            margin-bottom: 9px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-left: 3px solid #475569;
+            transition: border-color 0.2s ease, background 0.2s ease;
+            cursor: pointer;
+        }
+        .drawer-order-row:hover {
+            background: rgba(255, 255, 255, 0.055);
         }
         .drawer-order-row.pending { border-left-color: #f59e0b; }
         .drawer-order-row.approved { border-left-color: #22c55e; }
         .drawer-order-row.rejected { border-left-color: #ef4444; }
+        .drawer-order-row.is-hidden { display: none; }
+
+        .ord-head-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .ord-headline {
+            font-size: 0.89rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            line-height: 1.32;
+            min-width: 0;
+        }
+        .ord-more-badge {
+            display: inline-block;
+            margin-left: 5px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            font-size: 0.68rem;
+            font-weight: 600;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .ord-price-val {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #fbbf24;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            line-height: 1.25;
+        }
+
+        .ord-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 7px;
+            font-size: 0.73rem;
+            color: #94a3b8;
+        }
+        .ord-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.69rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .ord-status-pill::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .ord-status-pill.pending { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+        .ord-status-pill.approved { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
+        .ord-status-pill.rejected { background: rgba(239, 68, 68, 0.14); color: #f87171; }
+
+        .ord-alert-note {
+            margin-top: 7px;
+            font-size: 0.73rem;
+            color: #f87171;
+            line-height: 1.3;
+        }
+        .ord-chevron {
+            color: #64748b;
+            font-size: 0.78rem;
+            transition: transform 0.2s ease;
+        }
+        .drawer-order-row.expanded .ord-chevron {
+            transform: rotate(180deg);
+            color: #38bdf8;
+        }
+
+        .ord-details-panel {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: default;
+        }
+        .drawer-order-row.expanded .ord-details-panel {
+            display: block;
+        }
+        .ord-items-list {
+            margin: 0 0 8px;
+            padding-left: 16px;
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+        .ord-items-list li {
+            margin-bottom: 2px;
+        }
+        .ord-id-muted {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.70rem;
+            color: #64748b;
+        }
+        .ord-slip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 28px;
+            padding: 3px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            background: rgba(56, 189, 248, 0.10);
+            color: #38bdf8;
+            font-size: 0.73rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.18s ease;
+        }
+        .ord-slip-btn:hover {
+            background: #38bdf8;
+            color: #060911;
+        }
+
+        /* 2-Column Wallet Grid (#profileDrawer) */
+        .wallet-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 360px) {
+            .wallet-grid { grid-template-columns: 1fr; }
+        }
+        .wallet-mini-card {
+            padding: 11px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .wallet-mini-name {
+            font-size: 0.76rem;
+            color: #94a3b8;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .wallet-mini-qty {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+            color: #38bdf8;
+        }
+        .wallet-mini-qty.is-target { color: #fbbf24; }
+        .wallet-mini-unit {
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: #64748b;
+            margin-left: 3px;
+        }
+
+        /* Clean Activity History Rows (#profileDrawer) */
+        .drawer-history-scroll {
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .history-row-clean {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .history-row-clean:last-child { border-bottom: none; }
+        .history-pill {
+            flex-shrink: 0;
+            min-width: 38px;
+            text-align: center;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.70rem;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+        .history-pill.buy { background: rgba(34, 197, 94, 0.14); color: #4ade80; }
+        .history-pill.withdraw { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+        .history-pill.return { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+        .history-main-text {
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            line-height: 1.38;
+            word-break: break-word;
+        }
+        .history-meta-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            font-size: 0.72rem;
+            color: #64748b;
+            font-variant-numeric: tabular-nums;
+        }
+        .history-amt {
+            font-weight: 600;
+            color: #cbd5e1;
+        }
 
         /* ---------------- 6. MODAL สแกนจ่ายเงิน ---------------- */
         .pay-modal-overlay {
@@ -1442,6 +1717,18 @@
             .receipt-ticket, .receipt-ticket * { visibility: visible; }
             .receipt-ticket { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; color: #000; background: #fff; }
             .btn-receipt-print, .btn-receipt-close { display: none; }
+        }
+
+        @media (min-width: 992px) {
+            .viewport-slider,
+            .revolver-menu-wrapper,
+            .revolver-cylinder {
+                touch-action: pan-x;
+                overscroll-behavior-y: none;
+            }
+            .package-mini-table {
+                touch-action: pan-y;
+            }
         }
 
         /* ---------------- 8. ROTARY HUD MENU (โม่ปืนลูกโม่ 8 ช่อง) ---------------- */
@@ -1866,7 +2153,9 @@
         }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='feedback_widget.css') }}">
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='feedback_widget.js') }}" defer></script>
 </head>
 <body>
 
@@ -2958,7 +3247,7 @@
             <h4 class="drawer-title">ตะกร้าของฉัน</h4>
             <button class="btn-close btn-close-white" onclick="toggleDrawer('cartDrawer')"></button>
         </div>
-        <div class="flex-grow-1 overflow-auto pe-1" id="cartBucket" style="min-height: 0;"></div>
+        <div class="flex-grow-1 overflow-auto pe-1 drawer-scroll" id="cartBucket" style="min-height: 0;"></div>
         <div class="pt-3 flex-shrink-0" style="border-top: 1px solid rgba(255, 255, 255, 0.12);">
             <div class="d-flex justify-content-between align-items-baseline mb-3">
                 <span style="color: #94a3b8; font-size: 0.95rem;">ยอดรวมสุทธิ</span>
@@ -3115,63 +3404,84 @@
         </div>
     </div>
 
-    <!-- 5. ลิ้นชัก: คำสั่งซื้อ & สลิปของฉัน -->
+    <!-- 5. ลิ้นชัก: คำสั่งซื้อ & สลิปของฉัน (Compact & Scannable) -->
     <aside class="side-flyout" id="ordersDrawer">
         <div class="drawer-header">
-            <h4 class="drawer-title">คำสั่งซื้อ & สถานะสลิป</h4>
+            <h4 class="drawer-title">คำสั่งซื้อ &amp; สลิป</h4>
             <button class="btn-close btn-close-white" onclick="toggleDrawer('ordersDrawer')"></button>
         </div>
-        <div class="flex-grow-1 overflow-auto pe-1">
+
+        {% if my_orders %}
+        <div class="ord-filter-bar" id="ordFilterBar">
+            <button type="button" class="ord-filter-btn active" onclick="filterOrdersDrawer('all', this)">ทั้งหมด ({{ my_orders|length }})</button>
+            <button type="button" class="ord-filter-btn" onclick="filterOrdersDrawer('pending', this)">รอตรวจ</button>
+            <button type="button" class="ord-filter-btn" onclick="filterOrdersDrawer('approved', this)">อนุมัติแล้ว</button>
+            <button type="button" class="ord-filter-btn" onclick="filterOrdersDrawer('rejected', this)">ปฏิเสธ</button>
+        </div>
+        {% endif %}
+
+        <div class="flex-grow-1 overflow-auto pe-1 drawer-scroll">
             {% for ord in my_orders %}
-            <div class="drawer-order-row {{ ord.status }}">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="fw-bold text-white" style="font-family: 'Teko'; font-size: 1.2rem; letter-spacing: 1px;">
-                        {{ ord.order_no }}
-                    </span>
-                    {% if ord.status == 'pending' %}
-                        <span style="color: #fbbf24; font-size: 0.78rem; font-weight: 600;">รอตรวจสอบ</span>
-                    {% elif ord.status == 'approved' %}
-                        <span style="color: #4ade80; font-size: 0.78rem; font-weight: 600;">อนุมัติแล้ว</span>
-                    {% else %}
-                        <span style="color: #f87171; font-size: 0.78rem; font-weight: 600;">ปฏิเสธ</span>
-                    {% endif %}
+            <div class="drawer-order-row {{ ord.status }}" data-order-status="{{ ord.status }}" data-raw-items="{{ ord.items_summary|e }}" onclick="toggleOrderCard(this)">
+                <div class="ord-head-row">
+                    <div class="ord-headline">
+                        <span class="js-ord-title">กำลังจัดรูปแบบ...</span>
+                        <span class="ord-more-badge js-ord-more" style="display: none;"></span>
+                    </div>
+                    <span class="ord-price-val">{{ "{:,}".format(ord.total_price) }} ฿</span>
                 </div>
 
-                <div class="small mb-1" style="color: #cbd5e1;">{{ ord.items_summary }}</div>
-                
-                <div class="d-flex justify-content-between align-items-center small my-1" style="color: #64748b;">
-                    <span>กระสุน {{ ord.total_bullets }} นัด{% if ord.total_targets %} | เป้า {{ ord.total_targets }} แผ่น{% endif %}</span>
-                    <span class="fw-bold" style="color: #fbbf24; font-size: 0.95rem;">{{ ord.total_price }} ฿</span>
+                <div class="ord-meta-row">
+                    <div class="d-flex align-items-center gap-2 flex-wrap" style="min-width: 0;">
+                        {% if ord.status == 'pending' %}
+                            <span class="ord-status-pill pending">รอตรวจ</span>
+                        {% elif ord.status == 'approved' %}
+                            <span class="ord-status-pill approved">อนุมัติแล้ว</span>
+                        {% else %}
+                            <span class="ord-status-pill rejected">ปฏิเสธ</span>
+                        {% endif %}
+                        <span style="font-variant-numeric: tabular-nums;">
+                            {% if ord.total_bullets and ord.total_bullets > 0 %}{{ ord.total_bullets }} นัด{% endif %}{% if ord.total_bullets and ord.total_bullets > 0 and ord.total_targets and ord.total_targets > 0 %} · {% endif %}{% if ord.total_targets and ord.total_targets > 0 %}{{ ord.total_targets }} เป้า{% endif %}
+                        </span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <span style="font-variant-numeric: tabular-nums; font-size: 0.70rem; color: #64748b;">{{ ord.created_at[5:16] if ord.created_at and ord.created_at|length >= 16 else ord.created_at }}</span>
+                        <i class="bi bi-chevron-down ord-chevron"></i>
+                    </div>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center mt-2" style="font-size: 0.76rem; color: #64748b;">
-                    <span>{{ ord.created_at }}</span>
-                    {% if ord.slip_image %}
-                    <a href="{{ url_for('static', filename='slips/' + ord.slip_image) }}" target="_blank" style="color: #38bdf8; text-decoration: none;">
-                        ดูสลิปที่แนบ
-                    </a>
-                    {% else %}
-                    <span>ไม่ได้แนบสลิป</span>
-                    {% endif %}
-                </div>
-
-                {% if ord.status == 'approved' and ord.reviewed_by %}
-                <div class="mt-1" style="font-size: 0.78rem; color: #4ade80;">
-                    อนุมัติโดย {{ ord.reviewed_by }}
-                </div>
-                {% elif ord.status == 'rejected' %}
-                <div class="mt-1" style="font-size: 0.78rem; color: #f87171;">
-                    เหตุผล: {{ ord.reject_reason or 'สลิปไม่ถูกต้อง' }}
-                </div>
-                {% elif ord.status == 'pending' %}
-                <div class="mt-1" style="font-size: 0.78rem; color: #94a3b8;">
-                    รอเจ้าหน้าที่ตรวจสอบสลิป
+                {% if ord.status == 'rejected' %}
+                <div class="ord-alert-note">
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ ord.reject_reason or 'สลิปไม่ถูกต้อง' }}
                 </div>
                 {% endif %}
+
+                <!-- รายละเอียดเพิ่มเติม (แตะการ์ดเพื่อเปิด/ปิด) -->
+                <div class="ord-details-panel" onclick="event.stopPropagation()">
+                    <ul class="ord-items-list js-ord-list"></ul>
+                    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap pt-1">
+                        <div>
+                            <div class="ord-id-muted">{{ ord.order_no }}</div>
+                            {% if ord.status == 'approved' and ord.reviewed_by %}
+                            <div style="font-size: 0.72rem; color: #4ade80;">อนุมัติโดย {{ ord.reviewed_by }}</div>
+                            {% elif ord.status == 'pending' %}
+                            <div style="font-size: 0.72rem; color: #fbbf24;">รอเจ้าหน้าที่ตรวจสอบสลิป</div>
+                            {% endif %}
+                        </div>
+                        {% if ord.slip_image %}
+                        <a href="{{ url_for('static', filename='slips/' + ord.slip_image) }}" target="_blank" class="ord-slip-btn">
+                            <i class="bi bi-receipt"></i> ดูสลิป
+                        </a>
+                        {% else %}
+                        <span style="font-size: 0.72rem; color: #64748b;">ไม่ได้แนบสลิป</span>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
             {% else %}
             <div class="drawer-empty text-center py-5">ยังไม่มีประวัติคำสั่งซื้อ</div>
             {% endfor %}
+            <div id="ordFilterEmpty" class="drawer-empty text-center py-4" style="display: none;">ไม่มีรายการในสถานะนี้</div>
         </div>
     </aside>
 
@@ -3181,7 +3491,7 @@
             <h4 class="drawer-title">กระเป๋า & ประวัติ</h4>
             <button class="btn-close btn-close-white" onclick="toggleDrawer('profileDrawer')"></button>
         </div>
-        <div class="flex-grow-1 overflow-auto pe-1">
+        <div class="flex-grow-1 overflow-auto pe-1 drawer-scroll">
             
             {% if pending_orders_count and pending_orders_count > 0 %}
             <div class="d-flex justify-content-between align-items-center py-2 px-3 mb-3 rounded-1" style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.82rem; color: #fbbf24;">
@@ -3262,36 +3572,45 @@
                 </div>
             </div>
 
-            <!-- คลังกระสุนในกระเป๋า -->
+            <!-- คลังกระสุนในกระเป๋า (Grid 2 คอลัมน์) -->
             <div class="drawer-section">
                 <div class="drawer-section-label">กระสุนและเป้าในกระเป๋า</div>
-                {% for item in my_ammo %}
-                <div class="drawer-row">
-                    <span>{{ item['ammo_type'] }}</span>
-                    <span class="fw-semibold" style="color: #38bdf8;">{{ item['quantity'] }} {% if 'เป้า' in item['ammo_type'] %}แผ่น{% else %}นัด{% endif %}</span>
+                {% if my_ammo %}
+                <div class="wallet-grid">
+                    {% for item in my_ammo %}
+                    {% set is_target = ('เป้า' in item['ammo_type']) %}
+                    <div class="wallet-mini-card" title="{{ item['ammo_type'] }}">
+                        <span class="wallet-mini-name">{{ item['ammo_type'] }}</span>
+                        <div class="wallet-mini-qty {% if is_target %}is-target{% endif %}">
+                            {{ "{:,}".format(item['quantity']) }}<span class="wallet-mini-unit">{% if is_target %}แผ่น{% else %}นัด{% endif %}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
                 {% else %}
                 <div class="drawer-empty">ยังไม่มีกระสุนหรือเป้าในกระเป๋า</div>
-                {% endfor %}
-                <div class="mt-2" style="font-size: 0.75rem; color: #64748b;">
+                {% endif %}
+                <div class="mt-2" style="font-size: 0.74rem; color: #64748b;">
                     การเบิกและคืนกระสุนหน้าสนามดำเนินการโดยกรรมการชมรม
                 </div>
             </div>
 
-            <!-- ประวัติรายการ -->
+            <!-- ประวัติรายการ (Clean Activity Rows) -->
             <div class="drawer-section">
                 <div class="drawer-section-label">ประวัติการเบิก / คืน / ซื้อ</div>
-                <div style="max-height: 220px; overflow-y: auto;">
+                <div class="drawer-history-scroll">
                     {% for log in history %}
-                    <div class="drawer-row" style="font-size: 0.84rem; padding: 7px 0;">
-                        <div>
-                            <span class="fw-semibold me-1" style="color: {% if log.action == 'Withdraw' %}#fbbf24{% elif log.action == 'Return' %}#38bdf8{% else %}#4ade80{% endif %};">
-                                {% if log.action == 'Withdraw' %}เบิก{% elif log.action == 'Return' %}คืน{% else %}ซื้อ{% endif %}
-                            </span>
-                            <span style="color: #cbd5e1;">{{ log.ammo_type }}</span>
-                            <span style="color: #64748b;">({{ log.amount }})</span>
+                    <div class="history-row-clean">
+                        <span class="history-pill {% if log.action == 'Withdraw' %}withdraw{% elif log.action == 'Return' %}return{% else %}buy{% endif %}">
+                            {% if log.action == 'Withdraw' %}เบิก{% elif log.action == 'Return' %}คืน{% else %}ซื้อ{% endif %}
+                        </span>
+                        <div class="flex-grow-1" style="min-width: 0;">
+                            <div class="history-main-text" data-clean-history>{{ log.ammo_type }}</div>
+                            <div class="history-meta-line">
+                                <span class="history-amt">{% if log.action == 'Withdraw' %}-{% elif log.action == 'Return' %}+{% else %}+{% endif %}{{ log.amount }}</span>
+                                <span>{{ log.timestamp }}</span>
+                            </div>
                         </div>
-                        <span style="font-size: 0.72rem; color: #475569;">{{ log.timestamp }}</span>
                     </div>
                     {% else %}
                     <div class="drawer-empty">ยังไม่มีประวัติรายการ</div>
@@ -3737,22 +4056,76 @@
             scrollToGun(currentIndex, 0);
         });
 
+        function hasOpenOverlay() {
+            return !!document.querySelector('.side-flyout.active, .pay-modal-overlay.active, .receipt-overlay.active, .modal.show');
+        }
+
+        function stepGun(direction) {
+            if (isAnimating) return;
+            const total = 4;
+            const targetIdx = (currentIndex + direction + total) % total;
+            scrollToGun(targetIdx, direction);
+        }
+
         window.addEventListener('wheel', (e) => {
             if (window.innerWidth <= 991) return;
-            if (e.target.closest('.side-flyout') || e.target.closest('.package-mini-table')) return;
-            e.preventDefault(); 
-            if (isAnimating) return;
+            if (hasOpenOverlay() || e.target.closest('.side-flyout') || e.target.closest('.package-mini-table')) return;
+            e.preventDefault();
+            if (isAnimating || Math.abs(e.deltaY) < 4) return;
+            stepGun(e.deltaY > 0 ? 1 : -1);
+        }, { passive: false });
 
-            if (e.deltaY > 0) {
-                let next = currentIndex + 1;
-                if (next > 3) next = 0; 
-                scrollToGun(next, 1);
-            } else if (e.deltaY < 0) {
-                let prev = currentIndex - 1;
-                if (prev < 0) prev = 3; 
-                scrollToGun(prev, -1);
+        // รองรับการปัดนิ้วขึ้น-ลงเปลี่ยนปืนบน iPad / Tablet (โหมดจอใหญ่ > 991px เหมือนหมุนลูกกลิ้งบนคอม)
+        let touchStartY = null;
+        let touchStartX = null;
+        let touchSwiped = false;
+
+        window.addEventListener('touchstart', (e) => {
+            if (window.innerWidth <= 991 || e.touches.length !== 1) {
+                touchStartY = null;
+                return;
+            }
+            if (
+                hasOpenOverlay() ||
+                e.target.closest('.side-flyout, .pay-modal-overlay, .receipt-overlay, .modal, .package-mini-table, .folder-dock, button, a, input, select, textarea')
+            ) {
+                touchStartY = null;
+                return;
+            }
+            touchStartY = e.touches[0].clientY;
+            touchStartX = e.touches[0].clientX;
+            touchSwiped = false;
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            if (touchStartY === null || touchSwiped || e.touches.length !== 1) return;
+            if (window.innerWidth <= 991) {
+                touchStartY = null;
+                return;
+            }
+            const dy = touchStartY - e.touches[0].clientY;
+            const dx = touchStartX - e.touches[0].clientX;
+            if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) {
+                // กัน Safari บน iPad ดึงหน้าจอเด้ง (rubber-band / pull-to-refresh)
+                e.preventDefault();
+                if (Math.abs(dy) >= 42 && !isAnimating) {
+                    touchSwiped = true;
+                    stepGun(dy > 0 ? 1 : -1);
+                }
             }
         }, { passive: false });
+
+        window.addEventListener('touchend', () => {
+            touchStartY = null;
+            touchStartX = null;
+            touchSwiped = false;
+        }, { passive: true });
+
+        window.addEventListener('touchcancel', () => {
+            touchStartY = null;
+            touchStartX = null;
+            touchSwiped = false;
+        }, { passive: true });
 
         // ---------------- 3. ลิ้นชัก และ Stepper ----------------
         function setActiveNav(navId) {
@@ -3795,6 +4168,92 @@
             syncFolderDock(null);
             setActiveNav('navBtnShop');
         }
+
+        function parseOrderSummaryItems(raw) {
+            if (!raw) return [];
+            // แยกรายการตามคอมมานอกวงเล็บ
+            const parts = raw.split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean);
+            return parts.map(item => {
+                // ลบวงเล็บสรุปซ้ำท้ายสุด เช่น "(60 นัด, Action Air 0 แผ่น)" หรือ "(เป้าปืนยาว (อ่อน) 1 แผ่น)"
+                let clean = item
+                    .replace(/\s*\([^()]*\d+\s*(?:นัด|แผ่น)[^()]*\)\s*$/g, '')
+                    .replace(/\s*\((?:\d+\s*นัด|\s*เป้า[^)]*|\s*Action Air[^)]*)\)\s*$/g, '')
+                    .replace(/,\s*[^,()]+?\s*0\s*แผ่น/g, '')
+                    .replace(/\s{2,}/g, ' ')
+                    .trim();
+                // ตัด "ซื้อเฉพาะ" ให้กระชับขึ้น
+                clean = clean.replace(/^ซื้อเฉพาะ/, 'เฉพาะ');
+                return clean || item;
+            });
+        }
+
+        function hydrateOrderCards() {
+            document.querySelectorAll('#ordersDrawer .drawer-order-row').forEach(card => {
+                const raw = card.dataset.rawItems || '';
+                const items = parseOrderSummaryItems(raw);
+                const titleEl = card.querySelector('.js-ord-title');
+                const moreEl = card.querySelector('.js-ord-more');
+                const listEl = card.querySelector('.js-ord-list');
+
+                if (titleEl) {
+                    titleEl.textContent = items.length ? items[0] : 'คำสั่งซื้อ';
+                }
+                if (moreEl) {
+                    if (items.length > 1) {
+                        moreEl.textContent = '+' + (items.length - 1) + ' รายการ';
+                        moreEl.style.display = 'inline-block';
+                    } else {
+                        moreEl.style.display = 'none';
+                    }
+                }
+                if (listEl) {
+                    listEl.innerHTML = items.map(t => {
+                        const li = document.createElement('li');
+                        li.textContent = t;
+                        return li.outerHTML;
+                    }).join('');
+                }
+            });
+        }
+
+        function toggleOrderCard(card) {
+            card.classList.toggle('expanded');
+        }
+
+        function filterOrdersDrawer(status, btn) {
+            document.querySelectorAll('#ordFilterBar .ord-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            let shown = 0;
+            document.querySelectorAll('#ordersDrawer .drawer-order-row').forEach(card => {
+                const match = (status === 'all' || card.dataset.orderStatus === status);
+                card.classList.toggle('is-hidden', !match);
+                if (match) shown++;
+            });
+            const emptyEl = document.getElementById('ordFilterEmpty');
+            if (emptyEl) emptyEl.style.display = shown === 0 ? 'block' : 'none';
+        }
+
+        function cleanHistoryText(raw) {
+            if (!raw) return '';
+            let s = raw.trim();
+            // ตัดชื่อในวงเล็บเหลี่ยม [...] ที่ซ้ำหรือห่อชื่อจริงไว้ เช่น ".177 [.177 ปืนยาวอัดลม]" -> ".177 ปืนยาวอัดลม"
+            s = s.replace(/^([^\[]+?)\s*\[([^\]]+)\]/, (_, prefix, inner) => {
+                const p = prefix.trim();
+                const i = inner.trim();
+                if (i.toLowerCase().includes(p.toLowerCase())) return i;
+                return p + ' • ' + i;
+            });
+            // ตัด "+ Action Air 0 แผ่น" หรือเป้า 0 แผ่นออก
+            s = s.replace(/\s*\+\s*[^+]+?\s*0\s*แผ่น/g, '');
+            return s.replace(/\s{2,}/g, ' ').trim();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            hydrateOrderCards();
+            document.querySelectorAll('[data-clean-history]').forEach(el => {
+                el.textContent = cleanHistoryText(el.textContent);
+            });
+        });
 
         function toggleDrawer(id) {
             hideCartToast();

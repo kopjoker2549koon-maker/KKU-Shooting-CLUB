@@ -576,13 +576,13 @@
         }
 
         html[data-theme="light"] .god-code-input {
-            background: #f8fafc;
-            color: #0f172a;
-            border-color: rgba(220, 38, 38, 0.45);
+            background: #fcf8f0;
+            color: #2a1d12;
+            border-color: rgba(153, 27, 27, 0.45);
         }
 
         html[data-theme="light"] .god-code-header {
-            color: #dc2626;
+            color: #991b1b;
         }
 
         @media (max-width: 991px) {
@@ -658,7 +658,9 @@
         }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='feedback_widget.css') }}">
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='feedback_widget.js') }}" defer></script>
 </head>
 <body class="member-mode">
     <button type="button" class="theme-toggle-btn theme-toggle-floating" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
@@ -823,13 +825,26 @@
                     </div>
                 </div>
 
-                <!-- FAQ & Forgot Password Links -->
-                <div class="d-flex justify-content-between align-items-center mb-3 mt-1">
-                    <a href="{{ url_for('faq') }}" class="link-forgot-clean" style="color: #38bdf8;">
-                        คำถามที่พบบ่อย &amp; AI
-                    </a>
+                <!-- Remember Me & Forgot Password Row -->
+                <div class="d-flex justify-content-between align-items-center mb-2 mt-1 flex-wrap gap-2">
+                    <label class="d-inline-flex align-items-center gap-2 mb-0" for="rememberMeCheck" style="cursor: pointer; font-size: 0.85rem; color: #cbd5e1; user-select: none;">
+                        <input type="checkbox"
+                               name="remember"
+                               id="rememberMeCheck"
+                               value="1"
+                               class="form-check-input m-0"
+                               style="cursor: pointer; width: 16px; height: 16px; border-color: rgba(148,163,184,0.5);">
+                        <span>จดจำการเข้าสู่ระบบ (30 วัน)</span>
+                    </label>
                     <a href="{{ url_for('forgot_password') }}" class="link-forgot-clean">
                         ลืมรหัสผ่าน?
+                    </a>
+                </div>
+
+                <!-- FAQ Link -->
+                <div class="d-flex justify-content-start align-items-center mb-3">
+                    <a href="{{ url_for('faq') }}" class="link-forgot-clean" style="color: #38bdf8;">
+                        คำถามที่พบบ่อย &amp; AI
                     </a>
                 </div>
 
@@ -1129,6 +1144,16 @@
 
                     const data = await res.json();
                     if (data.success) {
+                        const rememberEl = document.getElementById('rememberMeCheck');
+                        try {
+                            if (rememberEl && rememberEl.checked) {
+                                localStorage.setItem('kku_remembered_user', usernameInput.value.trim());
+                                localStorage.setItem('kku_remember_pref', '1');
+                            } else {
+                                localStorage.removeItem('kku_remembered_user');
+                                localStorage.setItem('kku_remember_pref', '0');
+                            }
+                        } catch (_) {}
                         submitBtn.innerHTML = 'เข้าสู่ระบบสำเร็จ!';
                         window.location.href = data.redirect;
                     } else {
@@ -1160,12 +1185,24 @@
             });
         }
 
-        // Auto-switch to role from URL query param (e.g. ?role=operator)
+        // Auto-switch to role from URL query param (e.g. ?role=operator) & restore remembered username
         window.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('role') === 'operator') {
                 switchRole('operator');
             }
+            try {
+                const pref = localStorage.getItem('kku_remember_pref');
+                const savedUser = localStorage.getItem('kku_remembered_user');
+                const rememberEl = document.getElementById('rememberMeCheck');
+                const usernameEl = document.getElementById('usernameInput');
+                if (rememberEl && pref === '1') {
+                    rememberEl.checked = true;
+                }
+                if (usernameEl && !usernameEl.value && savedUser && pref === '1') {
+                    usernameEl.value = savedUser;
+                }
+            } catch (_) {}
         });
         // PWA Service Worker Registration
         if ('serviceWorker' in navigator) {

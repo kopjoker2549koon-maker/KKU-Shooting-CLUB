@@ -2,33 +2,34 @@
    KKU SHOOTING CLUB — SHARED LIGHT / DARK THEME SYSTEM
    Default: dark (preserves original tactical dark UI)
    Light mode: html[data-theme="light"]
-   Daylight Tactical Studio Palette (crisp slate-mist & pure white)
+   Arrakis / Dune Daylight Palette (warm sand, spice bronze & obsidian ink)
+   Previous theme backed up at: static/theme_studio_backup.css
    ============================================================ */
 
 html[data-theme="light"] {
-    --lm-bg: #f1f5f9;            /* Crisp cool slate-mist canvas */
-    --lm-bg-soft: #e8eef5;       /* Recessed surface: tracks, table headers, subtle pills */
-    --lm-surface: #ffffff;       /* Pure crisp white for elevated cards, navbars, modals */
-    --lm-surface-hover: #f8fafc; /* Clean hover lift */
-    --lm-input: #f8fafc;         /* Crisp input fill */
-    --lm-border: #dce4ee;        /* Fine cool hairline border */
-    --lm-border-strong: #bcc8d8; /* Focused / emphasized border */
-    --lm-text: #0f172a;          /* Deep slate ink (razor-sharp legibility) */
-    --lm-text-2: #475569;        /* Secondary slate ink */
-    --lm-text-3: #64748b;        /* Muted helper ink */
-    --lm-accent: #0284c7;        /* Vibrant precision sky blue */
-    --lm-accent-hover: #0369a1;
-    --lm-accent-soft: rgba(2, 132, 199, 0.10);
-    --lm-amber: #b45309;         /* Rich metallic gold-amber */
-    --lm-amber-strong: #d97706;
-    --lm-amber-soft: rgba(217, 119, 6, 0.11);
-    --lm-green: #15803d;
-    --lm-green-soft: rgba(21, 128, 61, 0.10);
-    --lm-red: #dc2626;
-    --lm-red-soft: rgba(220, 38, 38, 0.10);
-    --lm-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.04);
-    --lm-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 10px 26px rgba(15, 23, 42, 0.05);
-    --lm-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10), 0 24px 56px rgba(15, 23, 42, 0.08);
+    --lm-bg: #efe4cf;            /* Sun-bleached Arrakis sand canvas */
+    --lm-bg-soft: #e3d1b2;       /* Recessed sandstone: tracks, headers, chips */
+    --lm-surface: #fbf5e9;       /* Warm limestone / ivory parchment cards */
+    --lm-surface-hover: #f3e8d2; /* Golden sand hover lift */
+    --lm-input: #fcf8f0;         /* Sun-lit input fill */
+    --lm-border: #d5be96;        /* Sandstone hairline border */
+    --lm-border-strong: #b89866; /* Brushed bronze border */
+    --lm-text: #2a1d12;          /* Deep espresso / obsidian ink */
+    --lm-text-2: #5c4630;        /* Warm umber secondary ink */
+    --lm-text-3: #83694c;        /* Muted dune taupe */
+    --lm-accent: #9a5b13;        /* Burnished Spice Bronze */
+    --lm-accent-hover: #7c460b;
+    --lm-accent-soft: rgba(154, 91, 19, 0.12);
+    --lm-amber: #92400e;         /* Deep burnt spice */
+    --lm-amber-strong: #b45309;  /* Melange gold */
+    --lm-amber-soft: rgba(180, 83, 9, 0.13);
+    --lm-green: #166534;
+    --lm-green-soft: rgba(22, 101, 52, 0.11);
+    --lm-red: #991b1b;
+    --lm-red-soft: rgba(153, 27, 27, 0.10);
+    --lm-shadow-sm: 0 2px 8px rgba(42, 29, 18, 0.08);
+    --lm-shadow-md: 0 6px 20px rgba(42, 29, 18, 0.11);
+    --lm-shadow-lg: 0 18px 46px rgba(42, 29, 18, 0.18);
 }
 
 .theme-toggle-btn {
@@ -77,10 +78,15 @@ html[data-theme="light"] .theme-toggle-btn:hover {
     color: var(--lm-accent);
 }
 
-/* ---------------- GLOBAL LIGHT OVERRIDES ---------------- */
+/* ---------------- GLOBAL LIGHT OVERRIDES (DUNE — ALL PAGES) ---------------- */
 html[data-theme="light"] body {
     background-color: var(--lm-bg) !important;
-    background-image: radial-gradient(ellipse 85% 42% at 50% -8%, rgba(2, 132, 199, 0.065), transparent 70%) !important;
+    background-image:
+        linear-gradient(180deg, rgba(246, 237, 219, 0.86) 0%, rgba(239, 228, 207, 0.88) 55%, rgba(226, 204, 166, 0.90) 100%),
+        url('/static/dune_light_bg.jpg') !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-attachment: fixed !important;
     color: var(--lm-text) !important;
 }
 
@@ -170,11 +176,11 @@ html[data-theme="light"] .btn-close-white {
     opacity: 0.7;
 }
 
-/* ---------------- MEMBER PAGE (HUD) ---------------- */
+/* ---------------- MEMBER PAGE (HUD — DUNE HORIZON) ---------------- */
 html[data-theme="light"] .top-navbar {
-    background: rgba(255, 255, 255, 0.88) !important;
+    background: rgba(251, 245, 233, 0.86) !important;
     border-bottom: 1px solid var(--lm-border) !important;
-    box-shadow: 0 1px 12px rgba(15, 23, 42, 0.05) !important;
+    box-shadow: 0 2px 14px rgba(42, 29, 18, 0.08) !important;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
 }
@@ -256,12 +262,14 @@ html[data-theme="light"] .mode-switch-btn.active-ipsc {
 }
 
 html[data-theme="light"] .stage-screen {
-    background-image: none !important;
-    background: radial-gradient(circle at 72% 45%, #ffffff 0%, #eef3f9 54%, #e2eaf4 100%) !important;
+    background:
+        linear-gradient(90deg, rgba(247, 238, 220, 0.96) 0%, rgba(247, 238, 220, 0.82) 48%, rgba(245, 231, 202, 0.42) 100%),
+        linear-gradient(180deg, rgba(252, 247, 236, 0.65) 0%, rgba(235, 211, 168, 0.25) 60%, rgba(186, 140, 82, 0.28) 100%),
+        url('/static/dune_light_bg.jpg') center center / cover no-repeat !important;
 }
 
 html[data-theme="light"] .panel-left-content {
-    background: linear-gradient(90deg, rgba(248, 250, 252, 0.97) 0%, rgba(248, 250, 252, 0.90) 82%, rgba(248, 250, 252, 0) 100%) !important;
+    background: linear-gradient(90deg, rgba(250, 243, 229, 0.94) 0%, rgba(250, 243, 229, 0.86) 78%, rgba(250, 243, 229, 0) 100%) !important;
 }
 
 html[data-theme="light"] .gun-headline {
@@ -353,17 +361,17 @@ html[data-theme="light"] .stepper-btn:hover {
 }
 
 html[data-theme="light"] .btn-add-cart-action {
-    background: #0f172a !important;
-    color: #ffffff !important;
-    border-color: #0f172a !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16) !important;
+    background: #2a1d12 !important;
+    color: #fbf5e9 !important;
+    border-color: #2a1d12 !important;
+    box-shadow: 0 6px 18px rgba(42, 29, 18, 0.24) !important;
 }
 
 html[data-theme="light"] .btn-add-cart-action:hover {
     background: var(--lm-accent) !important;
     border-color: var(--lm-accent) !important;
-    color: #ffffff !important;
-    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.28) !important;
+    color: #fbf5e9 !important;
+    box-shadow: 0 8px 22px rgba(154, 91, 19, 0.34) !important;
 }
 
 /* Soft natural studio drop-shadows for guns & ammo in light mode */
@@ -453,10 +461,82 @@ html[data-theme="light"] .drawer-row {
 }
 
 html[data-theme="light"] .drawer-header,
-html[data-theme="light"] .drawer-section,
-html[data-theme="light"] .drawer-order-row {
+html[data-theme="light"] .drawer-section {
     border-color: var(--lm-border) !important;
 }
+
+html[data-theme="light"] .side-flyout .drawer-scroll,
+html[data-theme="light"] .drawer-history-scroll {
+    scrollbar-color: rgba(15, 23, 42, 0.20) transparent;
+}
+html[data-theme="light"] .side-flyout .drawer-scroll::-webkit-scrollbar-thumb,
+html[data-theme="light"] .drawer-history-scroll::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.18);
+}
+html[data-theme="light"] .side-flyout .drawer-scroll::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .drawer-history-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(2, 132, 199, 0.48);
+}
+
+html[data-theme="light"] .drawer-order-row {
+    background: #f8fafc !important;
+    border-color: var(--lm-border) !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+html[data-theme="light"] .drawer-order-row:hover {
+    background: #f1f5f9 !important;
+}
+html[data-theme="light"] .drawer-order-row.pending { border-left-color: #d97706 !important; }
+html[data-theme="light"] .drawer-order-row.approved { border-left-color: #16a34a !important; }
+html[data-theme="light"] .drawer-order-row.rejected { border-left-color: #dc2626 !important; }
+
+html[data-theme="light"] .ord-status-pill.pending { background: rgba(217, 119, 6, 0.12); color: #b45309; border-color: rgba(217, 119, 6, 0.30); }
+html[data-theme="light"] .ord-status-pill.approved { background: rgba(22, 163, 74, 0.12); color: #15803d; border-color: rgba(22, 163, 74, 0.30); }
+html[data-theme="light"] .ord-status-pill.rejected { background: rgba(220, 38, 38, 0.10); color: #b91c1c; border-color: rgba(220, 38, 38, 0.28); }
+
+html[data-theme="light"] .ord-filter-btn {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text-2) !important;
+}
+html[data-theme="light"] .ord-filter-btn.active {
+    background: var(--lm-accent) !important;
+    border-color: var(--lm-accent) !important;
+    color: #ffffff !important;
+}
+html[data-theme="light"] .ord-headline { color: var(--lm-text) !important; }
+html[data-theme="light"] .ord-more-badge { background: var(--lm-accent-soft) !important; color: var(--lm-accent) !important; }
+html[data-theme="light"] .ord-meta-row { color: var(--lm-text-2) !important; }
+html[data-theme="light"] .ord-details-panel { border-top-color: var(--lm-border) !important; }
+html[data-theme="light"] .ord-items-list { color: var(--lm-text-2) !important; }
+html[data-theme="light"] .ord-id-muted { color: var(--lm-text-3) !important; }
+html[data-theme="light"] .ord-price-val { color: var(--lm-amber-strong) !important; }
+html[data-theme="light"] .ord-slip-btn {
+    background: var(--lm-accent-soft) !important;
+    border-color: rgba(2, 132, 199, 0.35) !important;
+    color: var(--lm-accent) !important;
+}
+html[data-theme="light"] .ord-slip-btn:hover {
+    background: var(--lm-accent) !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] .wallet-mini-card {
+    background: #f8fafc !important;
+    border-color: var(--lm-border) !important;
+}
+html[data-theme="light"] .wallet-mini-name { color: var(--lm-text-2) !important; }
+html[data-theme="light"] .wallet-mini-qty { color: var(--lm-accent) !important; }
+html[data-theme="light"] .wallet-mini-qty.is-target { color: var(--lm-amber-strong) !important; }
+html[data-theme="light"] .wallet-mini-unit { color: var(--lm-text-3) !important; }
+
+html[data-theme="light"] .history-row-clean { border-bottom-color: var(--lm-border) !important; }
+html[data-theme="light"] .history-main-text { color: var(--lm-text) !important; }
+html[data-theme="light"] .history-meta-line { color: var(--lm-text-3) !important; }
+html[data-theme="light"] .history-amt { color: var(--lm-text-2) !important; }
+html[data-theme="light"] .history-pill.buy { background: rgba(22, 163, 74, 0.12); color: #15803d; }
+html[data-theme="light"] .history-pill.withdraw { background: rgba(217, 119, 6, 0.12); color: #b45309; }
+html[data-theme="light"] .history-pill.return { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
 
 html[data-theme="light"] .drawer-card-bar {
     background: var(--lm-bg-soft) !important;
@@ -942,6 +1022,10 @@ html[data-theme="light"] .link-forgot-clean {
     color: var(--lm-text-2) !important;
 }
 
+html[data-theme="light"] label[for="rememberMeCheck"] {
+    color: var(--lm-text-2) !important;
+}
+
 html[data-theme="light"] .clean-error-alert,
 html[data-theme="light"] .minimal-alert,
 html[data-theme="light"] .minimal-alert-danger {
@@ -1061,8 +1145,108 @@ html[data-theme="light"] .fly-cart-chip .chip-price {
     color: var(--lm-amber-strong) !important;
 }
 
+/* ---------------- DUNE OVERRIDES: BULLET TABS, CARDS & DRAWERS ---------------- */
+html[data-theme="light"] .folder-tab {
+    background: linear-gradient(180deg, #fcf8f0 0%, #eadbc0 100%) !important;
+    border-color: var(--lm-border-strong) !important;
+    color: var(--lm-text) !important;
+    box-shadow: -4px 4px 12px rgba(42, 29, 18, 0.16) !important;
+}
+html[data-theme="light"] .folder-tab.active {
+    background: #fbf5e9 !important;
+    border-color: var(--lm-accent) !important;
+}
+html[data-theme="light"] .folder-tab-icon { color: var(--lm-text) !important; }
+html[data-theme="light"] .folder-tab-tip {
+    background: #fbf5e9 !important;
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text) !important;
+    box-shadow: var(--lm-shadow-md) !important;
+}
+
+html[data-theme="light"] .drawer-order-row {
+    background: #fdf9f1 !important;
+    border-color: var(--lm-border) !important;
+    box-shadow: 0 1px 4px rgba(42, 29, 18, 0.06);
+}
+html[data-theme="light"] .drawer-order-row:hover {
+    background: #f5ebd7 !important;
+}
+
+html[data-theme="light"] .wallet-mini-card {
+    background: #fdf9f1 !important;
+    border-color: var(--lm-border) !important;
+}
+
+html[data-theme="light"] .side-flyout .drawer-scroll,
+html[data-theme="light"] .drawer-history-scroll {
+    scrollbar-color: rgba(154, 91, 19, 0.34) transparent;
+}
+html[data-theme="light"] .side-flyout .drawer-scroll::-webkit-scrollbar-thumb,
+html[data-theme="light"] .drawer-history-scroll::-webkit-scrollbar-thumb {
+    background: rgba(154, 91, 19, 0.28);
+}
+html[data-theme="light"] .side-flyout .drawer-scroll::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .drawer-history-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(154, 91, 19, 0.58);
+}
+
+html[data-theme="light"] .executive-navbar,
+html[data-theme="light"] .operator-navbar,
+html[data-theme="light"] .op-navbar,
+html[data-theme="light"] .navbar-custom {
+    background: rgba(251, 245, 233, 0.90) !important;
+    border-bottom: 1px solid var(--lm-border) !important;
+    box-shadow: 0 2px 12px rgba(42, 29, 18, 0.07) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+html[data-theme="light"] .kpi-card {
+    background: var(--lm-surface) !important;
+    border-color: var(--lm-border) !important;
+}
+html[data-theme="light"] .kpi-val { color: var(--lm-text) !important; }
+html[data-theme="light"] .kpi-icon-box {
+    background: var(--lm-bg-soft) !important;
+    border-color: var(--lm-border) !important;
+}
+html[data-theme="light"] .inv-filter-pill {
+    background: var(--lm-surface) !important;
+    border-color: var(--lm-border) !important;
+    color: var(--lm-text-2) !important;
+}
+html[data-theme="light"] .inv-filter-pill.active {
+    background: var(--lm-accent) !important;
+    border-color: var(--lm-accent) !important;
+    color: #fbf5e9 !important;
+}
+
+html[data-theme="light"] .login-clean-card {
+    background: rgba(251, 245, 233, 0.92) !important;
+    border-color: var(--lm-border) !important;
+    box-shadow: 0 24px 56px rgba(42, 29, 18, 0.22) !important;
+}
+
+@media (max-width: 991px) {
+    html[data-theme="light"] .stage-screen {
+        background:
+            linear-gradient(180deg, rgba(247, 238, 220, 0.72) 0%, rgba(245, 231, 202, 0.88) 46%, rgba(239, 228, 207, 0.97) 100%),
+            url('/static/dune_light_bg.jpg') center top / cover no-repeat !important;
+    }
+    html[data-theme="light"] .nav-center-menu {
+        background: rgba(251, 245, 233, 0.95) !important;
+    }
+    html[data-theme="light"] .hud-mode-switcher {
+        background: rgba(251, 245, 233, 0.92) !important;
+    }
+    html[data-theme="light"] .mobile-gun-bar {
+        background: rgba(251, 245, 233, 0.96) !important;
+    }
+}
+
 html[data-theme="light"] .btn-exit:hover,
 html[data-theme="light"] .drawer-card-btn:hover,
 html[data-theme="light"] .btn-modern-reject:hover {
-    color: #ffffff !important;
+    color: #fbf5e9 !important;
 }

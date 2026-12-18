@@ -46,8 +46,18 @@ app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # สูงสุด 16MB �
 app.config['SESSION_COOKIE_HTTPONLY'] = True          # ป้องกัน XSS อ่าน Cookie
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'         # ป้องกัน CSRF
 app.config['SESSION_COOKIE_SECURE'] = (os.environ.get('SESSION_COOKIE_SECURE', '0') == '1')
-app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=7) # คงสถานะเข้าสู่ระบบบนมือถือ/แท็บเล็ต 7 วัน
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30) # คงสถานะเข้าสู่ระบบ 30 วันเมื่อติ๊ก "จดจำฉันไว้"
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 604800             # แคชไฟล์ static 7 วัน (ลดเวลาโหลดซ้ำ)
+
+@app.url_defaults
+def _add_static_version(endpoint, values):
+    """Auto-append ?v=<mtime> to local CSS/JS files so browsers never serve stale theme/UI assets."""
+    if endpoint == 'static':
+        filename = values.get('filename')
+        if filename and filename.endswith(('.css', '.js')):
+            fpath = os.path.join(app.static_folder, filename)
+            if os.path.isfile(fpath):
+                values.setdefault('v', int(os.path.getmtime(fpath)))
 
 _COMPRESSIBLE_MIMES = (
     'text/html',
@@ -64,9 +74,12 @@ def add_security_and_perf_headers(response):
     response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
     response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
 
-    # Cache-Control สำหรับไฟล์ static (ยกเว้นสลิปและเอกสารส่วนตัว)
+    # Cache-Control สำหรับไฟล์ static (ยกเว้นสลิป, เอกสารส่วนตัว และ CSS/JS ที่ต้องเช็คเวอร์ชันใหม่เสมอ)
     if request.path.startswith('/static/') and not request.path.startswith(('/static/slips/', '/static/docs/')):
-        response.headers.setdefault('Cache-Control', 'public, max-age=604800')
+        if request.path.endswith(('.css', '.js')):
+            response.headers['Cache-Control'] = 'no-cache, must-revalidate'
+        else:
+            response.headers.setdefault('Cache-Control', 'public, max-age=604800')
 
     # บีบอัด Gzip สำหรับ HTML/CSS/JS/JSON ขนาด >= 500 bytes
     if (
@@ -101,6 +114,11 @@ app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 PROFILE_FOLDER = os.path.join('static', 'profiles')
 os.makedirs(PROFILE_FOLDER, exist_ok=True)
 app.config['PROFILE_FOLDER'] = PROFILE_FOLDER
+
+# โฟลเดอร์เก็บภาพหน้าจอจากระบบ Feedback / แจ้งปัญหา
+FEEDBACK_FOLDER = os.path.join('static', 'feedback')
+os.makedirs(FEEDBACK_FOLDER, exist_ok=True)
+app.config['FEEDBACK_FOLDER'] = FEEDBACK_FOLDER
 
 # โฟลเดอร์เก็บเอกสารยืนยันตัวตนและสลิปสมัคร Premium
 DOCS_FOLDER = os.path.join('static', 'docs')
@@ -275,6 +293,20 @@ def init_db():
         created_at TEXT,
         discord_posted INTEGER DEFAULT 0,
         answered INTEGER DEFAULT 0
+    )''')
+
+    c.execute('''CREATE TABLE IF NOT EXISTS feedback_reports (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        username TEXT,
+        role TEXT,
+        page_url TEXT,
+        device_model TEXT,
+        screen_size TEXT,
+        description TEXT,
+        image_filename TEXT,
+        status TEXT DEFAULT 'open',
+        created_at TEXT
     )''')
 
     try:
@@ -490,7 +522,9 @@ def login():
             flash(msg)
             return render_template('login.html', form_data=request.form)
 
-        # เข้าสู่ระบบสำเร็จ -> กำหนด Session
+        # เข้าสู่ระบบสำเร็จ -> กำหนด Session (รองรับ "จดจำการเข้าสู่ระบบ" 30 วัน)
+        remember = request.form.get('remember', '').lower() in ('1', 'on', 'true', 'yes')
+        session.permanent = remember
         session['user_id'] = user['id']
         session['username'] = user['username']
 
@@ -1662,6 +1696,32 @@ def god_admin():
             conn.commit()
             flash('อนุมัติสิทธิ์กรรมการเรียบร้อยแล้ว! กรรมการสามารถเข้าสู่ระบบได้ทันที')
 
+        elif action == 'resolve_feedback':
+            fb_id = request.form.get('feedback_id')
+            c.execute("UPDATE feedback_reports SET status='resolved' WHERE id=?", (fb_id,))
+            conn.commit()
+            flash('ทำเครื่องหมายว่าแก้ไข Feedback นี้แล้วเรียบร้อย!')
+
+        elif action == 'reopen_feedback':
+            fb_id = request.form.get('feedback_id')
+            c.execute("UPDATE feedback_reports SET status='open' WHERE id=?", (fb_id,))
+            conn.commit()
+            flash('เปิดสถานะ Feedback นี้กลับมาตรวจสอบอีกครั้งแล้ว')
+
+        elif action == 'delete_feedback':
+            fb_id = request.form.get('feedback_id')
+            row = c.execute("SELECT image_filename FROM feedback_reports WHERE id=?", (fb_id,)).fetchone()
+            if row and row['image_filename']:
+                img_path = os.path.join(app.config['FEEDBACK_FOLDER'], os.path.basename(row['image_filename']))
+                if os.path.exists(img_path):
+                    try:
+                        os.remove(img_path)
+                    except OSError:
+                        pass
+            c.execute("DELETE FROM feedback_reports WHERE id=?", (fb_id,))
+            conn.commit()
+            flash('ลบรายการ Feedback เรียบร้อยแล้ว')
+
         elif action == 'reject_operator':
             user_id = request.form.get('user_id')
             c.execute("DELETE FROM users WHERE id=? AND role='operator'", (user_id,))
@@ -1824,11 +1884,16 @@ def god_admin():
     c.execute("SELECT * FROM users WHERE premium_status='pending' ORDER BY id DESC")
     pending_premium = c.fetchall()
 
+    c.execute("SELECT * FROM feedback_reports ORDER BY CASE WHEN status='open' THEN 0 ELSE 1 END, id DESC LIMIT 100")
+    feedback_reports = c.fetchall()
+    open_feedback_count = sum(1 for r in feedback_reports if r['status'] == 'open')
+
     stats = {
         'total_members': total_members,
         'total_operators': total_operators,
         'pending_operators_count': len(pending_operators),
         'pending_premium_count': len(pending_premium),
+        'open_feedback_count': open_feedback_count,
         'total_revenue': total_revenue,
         'total_bullets_sold': total_bullets_sold,
         'total_targets_sold': total_targets_sold,
@@ -1845,6 +1910,7 @@ def god_admin():
                            operator_wallets=operator_wallets,
                            pending_operators=pending_operators, 
                            pending_premium=pending_premium,
+                           feedback_reports=feedback_reports,
                            members=members,
                            recent_orders=recent_orders,
                            recent_transactions=recent_transactions)
@@ -2515,6 +2581,61 @@ def discord_review_order(order_id):
 
 # เริ่มระบบ Auto-Backup ฐานข้อมูลอัตโนมัติทุกวัน (เก็บย้อนหลัง 14 วัน)
 auto_backup.start_auto_backup_scheduler(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shooting_club.db'))
+
+
+@app.route('/api/feedback', methods=['POST'])
+def api_submit_feedback():
+    device_model = (request.form.get('device_model') or '').strip()[:120]
+    description = (request.form.get('description') or '').strip()[:2000]
+    page_url = (request.form.get('page_url') or '').strip()[:255]
+    screen_size = (request.form.get('screen_size') or '').strip()[:40]
+
+    if not description:
+        return jsonify({'success': False, 'message': 'กรุณากรอกรายละเอียดปัญหาหรือข้อเสนอแนะ'}), 400
+    if not device_model:
+        return jsonify({'success': False, 'message': 'กรุณากรอกรุ่นโทรศัพท์ / อุปกรณ์ที่ใช้'}), 400
+
+    image_filename = None
+    file = request.files.get('image')
+    if file and file.filename:
+        import secrets as _secrets
+        allowed_exts = {'png', 'jpg', 'jpeg', 'webp', 'gif'}
+        ext = file.filename.rsplit('.', 1)[1].lower() if '.' in file.filename else ''
+        if ext not in allowed_exts:
+            return jsonify({'success': False, 'message': 'รองรับเฉพาะไฟล์รูปภาพ (.png, .jpg, .jpeg, .webp, .gif)'}), 400
+        raw_bytes = file.read()
+        if not raw_bytes:
+            return jsonify({'success': False, 'message': 'ไฟล์ภาพที่แนบมีขนาด 0 ไบต์ กรุณาเลือกรูปใหม่'}), 400
+        if len(raw_bytes) > 8 * 1024 * 1024:
+            return jsonify({'success': False, 'message': 'ไฟล์ภาพต้องมีขนาดไม่เกิน 8 MB'}), 400
+        safe_ts = datetime.now().strftime('%Y%m%d_%H%M%S')
+        rand_hex = _secrets.token_hex(3)
+        image_filename = f"fb_{safe_ts}_{rand_hex}.{ext}"
+        save_path = os.path.join(app.config['FEEDBACK_FOLDER'], image_filename)
+        with open(save_path, 'wb') as out_f:
+            out_f.write(raw_bytes)
+
+    user_id = session.get('user_id')
+    username = session.get('username') or 'Guest'
+    role = session.get('role') or 'guest'
+    created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("""
+        INSERT INTO feedback_reports
+            (user_id, username, role, page_url, device_model, screen_size, description, image_filename, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)
+    """, (user_id, username, role, page_url, device_model, screen_size, description, image_filename, created_at))
+    fb_id = c.lastrowid
+    conn.commit()
+    conn.close()
+
+    return jsonify({
+        'success': True,
+        'id': fb_id,
+        'message': 'ส่ง Feedback เรียบร้อยแล้ว ขอบคุณที่ช่วยแจ้งปัญหาครับ!'
+    })
 
 
 @app.route('/api/ping')

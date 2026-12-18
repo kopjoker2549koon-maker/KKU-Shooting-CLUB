@@ -51,7 +51,7 @@
             flex-direction: column;
             overflow-x: hidden;
         }
-        html[data-theme="light"] body { background-image: none; }
+        /* Light mode inherits global Dune horizon from theme.css */
 
         /* ---------------- TOP KPI COMMAND STRIP ---------------- */
         .kpi-strip {
@@ -179,27 +179,27 @@
         }
         .inv-card.filtered-hidden { display: none !important; }
 
-        /* Light mode overrides สำหรับ KPI และ Filter Pills */
+        /* Light mode overrides สำหรับ KPI และ Filter Pills (Dune) */
         html[data-theme="light"] .kpi-card {
-            background: #ffffff;
-            border-color: #dce4ee;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            background: #fbf5e9;
+            border-color: #d5be96;
+            box-shadow: 0 3px 12px rgba(42, 29, 18, 0.08);
         }
-        html[data-theme="light"] .kpi-val { color: #0f172a; }
+        html[data-theme="light"] .kpi-val { color: #2a1d12; }
         html[data-theme="light"] .kpi-icon-box {
-            background: #e8eef5;
-            border-color: #dce4ee;
+            background: #e3d1b2;
+            border-color: #d5be96;
         }
         html[data-theme="light"] .inv-filter-pill {
-            background: #ffffff;
-            border-color: #dce4ee;
-            color: #475569;
+            background: #fbf5e9;
+            border-color: #d5be96;
+            color: #5c4630;
         }
         html[data-theme="light"] .inv-filter-pill.active {
-            background: #0284c7;
-            border-color: #0284c7;
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+            background: #9a5b13;
+            border-color: #9a5b13;
+            color: #fbf5e9;
+            box-shadow: 0 4px 12px rgba(154, 91, 19, 0.28);
         }
 
         /* ---------------- NAVBAR ---------------- */
@@ -873,7 +873,9 @@
         }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='feedback_widget.css') }}">
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='feedback_widget.js') }}" defer></script>
 </head>
 <body>
 

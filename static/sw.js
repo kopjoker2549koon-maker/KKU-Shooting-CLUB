@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kku-shooting-club-v3';
+const CACHE_NAME = 'kku-shooting-club-v4';
 const ASSETS_TO_CACHE = [
   '/',
   '/static/club_logo.png',
@@ -40,6 +40,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
   if (url.pathname.startsWith('/static/')) {
+    const isCodeAsset = url.pathname.endsWith('.css') || url.pathname.endsWith('.js');
+    if (isCodeAsset) {
+      // Network-first for CSS/JS so theme & UI updates apply immediately without Ctrl+F5
+      event.respondWith(
+        fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return response;
+          })
+          .catch(() => caches.match(event.request))
+      );
+      return;
+    }
+
+    // Cache-first for images/icons/fonts for fast load
     event.respondWith(
       caches.match(event.request).then((cached) => {
         return cached || fetch(event.request).then((response) => {
