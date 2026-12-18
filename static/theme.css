@@ -1128,6 +1128,21 @@ html[data-theme="light"] .otp-input-field:focus {
     box-shadow: 0 0 0 3px var(--lm-amber-soft) !important;
 }
 
+/* Gun Safety Rules box in register.html */
+html[data-theme="light"] .safety-agreement-box {
+    background: #f5ebd7 !important;
+    border-color: var(--lm-border-strong) !important;
+}
+html[data-theme="light"] .safety-agreement-box strong {
+    color: var(--lm-amber-strong) !important;
+}
+html[data-theme="light"] .safety-agreement-box ul {
+    color: var(--lm-text-2) !important;
+}
+html[data-theme="light"] .safety-agreement-box .form-check-label {
+    color: var(--lm-text) !important;
+}
+
 /* ---------------- GOD WALLET MODAL & FLYING CART CHIP ---------------- */
 html[data-theme="light"] #opWalletBody > div {
     background: var(--lm-input) !important;
